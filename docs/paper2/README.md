@@ -64,6 +64,11 @@ Re-collecting them needs test credentials only; nothing uses live money:
 The protocol and hypotheses (H10-H13) are fixed in
 `preregistration/paper2.yaml` and locked by `preregistration/LOCK_P2`
 (`make lock-p2`); the harnesses refuse to write reported data before the lock.
+Amendment 1 (`preregistration/paper2_amendment1.yaml`, locked by `LOCK_P2_A1`)
+moves the two long-running parts, Base Sepolia observers and the monitor, to a
+small cloud VM; nothing else changed. `scripts/paper2_vm` is how that VM was
+set up, and `python -m experiments.measure.collect` runs every part from the
+registration.
 `--pilot` runs go to `results/paper2/pilot`, which is not part of the release.
 
 ## Theory

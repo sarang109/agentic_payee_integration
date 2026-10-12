@@ -88,3 +88,24 @@ def append_rows(path: str, rows: Iterable[Dict]) -> int:
 
 def utc() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+
+
+def count_rows(path: str) -> int:
+    """Data rows already in a CSV (0 if it does not exist): the resume point."""
+    if not os.path.exists(path):
+        return 0
+    with open(path, newline="") as fh:
+        return max(0, sum(1 for _ in csv.reader(fh)) - 1)
+
+
+def heartbeat(path: Optional[str], **state) -> None:
+    """Overwrite a small JSON file with the time and state of the last step."""
+    if not path:
+        return
+    import json
+
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump({"time_utc": utc(), **state}, fh)
+    os.replace(tmp, path)

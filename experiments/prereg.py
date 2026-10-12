@@ -3,6 +3,7 @@
     python -m experiments.prereg status      # show both locks
     python -m experiments.prereg lock-v2     # write preregistration/LOCK_V2
     python -m experiments.prereg lock-p2     # write preregistration/LOCK_P2 (Paper 2)
+    python -m experiments.prereg lock-p2-amendment 1   # write preregistration/LOCK_P2_A1
 
 The v1 file (H1-H5) is locked in ``preregistration/LOCK``. The v2 file (H6) has
 its own lock and records the SHA-256 of the v1 file. ``lock-v2`` refuses to
@@ -12,10 +13,11 @@ edit.
 
 from __future__ import annotations
 
+import glob
 import hashlib
 import os
 import sys
-from typing import Dict, Tuple
+from typing import Dict, List, Tuple
 
 import yaml
 
@@ -114,7 +116,53 @@ def p2_status() -> Dict[str, object]:
         out["reason"] = "paper2.yaml changed after it was locked"
     else:
         out["locked"] = out["ok"] = True
+        bad = [a for a in p2_amendments() if not a["ok"]]
+        if bad:
+            out["ok"], out["reason"] = False, bad[0]["reason"]
+    out["amendments"] = [{k: a[k] for k in ("k", "sha256", "locked", "ok")} for a in p2_amendments()]
     return out
+
+
+def p2_amendments() -> List[Dict[str, object]]:
+    """Amendments to the Paper 2 registration (paper2_amendment<k>.yaml), each
+    with its own lock LOCK_P2_A<k> and the SHA-256 of paper2.yaml it amends."""
+    out = []
+    for path in sorted(glob.glob(os.path.join(PREREG, "paper2_amendment*.yaml"))):
+        k = os.path.basename(path)[len("paper2_amendment"):-len(".yaml")]
+        lock_path = os.path.join(PREREG, f"LOCK_P2_A{k}")
+        h, lock = sha256_file(path), _read_lock(lock_path)
+        with open(path) as fh:
+            base = (yaml.safe_load(fh) or {}).get("amends_sha256")
+        a = {"k": k, "path": path, "lock_path": lock_path, "sha256": h, "locked": lock is not None,
+             "ok": lock == h and os.path.exists(P2) and base == sha256_file(P2), "reason": ""}
+        if lock is None:
+            a["reason"] = f"{os.path.basename(path)} is not locked"
+        elif lock != h:
+            a["reason"] = f"{os.path.basename(path)} changed after it was locked"
+        elif base != sha256_file(P2):
+            a["reason"] = f"{os.path.basename(path)} does not record the SHA-256 of paper2.yaml"
+        out.append(a)
+    return out
+
+
+def lock_p2_amendment(k: str) -> int:
+    path = os.path.join(PREREG, f"paper2_amendment{k}.yaml")
+    lock_path = os.path.join(PREREG, f"LOCK_P2_A{k}")
+    if not os.path.exists(path):
+        print(f"{path} does not exist")
+        return 1
+    if os.path.exists(lock_path):
+        print(f"{os.path.basename(lock_path)} already exists; a further change needs a new amendment.")
+        return 1
+    with open(path) as fh:
+        if (yaml.safe_load(fh) or {}).get("amends_sha256") != sha256_file(P2):
+            print("amends_sha256 does not match preregistration/paper2.yaml; refusing to lock.")
+            return 1
+    h = sha256_file(path)
+    with open(lock_path, "w") as fh:
+        fh.write(h + "\n")
+    print(f"locked {os.path.basename(path)}: {h}")
+    return 0
 
 
 def lock_p2() -> int:
@@ -147,6 +195,8 @@ def main(argv) -> int:
         return lock_v2()
     if cmd == "lock-p2":
         return lock_p2()
+    if cmd == "lock-p2-amendment":
+        return lock_p2_amendment(argv[2] if len(argv) > 2 else "1")
     if cmd == "status":
         print("v1:", "locked, unchanged" if v1_ok()[0] else "MISMATCH")
         s = v2_status()

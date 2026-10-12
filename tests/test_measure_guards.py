@@ -61,6 +61,7 @@ def test_draft_registration_cannot_be_locked(monkeypatch, tmp_path):
 def test_settled_registration_locks_once(monkeypatch, tmp_path):
     reg = tmp_path / "paper2.yaml"
     reg.write_text("version: p2\nregistered: 2026-10-12\nprotocol: {n: 1}\n")
+    monkeypatch.setattr(prereg, "PREREG", str(tmp_path))
     monkeypatch.setattr(prereg, "P2", str(reg))
     monkeypatch.setattr(prereg, "P2_LOCK", str(tmp_path / "LOCK_P2"))
     assert prereg.lock_p2() == 0 and prereg.p2_status()["ok"]
@@ -96,3 +97,33 @@ def test_truncated_page_limits_the_window():
     trunc = dict(full, incidents=inc[-5:], truncated=True)
     assert SP.coverage_start(full) == float("-inf")
     assert SP.coverage_start(trunc) == SP._ts("2026-01-24T00:00:00Z")
+
+
+def test_amendment_must_be_locked_and_name_the_registration(monkeypatch, tmp_path):
+    reg = tmp_path / "paper2.yaml"
+    reg.write_text("version: p2\nregistered: 2026-10-12\n")
+    monkeypatch.setattr(prereg, "PREREG", str(tmp_path))
+    monkeypatch.setattr(prereg, "P2", str(reg))
+    monkeypatch.setattr(prereg, "P2_LOCK", str(tmp_path / "LOCK_P2"))
+    assert prereg.lock_p2() == 0 and prereg.p2_status()["ok"]
+    am = tmp_path / "paper2_amendment1.yaml"
+    am.write_text("amendment: 1\namends_sha256: wrong\n")
+    assert not prereg.p2_status()["ok"]                      # unlocked amendment blocks data
+    assert prereg.lock_p2_amendment("1") == 1                # wrong base hash: refused
+    am.write_text(f"amendment: 1\namends_sha256: {prereg.sha256_file(str(reg))}\n")
+    assert prereg.lock_p2_amendment("1") == 0 and prereg.p2_status()["ok"]
+    am.write_text(am.read_text() + "# edited\n")
+    s = prereg.p2_status()
+    assert not s["ok"] and "changed" in s["reason"]
+
+
+def test_count_rows_and_heartbeat(tmp_path):
+    f = tmp_path / "x.csv"
+    assert M.count_rows(str(f)) == 0
+    M.append_rows(str(f), [{"a": 1}, {"a": 2}])
+    assert M.count_rows(str(f)) == 2
+    hb = tmp_path / "logs" / "hb.json"
+    M.heartbeat(str(hb), job="t", done=2)
+    import json as _json
+
+    assert _json.loads(hb.read_text())["done"] == 2

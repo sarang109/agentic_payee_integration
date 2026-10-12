@@ -5,6 +5,8 @@
     python -m experiments.measure.collect statuspage    # fetch the registered status pages
     python -m experiments.measure.collect estimate      # status-page estimate over the monitor window
     python -m experiments.measure.collect status        # progress of every input file
+    python -m experiments.measure.collect run-base      # foreground, resumable (systemd on the collection VM)
+    python -m experiments.measure.collect run-monitor   # foreground, resumable, keeps the original end time
 
 Every count, URL, interval and timeout comes from preregistration/paper2.yaml,
 which must be locked (the harnesses refuse otherwise). Credentials are read
@@ -86,9 +88,7 @@ def background() -> int:
     awake = [shutil.which("caffeinate"), "-is"] if shutil.which("caffeinate") else []
     os.makedirs(LOGS, exist_ok=True)
     cmds = {
-        "base": ["experiments.measure.base_observers", "--n", str(b["transfers"]), "--pause",
-                 str(b["schedule"]["every_s"]), "--jitter", str(b["schedule"]["jitter_s"]), "--timeout",
-                 str(b["timeout_s"])],
+        "base": ["experiments.measure.base_observers", *_base_args(b)],
         "monitor": ["experiments.measure.monitor", "--hours", str(m["duration_weeks"] * 7 * 24), "--interval",
                     str(m["interval_s"])],
     }
@@ -100,6 +100,28 @@ def background() -> int:
             fh.write(str(proc.pid))
         print(f"{name}: pid {proc.pid}, log results/paper2/logs/{name}.log")
     return 0
+
+
+def _base_args(b: Dict) -> List[str]:
+    return ["--n", str(b["transfers"]), "--pause", str(b["schedule"]["every_s"]), "--jitter",
+            str(b["schedule"]["jitter_s"]), "--timeout", str(b["timeout_s"])]
+
+
+def run_foreground(job: str) -> int:
+    """One long-running job in the foreground, for a service manager (systemd on
+    the collection VM): resumes after a restart and writes a heartbeat."""
+    p = reg()["protocol"]
+    b, m = p["base_sepolia"], p["monitor"]
+    os.environ["MERIDIAN_BASE_RPCS"] = ",".join(b["rpc_observers"]["urls"])
+    os.makedirs(LOGS, exist_ok=True)
+    hb = ["--resume", "--heartbeat", os.path.join(LOGS, f"{job}.heartbeat.json")]
+    if job == "base":
+        from .base_observers import main as base_main
+
+        return base_main(_base_args(b) + hb)
+    from .monitor import main as monitor_main
+
+    return monitor_main(["--hours", str(m["duration_weeks"] * 7 * 24), "--interval", str(m["interval_s"])] + hb)
 
 
 def statuspage() -> int:
@@ -152,6 +174,8 @@ def main(argv=None) -> int:
         return 2
     if cmd == "stripe" and len(argv) > 1:
         return stripe(argv[1])
+    if cmd in ("run-base", "run-monitor"):
+        return run_foreground(cmd[len("run-"):])
     return fns[cmd]()
 
 

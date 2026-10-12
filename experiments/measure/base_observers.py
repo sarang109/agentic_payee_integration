@@ -33,7 +33,8 @@ from eth_account import Account
 
 from meridian.protocols.x402 import USDC
 
-from . import USER_AGENT, BASE_SEPOLIA_CHAIN_ID, append_rows, require_registration, require_testnet_rpc, utc
+from . import (USER_AGENT, BASE_SEPOLIA_CHAIN_ID, append_rows, count_rows, heartbeat, require_registration,
+               require_testnet_rpc, utc)
 
 SINK = Account.from_key(bytes.fromhex("6d65726368616e74" * 4)).address
 AMOUNT = 10_000
@@ -132,6 +133,8 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--pause", type=float, default=30.0, help="seconds between transfers")
     ap.add_argument("--jitter", type=float, default=0.0, help="uniform +/- jitter on the pause, seconds")
+    ap.add_argument("--resume", action="store_true", help="continue an existing file up to --n rows in total")
+    ap.add_argument("--heartbeat", default=None, help="JSON file updated after every transfer")
     args = ap.parse_args(argv)
     key_file = os.environ.get("MERIDIAN_X402_KEY_FILE")
     if not key_file:
@@ -145,7 +148,11 @@ def main(argv=None) -> int:
         acct = Account.from_key(fh.read().strip())
     names = {u: f"rpc{i}" for i, u in enumerate(urls)}
     rng = random.Random()
-    for i in range(args.n):
+    first = count_rows(out) if args.resume else 0
+    if first >= args.n:
+        print(f"{out} already holds {first} rows; nothing to do")
+        return 0
+    for i in range(first, args.n):
         wait_for_gas(acct.address, urls[0])
         raw = build_transfer(acct, urls[0])
         t0 = time.time()
@@ -157,10 +164,12 @@ def main(argv=None) -> int:
             row[f"{names[u]}_errors"] = seen[f"errors:{u}"]
         row.update(block_info(urls, tx_hash))
         append_rows(out, [row])
+        heartbeat(args.heartbeat, job="base", done=i + 1, of=args.n, tx=tx_hash)
         time.sleep(max(0.0, args.pause + rng.uniform(-args.jitter, args.jitter)))
     append_rows(os.path.join(os.path.dirname(out), "base_observers_rpcs.csv"),
                 [{"name": names[u], "url": u, "time_utc": utc()} for u in urls])
-    print(f"wrote {args.n} rows to {out}")
+    heartbeat(args.heartbeat, job="base", done=args.n, of=args.n, finished=True)
+    print(f"wrote {args.n - first} rows to {out}")
     return 0
 
 

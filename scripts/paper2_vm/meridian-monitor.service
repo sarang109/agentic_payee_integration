@@ -1,0 +1,17 @@
+[Unit]
+Description=MERIDIAN Paper 2: availability monitor (6 weeks)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+EnvironmentFile=@HOME@/.meridian/env
+ExecStart=@ROOT@/.venv/bin/python -m experiments.measure.collect run-monitor
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:@ROOT@/results/paper2/logs/monitor.log
+StandardError=append:@ROOT@/results/paper2/logs/monitor.log
+
+[Install]
+WantedBy=multi-user.target

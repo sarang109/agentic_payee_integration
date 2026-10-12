@@ -1,0 +1,9 @@
+[Unit]
+Description=MERIDIAN Paper 2: copy measurements and logs to Cloud Storage
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+ExecStart=/usr/bin/gcloud storage rsync --recursive results/paper2/raw gs://@BUCKET@/raw
+ExecStart=/usr/bin/gcloud storage rsync --recursive results/paper2/logs gs://@BUCKET@/logs

@@ -30,7 +30,7 @@ from typing import Dict, List, Tuple
 
 import requests
 
-from . import USER_AGENT, append_rows, require_registration, require_testnet_rpc, utc
+from . import USER_AGENT, append_rows, heartbeat, require_registration, require_testnet_rpc, utc
 
 MIN_INTERVAL = 30.0
 
@@ -94,22 +94,36 @@ def main(argv=None) -> int:
     ap.add_argument("--interval", type=float, default=60.0)
     ap.add_argument("--timeout", type=float, default=10.0)
     ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--resume", action="store_true", help="after a restart, keep the original schedule and end time")
+    ap.add_argument("--heartbeat", default=None, help="JSON file updated after every round")
     args = ap.parse_args(argv)
     if args.interval < MIN_INTERVAL:
         print(f"interval below {MIN_INTERVAL:.0f} s refused")
         return 2
     out_dir = require_registration(args.pilot)
     eps = endpoints()
-    with open(os.path.join(out_dir, "monitor_schedule.json"), "w") as fh:
-        json.dump({"started_utc": utc(), "interval_s": args.interval, "jitter_s": [0, 5], "timeout_s": args.timeout,
-                   "user_agent": USER_AGENT, "endpoints": [{"name": n, "kind": k, "url": u} for n, k, u in eps]},
-                  fh, indent=2)
+    sched_path = os.path.join(out_dir, "monitor_schedule.json")
+    sched = None
+    if args.resume and os.path.exists(sched_path):
+        with open(sched_path) as fh:
+            sched = json.load(fh)
+        sched.setdefault("restarts_utc", []).append(utc())
+    if sched is None or "until_epoch" not in sched:
+        sched = {"started_utc": utc(), "until_epoch": time.time() + args.hours * 3600, "hours": args.hours,
+                 "interval_s": args.interval, "jitter_s": [0, 5], "timeout_s": args.timeout, "user_agent": USER_AGENT,
+                 "endpoints": [{"name": n, "kind": k, "url": u} for n, k, u in eps], "restarts_utc": []}
+    with open(sched_path, "w") as fh:
+        json.dump(sched, fh, indent=2)
     out = os.path.join(out_dir, "monitor.csv")
-    end = time.time() + args.hours * 3600
+    end = sched["until_epoch"]  # a restart keeps the original end time
+    rounds = 0
     while time.time() < end:
         t0 = time.time()
         append_rows(out, run_round(eps, args.timeout))
+        rounds += 1
+        heartbeat(args.heartbeat, job="monitor", rounds_this_run=rounds, until_epoch=end)
         time.sleep(max(0.0, args.interval - (time.time() - t0)) + random.uniform(0, 5))
+    heartbeat(args.heartbeat, job="monitor", finished=True, until_epoch=end)
     return 0
 
 

@@ -51,6 +51,26 @@ def bootstrap_ci(late: np.ndarray, i: int, j: int, n_boot: int, rng) -> tuple:
     return float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
 
 
+def monitor_coverage(m: pd.DataFrame) -> dict:
+    """Share of expected monitor rounds present and the longest gap between
+    rounds (a VM restart or network loss shows up here, not hidden)."""
+    t = pd.to_datetime(m["round_utc"].drop_duplicates(), utc=True).sort_values()
+    sched_path = os.path.join(RAW, "monitor_schedule.json")
+    interval, restarts = 60.0, 0
+    if os.path.exists(sched_path):
+        with open(sched_path) as fh:
+            sched = json.load(fh)
+        interval, restarts = float(sched.get("interval_s", 60.0)), len(sched.get("restarts_utc", []))
+    if len(t) < 2:
+        return {"coverage": float(len(t) > 0), "longest_gap_s": 0.0, "restarts": restarts, "interval_s": interval}
+    span = (t.iloc[-1] - t.iloc[0]).total_seconds()
+    gaps = t.diff().dt.total_seconds().dropna()
+    # rounds are interval + up to 5 s jitter apart; expected count uses the mean spacing interval + 2.5 s
+    expected = span / (interval + 2.5) + 1
+    return {"coverage": min(1.0, len(t) / expected), "longest_gap_s": float(gaps.max()), "restarts": restarts,
+            "interval_s": interval, "first_round_utc": str(t.iloc[0]), "last_round_utc": str(t.iloc[-1])}
+
+
 def run() -> dict:
     (path,) = require_raw("base_observers.csv")
     reg = registration()
@@ -125,11 +145,14 @@ def run() -> dict:
         all_down = int((~rounds.astype(bool)).all(axis=1).sum()) if len(rounds) else 0
         out["monitor"] = {"rounds": int(len(rounds)), "all_rpc_down_rounds": all_down,
                           "joint_silence_rate": all_down / len(rounds) if len(rounds) else float("nan"),
-                          "joint_silence_cp_upper_95": cp_upper(all_down, len(rounds), 0.05) if len(rounds) else 1.0}
+                          "joint_silence_cp_upper_95": cp_upper(all_down, len(rounds), 0.05) if len(rounds) else 1.0,
+                          **monitor_coverage(m)}
         write_table("er3_monitor", avail.rename(columns={"mean": "availability", "count": "probes"}),
                     "E-R3: own availability monitor",
                     note=f"Rounds with every Base RPC down: {all_down} of {len(rounds)} "
-                         f"(95% upper bound {out['monitor']['joint_silence_cp_upper_95']:.3g}).")
+                         f"(95% upper bound {out['monitor']['joint_silence_cp_upper_95']:.3g}). "
+                         f"Coverage {out['monitor']['coverage']:.2%} of the expected rounds; longest gap "
+                         f"{out['monitor']['longest_gap_s']:.0f} s; restarts {out['monitor']['restarts']}.")
     sp = os.path.join(RAW, "statuspage_estimate.json")
     if os.path.exists(sp):
         with open(sp) as fh:

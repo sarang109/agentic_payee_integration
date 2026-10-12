@@ -317,3 +317,50 @@ def test_collect_reads_every_setting_from_the_registration(monkeypatch):
     st = r["stripe_test_mode"]
     assert st["void"]["n"] == 735 and st["transfer_reversal"]["edge_cases"] == 30 and st["workers"] == collect.WORKERS
     assert r["statuspage"]["observer_components"]
+
+
+def test_base_resume_continues_from_existing_rows(p2dirs, monkeypatch, tmp_path):
+    out = os.path.join(p2dirs.raw, "base_observers.csv")
+    M.append_rows(out, [{"trial": i, "tx": f"0x{i}"} for i in range(3)])
+    key = tmp_path / "k"
+    key.write_text("0x" + "11" * 32)
+    monkeypatch.setenv("MERIDIAN_X402_KEY_FILE", str(key))
+    monkeypatch.setattr(BO, "require_registration", lambda pilot: str(p2dirs.raw))
+    monkeypatch.setattr(BO, "rpcs_from_env", lambda: ["u0", "u1", "u2", "u3"])
+    monkeypatch.setattr(BO, "wait_for_gas", lambda a, u: None)
+    monkeypatch.setattr(BO, "build_transfer", lambda a, u: b"\x01")
+    sent = []
+    monkeypatch.setattr(BO, "rpc", lambda u, m, p, timeout=10.0: sent.append(m) or "0xhash")
+    monkeypatch.setattr(BO, "watch", lambda urls, h, t0, timeout: {**{u: 0.4 for u in urls},
+                                                                   **{f"errors:{u}": 0 for u in urls}})
+    monkeypatch.setattr(BO, "block_info", lambda urls, h: {"block": 1})
+    monkeypatch.setattr(BO.time, "sleep", lambda s: None)
+    hb = tmp_path / "hb.json"
+    assert BO.main(["--n", "5", "--pause", "0", "--resume", "--heartbeat", str(hb)]) == 0
+    df = pd.read_csv(out)
+    assert list(df["trial"]) == [0, 1, 2, 3, 4] and sent.count("eth_sendRawTransaction") == 2
+    assert json.loads(hb.read_text())["finished"]
+    assert BO.main(["--n", "5", "--pause", "0", "--resume"]) == 0 and len(pd.read_csv(out)) == 5
+
+
+def test_monitor_resume_keeps_end_time_and_coverage(p2dirs, monkeypatch):
+    from experiments.measure import monitor as MON
+
+    monkeypatch.setattr(MON, "require_registration", lambda pilot: str(p2dirs.raw))
+    monkeypatch.setattr(MON, "endpoints", lambda: [("base_rpc0", "rpc", "u")])
+    monkeypatch.setattr(MON, "run_round", lambda eps, timeout: [{"round_utc": M.utc(), "endpoint": "base_rpc0",
+                                                                 "up": True, "latency_s": 0.1}])
+    clock = {"t": 1_000_000.0}
+    monkeypatch.setattr(MON.time, "time", lambda: clock["t"])
+    monkeypatch.setattr(MON.time, "sleep", lambda s: clock.__setitem__("t", clock["t"] + 61))
+    assert MON.main(["--hours", "0.05", "--interval", "60"]) == 0          # 180 s: 3 rounds
+    sched = json.load(open(p2dirs.raw / "monitor_schedule.json"))
+    clock["t"] = 1_000_000.0 + 120                                          # restart before the end
+    assert MON.main(["--hours", "99", "--interval", "60", "--resume"]) == 0
+    again = json.load(open(p2dirs.raw / "monitor_schedule.json"))
+    assert again["until_epoch"] == sched["until_epoch"] and len(again["restarts_utc"]) == 1
+    m = pd.DataFrame({"round_utc": pd.date_range("2026-10-12", periods=100, freq="62s").astype(str).tolist() +
+                      pd.date_range("2026-10-12 03:00", periods=50, freq="62s").astype(str).tolist(),
+                      "endpoint": "base_rpc0", "up": True})
+    cov = er3_correlation.monitor_coverage(m)
+    assert 0.4 < cov["coverage"] < 0.8 and cov["longest_gap_s"] > 3600

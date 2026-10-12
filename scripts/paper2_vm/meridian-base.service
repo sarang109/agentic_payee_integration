@@ -1,0 +1,17 @@
+[Unit]
+Description=MERIDIAN Paper 2: Base Sepolia receipt delays at four RPC observers
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=@USER@
+WorkingDirectory=@ROOT@
+EnvironmentFile=@HOME@/.meridian/env
+ExecStart=@ROOT@/.venv/bin/python -m experiments.measure.collect run-base
+Restart=on-failure
+RestartSec=60
+StandardOutput=append:@ROOT@/results/paper2/logs/base.log
+StandardError=append:@ROOT@/results/paper2/logs/base.log
+
+[Install]
+WantedBy=multi-user.target
