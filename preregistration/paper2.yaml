@@ -1,0 +1,99 @@
+# MERIDIAN pre-registration, Paper 2 (After Authorization, ACM TOPS)
+#
+# Settled by the author on 2026-10-12 after the one-day pilot (pilot data in
+# results/paper2/pilot are not reported). Not locked until `registered` is set.
+# Lock with
+#     python -m experiments.prereg lock-p2
+# which writes preregistration/LOCK_P2. The measurement harnesses in
+# experiments/measure refuse to write reported data until this file matches
+# its lock; `--pilot` runs go to results/paper2/pilot and are never reported.
+#
+# Numbering: H6 is taken by preregistration/hypotheses_v2.yaml (E11, funded
+# routes, which Paper 2 drops), so Paper 2's hypotheses are H10-H13.
+# The v1 and v2 files and their locks are not edited.
+
+version: p2
+registered: null            # set to the date of locking
+v1_file: preregistration/hypotheses.yaml
+seeds: {bootstrap: 20261012, simulation: 20261013}
+
+protocol:
+  environment: test keys and test networks only; no live money
+  stripe_test_mode:          # measurement plan 7.1 and 7.2 (E-R1, E-R2)
+    void: {n: 735, purpose: certification (T5, one factor per action at overall 95%)}
+    refund: {n: 300}
+    refund_async_ok: {n: 50, timeout_s: 900}
+    refund_async_fail: {n: 50, timeout_s: 900}
+    transfer_reversal: {n: 735, edge_cases: 30}
+    payout_hold: {n: configuration test}
+    payout_cancel: {n: 10, condition: documented-only (the pilot found test-mode payouts already paid when cancelled)}
+    route_experiment: {n_per_arm: 50, arms: [no_hold, manual_hold]}
+    settle_method: polling the object every 0.5 s; asynchronous refunds by polling the refund list every 5 s (reported per row)
+  base_sepolia:              # measurement plan 7.3 (E-R3)
+    transfers: 500
+    rpc_observers:
+      min: 4
+      fallback_min: 3
+      urls:
+        - https://sepolia.base.org                       # Base
+        - https://base-sepolia-rpc.publicnode.com        # PublicNode
+        - https://base-sepolia.drpc.org                  # dRPC
+        - https://base-sepolia.gateway.tenderly.co       # Tenderly
+    poll_s: 0.25
+    timeout_s: 120
+  monitor:                   # measurement plan 7.4 (E-R3)
+    duration_weeks: 6
+    interval_s: 60
+    min_interval_s: 30
+  statuspage:
+    pages:
+      base: https://status.base.org
+      tenderly: https://status.tenderly.co
+      circle: https://status.circle.com            # test USDC issuer; context only, no observer component
+    observer_components:                           # used for the joint-silence estimate
+      - "base:Testnet/Public RPC API"
+      - "base:Testnet/Block production"            # sequencer: the common cause
+      - "base:Testnet/Flashblocks"
+      - "tenderly:Base Sepolia/Node RPC"
+    not_machine_readable: [stripe, drpc, publicnode]   # covered by the own monitor only
+    impacts: [major, critical]
+  pilot: one day before the main collection; pilot data are not reported
+
+analysis:
+  certification: one-sided Clopper-Pearson (T5); delta 0.05 for one factor, 0.025 per factor for two factors
+  correlation_free: when joint trials record the quorum event, Clopper-Pearson on that event; otherwise the T2 LP over a Bonferroni Clopper-Pearson confidence box
+  correlation_models: [independent, domain, copula, robust]
+  adversary_classes: [realization-aware, oblivious]
+
+hypotheses:
+  H10:
+    statement: >
+      Receipt lateness at the Base Sepolia RPC observers is positively
+      correlated between observers.
+    measure: >
+      For every pair of RPC observers, the phi coefficient of the lateness
+      indicators 1{d_i > t_late} over the transfers, and the Pearson
+      correlation of log-delays over transfers seen by both.
+    parameters: {t_late_s: 1.0, ci: 95% percentile bootstrap over transfers, resamples: 10000}
+    note: t_late is about the pilot's pooled 90th-percentile receipt delay (1.04 s over 23 transfers)
+    kill_rule: Rejected if the 95% CI for the lateness correlation includes 0 for every pair.
+  H11:
+    statement: >
+      Under the correlation-robust bound with measured data, the card
+      first-hop guarantee at f = 1 is at least 0.99.
+    measure: T2 LP over the measured confidence box times the certified response success, realization-aware adversary
+    kill_rule: Not supported if the bound is below 0.99; the result is reported either way.
+  H12:
+    statement: >
+      With a manual payout hold, the custodian-row residual loss falls from
+      1 to at most 0.01 in the simulator with the measured reversal latency.
+    measure: E-R2 / E6' residual loss on the custodian row, scheduler2 with HOLD on the onward hop
+    parameters: {hold_rule: "HOLD (target 0.99)"}   # the hold scheduler2 sizes to reach catch 0.99
+    kill_rule: Not supported if residual loss exceeds 0.01.
+  H13:
+    statement: >
+      The T4 escrow window costs less than the fixed 600 s window, with catch
+      within 0.001 of the 600 s catch, on the stablecoin and instant profiles.
+    measure: E-R5 expected cost J(w) and catch c(w) for w = w*(kappa) and w = 600 s, per profile
+    parameters: {catch_tolerance: 0.001}
+    kill_rule: Not supported on a profile where the T4 window has higher cost than 600 s, or catch more than 0.001 below the 600 s catch.
