@@ -11,7 +11,7 @@ if ! command -v uv > /dev/null && [ ! -x "$HOME/.local/bin/uv" ]; then
 fi
 UV="$(command -v uv || echo "$HOME/.local/bin/uv")"
 "$UV" python install 3.12
-"$UV" venv --python 3.12 .venv
+"$UV" venv --clear --python 3.12 .venv
 pins=$(grep -iE '^(numpy|scipy|pandas|pyyaml|requests|eth-account|cryptography|tabulate)==' requirements.lock)
 "$UV" pip install --python .venv/bin/python $pins
 mkdir -p results/paper2/raw results/paper2/logs
