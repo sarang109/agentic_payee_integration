@@ -30,3 +30,15 @@ services:
   tests:
     <<: *meridian
     command: ["python", "-m", "pytest", "-q", "tests"]
+
+  # Paper 2 (After Authorization, ACM TOPS): every table and figure from the
+  # archived measurements in results/paper2/raw; no keys, no network
+  paper2:
+    <<: *meridian
+    command: ["sh", "-c", "python -m pytest -q tests && python docs/paper2/theory_checks.py && python -m experiments.paper2.run"]
+
+  paper2-quick:
+    <<: *meridian
+    environment:
+      MERIDIAN_QUICK: "1"
+    command: ["python", "-m", "experiments.paper2.run"]
