@@ -1,0 +1,34 @@
+# Amendment 1 to the Paper 2 registration (preregistration/paper2.yaml).
+#
+# Locked by preregistration/LOCK_P2_A1 before any data it covers were collected.
+# paper2.yaml and its lock are unchanged; this file records the only changes.
+
+amendment: 1
+date: 2026-10-12
+amends: preregistration/paper2.yaml
+amends_sha256: f32d192adc01758e720423c8f19f91d7cc3222a77ddb33b4b5f7e49b21066f53
+
+reason: >
+  The two long-running parts (Base Sepolia observers, about 7 days, and the
+  availability monitor, 6 weeks) need a host that stays on for weeks. A laptop
+  that sleeps would leave gaps, so they move to a small cloud VM. Durations,
+  counts, schedules, intervals, observers, status pages and hypotheses are
+  unchanged.
+
+changes:
+  host:
+    applies_to: [base_sepolia, monitor]
+    was: the author's machine, kept awake with caffeinate
+    now: one Google Compute Engine VM (e2-micro, us-central1, Debian 12), clock synchronised by the platform's NTP
+  operation:
+    service_manager: systemd; a job that fails is restarted after 60 s and resumes (Base continues from the rows already written; the monitor keeps its original end time)
+    backup: hourly copy of results/paper2/raw and the logs to a Cloud Storage bucket in the same project
+    gaps: reported, not filled; E-R3 reports monitor coverage, longest gap and restarts
+    setup: scripts/paper2_vm (setup, service units, backup timer)
+  pre_amendment_rows:
+    what: Base and monitor rows collected on the author's machine between the lock of paper2.yaml and this amendment
+    handling: kept in results/paper2/raw/pre_amendment/ and not used for any reported result
+
+unchanged:
+  stripe_test_mode: runs on the author's machine as registered (it finishes within the hour)
+  statuspage: fetched as registered; the host does not affect it
