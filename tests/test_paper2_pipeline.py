@@ -364,3 +364,18 @@ def test_monitor_resume_keeps_end_time_and_coverage(p2dirs, monkeypatch):
                       "endpoint": "base_rpc0", "up": True})
     cov = er3_correlation.monitor_coverage(m)
     assert 0.4 < cov["coverage"] < 0.8 and cov["longest_gap_s"] > 3600
+
+
+def test_collect_dispatches_every_documented_command(monkeypatch):
+    from experiments.measure import collect
+
+    called = []
+    monkeypatch.setattr(collect, "run_foreground", lambda job: called.append(job) or 0)
+    monkeypatch.setattr(collect, "status", lambda: called.append("status") or 0)
+    assert collect.main(["run-base"]) == 0 and collect.main(["run-monitor"]) == 0 and collect.main(["status"]) == 0
+    assert called == ["base", "monitor", "status"]
+    assert collect.main(["nonsense"]) == 2
+    for line in collect.__doc__.splitlines():
+        if "collect " in line:
+            cmd = line.split("collect ")[1].split()[0]
+            assert cmd in ("stripe", "background", "statuspage", "estimate", "status", "run-base", "run-monitor")

@@ -168,14 +168,13 @@ def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     cmd = argv[0] if argv else "status"
     fns = {"stripe": stripe, "background": background, "statuspage": statuspage, "estimate": estimate,
-           "status": status}
+           "status": status, "run-base": lambda: run_foreground("base"),
+           "run-monitor": lambda: run_foreground("monitor")}
     if cmd not in fns:
         print(__doc__)
         return 2
     if cmd == "stripe" and len(argv) > 1:
         return stripe(argv[1])
-    if cmd in ("run-base", "run-monitor"):
-        return run_foreground(cmd[len("run-"):])
     return fns[cmd]()
 
 
