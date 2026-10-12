@@ -1,0 +1,74 @@
+# Failure-domain map (Paper 2, measurement plan 7.5).
+#
+# For every observer in config/rails.yaml: the operator, the upstream
+# dependency (sequencer, card network, PSP) and the hosting provider where
+# known, and the failure domain those facts imply. Documented facts only:
+# each value needs a `source` (URL and the date it was read). A value without
+# a source is unknown, and meridian.rws.domains refuses to place an observer
+# whose domain is unknown unless the caller asks for one domain per observer.
+#
+# Nothing below is filled in yet. The Base Sepolia RPC observers of the
+# measurement plan (Section 7.3) are added here when they are chosen.
+#
+# Per observer:
+#   operator: {value: ..., source: ...}
+#   upstream: {value: ..., source: ...}
+#   hosting:  {value: ..., source: ...}
+#   domain:   {value: ..., derived_from: [operator|upstream|hosting]}
+
+observers:
+  issuer_authorization_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  network_token_service_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  platform_transfer_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  psp_transfer_webhook:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  bank_credit_confirmation:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  psp_charge_webhook:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  wallet_merchant_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  lender_funding_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  beneficiary_bank_credit:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  chain_receipt:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
+  facilitator_settlement_record:
+    operator: {value: null, source: null}
+    upstream: {value: null, source: null}
+    hosting: {value: null, source: null}
+    domain: {value: null, derived_from: null}
