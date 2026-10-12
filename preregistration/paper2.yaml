@@ -1,7 +1,7 @@
 # MERIDIAN pre-registration, Paper 2 (After Authorization, ACM TOPS)
 #
 # Settled by the author on 2026-10-12 after the one-day pilot (pilot data in
-# results/paper2/pilot are not reported). Not locked until `registered` is set.
+# results/paper2/pilot are not reported). Locked on 2026-10-12.
 # Lock with
 #     python -m experiments.prereg lock-p2
 # which writes preregistration/LOCK_P2. The measurement harnesses in
@@ -13,7 +13,7 @@
 # The v1 and v2 files and their locks are not edited.
 
 version: p2
-registered: null            # set to the date of locking
+registered: 2026-10-12
 v1_file: preregistration/hypotheses.yaml
 seeds: {bootstrap: 20261012, simulation: 20261013}
 
@@ -29,6 +29,8 @@ protocol:
     payout_cancel: {n: 10, condition: documented-only (the pilot found test-mode payouts already paid when cancelled)}
     route_experiment: {n_per_arm: 50, arms: [no_hold, manual_hold]}
     settle_method: polling the object every 0.5 s; asynchronous refunds by polling the refund list every 5 s (reported per row)
+    workers: 4               # independent trials run 4 at a time, each on its own API client; rate-limited (429) attempts are retried and not timed
+    order: [void, transfer_reversal, refund, payout_cancel, route_experiment]   # sequential; asynchronous refund batches run alongside
   base_sepolia:              # measurement plan 7.3 (E-R3)
     transfers: 500
     rpc_observers:
@@ -41,10 +43,12 @@ protocol:
         - https://base-sepolia.gateway.tenderly.co       # Tenderly
     poll_s: 0.25
     timeout_s: 120
+    schedule: {every_s: 1200, jitter_s: 120}   # one transfer every 20 min (+/- 2 min): 500 transfers over about 7 days
   monitor:                   # measurement plan 7.4 (E-R3)
     duration_weeks: 6
     interval_s: 60
     min_interval_s: 30
+    host: the author's machine, kept awake with caffeinate; gaps are visible as missing rounds and reported
   statuspage:
     pages:
       base: https://status.base.org
