@@ -15,3 +15,4 @@ data/upstream/*
 !data/upstream/PINS.txt
 data/kaggle/
 results/paper2/pilot/
+results/paper2/logs/

@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import random
 import sys
 import threading
 import time
@@ -86,6 +87,23 @@ def watch(urls: List[str], tx_hash: str, t0: float, timeout: float) -> Dict[str,
     return {**seen, **{f"errors:{u}": errors[u] for u in urls}}
 
 
+GAS_RESERVE_WEI = 100_000 * 10 ** 7  # 100k gas at 0.01 gwei: well above one transfer at Base Sepolia fees
+
+
+def wait_for_gas(address: str, url: str, check_every: float = 600.0) -> None:
+    """Hold before a transfer while the wallet cannot pay its gas, printing the
+    address to top up, instead of failing mid-run."""
+    while True:
+        try:
+            bal = int(rpc(url, "eth_getBalance", [address, "latest"]), 16)
+        except Exception:  # noqa: BLE001 - retried
+            bal = None
+        if bal is None or bal >= GAS_RESERVE_WEI:
+            return
+        print(f"{utc()} waiting for test ETH: {address} holds {bal / 1e18:.9f} ETH", flush=True)
+        time.sleep(check_every)
+
+
 def block_info(urls: List[str], tx_hash: str, tries: int = 20, wait: float = 0.5) -> Dict:
     """Block number, timestamp and status of the transfer. A receipt can come
     from a preconfirmation (flashblock) before its block is sealed on every
@@ -113,6 +131,7 @@ def main(argv=None) -> int:
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--timeout", type=float, default=120.0)
     ap.add_argument("--pause", type=float, default=30.0, help="seconds between transfers")
+    ap.add_argument("--jitter", type=float, default=0.0, help="uniform +/- jitter on the pause, seconds")
     args = ap.parse_args(argv)
     key_file = os.environ.get("MERIDIAN_X402_KEY_FILE")
     if not key_file:
@@ -125,7 +144,9 @@ def main(argv=None) -> int:
     with open(key_file) as fh:
         acct = Account.from_key(fh.read().strip())
     names = {u: f"rpc{i}" for i, u in enumerate(urls)}
+    rng = random.Random()
     for i in range(args.n):
+        wait_for_gas(acct.address, urls[0])
         raw = build_transfer(acct, urls[0])
         t0 = time.time()
         tx_hash = rpc(urls[0], "eth_sendRawTransaction", ["0x" + raw.hex()])
@@ -136,7 +157,7 @@ def main(argv=None) -> int:
             row[f"{names[u]}_errors"] = seen[f"errors:{u}"]
         row.update(block_info(urls, tx_hash))
         append_rows(out, [row])
-        time.sleep(args.pause)
+        time.sleep(max(0.0, args.pause + rng.uniform(-args.jitter, args.jitter)))
     append_rows(os.path.join(os.path.dirname(out), "base_observers_rpcs.csv"),
                 [{"name": names[u], "url": u, "time_utc": utc()} for u in urls])
     print(f"wrote {args.n} rows to {out}")

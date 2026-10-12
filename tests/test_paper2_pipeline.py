@@ -26,12 +26,17 @@ class FakeStripe:
     def __init__(self):
         self.n, self.refunds, self.polls, self.transfers, self.balance = 0, {}, {}, {}, 0
         self.pi_pm = {}
+        self.lock = __import__("threading").RLock()
 
     def _id(self, p):
         self.n += 1
         return f"{p}_{self.n:06d}"
 
     def call(self, method, path, data=None, account=None):
+        with self.lock:
+            return self._call(method, path, data, account)
+
+    def _call(self, method, path, data=None, account=None):
         data = data or {}
         if path == "/payment_intents":
             manual = data.get("capture_method") == "manual"
@@ -274,3 +279,41 @@ def test_engine_models_order_and_robust_is_lowest():
     assert rob <= cop + 1e-9 and cop < ind and dom == pytest.approx(0.95 * ind)
     g = engine.adversary_gap(mi, 1, seed=2, n_joint=50_000)
     assert g["L_f"] <= g["P_obl"] + 1e-9 <= g["upper"] + 2e-9
+
+
+def test_parallel_trials_write_every_row_once(p2dirs):
+    st = FakeStripe()
+    out = os.path.join(p2dirs.raw, "stripe_void.csv")
+    n = SA.run_trials("void", _args(n=40, workers=4, start=0), out, lambda: st)
+    df = pd.read_csv(out)
+    assert n == 40 and sorted(df["trial"]) == list(range(40)) and df["ok"].all() and (df["workers"] == 4).all()
+    SA.run_trials("void", _args(n=5, workers=2, start=40), out, lambda: st)
+    assert sorted(pd.read_csv(out)["trial"]) == list(range(45))
+
+
+def test_rate_limited_attempts_are_retried_and_not_timed(monkeypatch):
+    st = SA.StripeTest("sk" + "_test_dummy")
+    calls = {"n": 0}
+
+    def once(method, path, data, account):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            raise SA.RateLimited("rate_limit")
+        return {"ok": True}
+
+    monkeypatch.setattr(st, "_once", once)
+    monkeypatch.setattr(SA.time, "sleep", lambda s: None)
+    out, lat = st.timed("GET", "/x")
+    assert out == {"ok": True} and calls["n"] == 3 and lat < 0.5
+
+
+def test_collect_reads_every_setting_from_the_registration(monkeypatch):
+    from experiments.measure import collect
+
+    monkeypatch.setattr(collect, "require_registration", lambda pilot: None)
+    r = collect.reg()["protocol"]
+    assert len(r["base_sepolia"]["rpc_observers"]["urls"]) == 4
+    assert r["base_sepolia"]["schedule"]["every_s"] == 1200
+    st = r["stripe_test_mode"]
+    assert st["void"]["n"] == 735 and st["transfer_reversal"]["edge_cases"] == 30 and st["workers"] == collect.WORKERS
+    assert r["statuspage"]["observer_components"]

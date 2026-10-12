@@ -33,6 +33,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+import threading
 import time
 from typing import Callable, Dict, List, Optional
 
@@ -54,19 +55,35 @@ class StripeTest:
         self.s.auth = (require_stripe_test_key(key), "")
         self.s.headers["User-Agent"] = USER_AGENT
 
-    def call(self, method: str, path: str, data: Optional[dict] = None, account: Optional[str] = None) -> dict:
+    def _once(self, method: str, path: str, data: Optional[dict], account: Optional[str]) -> dict:
         h = {"Stripe-Account": account} if account else {}
         r = self.s.request(method, f"{API}{path}", data=data if method == "POST" else None,
                            params=data if method == "GET" else None, headers=h, timeout=60)
         out = r.json()
         if "error" in out:
-            raise RuntimeError(out["error"].get("code") or out["error"].get("message", "stripe error"))
+            code = out["error"].get("code") or out["error"].get("message", "stripe error")
+            raise (RateLimited if r.status_code == 429 else RuntimeError)(code)
         return out
 
+    def call(self, method: str, path: str, data: Optional[dict] = None, account: Optional[str] = None) -> dict:
+        return self.timed(method, path, data, account)[0]
+
     def timed(self, method: str, path: str, data: Optional[dict] = None, account: Optional[str] = None):
-        t0 = time.perf_counter()
-        out = self.call(method, path, data, account)
-        return out, time.perf_counter() - t0
+        """One API call and its latency. A rate-limited (429) attempt is retried
+        with backoff and its time is not counted: the latency is that of the
+        attempt that answered."""
+        for attempt in range(6):
+            t0 = time.perf_counter()
+            try:
+                out = self._once(method, path, data, account)
+                return out, time.perf_counter() - t0
+            except RateLimited:
+                time.sleep(0.5 * 2 ** attempt)
+        raise RuntimeError("rate_limit")
+
+
+class RateLimited(RuntimeError):
+    pass
 
 
 def poll(st: StripeTest, path: str, done: Callable[[dict], bool], timeout: float, every: float,
@@ -233,6 +250,8 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=float, default=900.0)
     ap.add_argument("--pause", type=float, default=1.0, help="seconds between trials (rate limit)")
     ap.add_argument("--batch-poll", type=float, default=5.0, help="refund-list polling interval, asynchronous cards")
+    ap.add_argument("--workers", type=int, default=1, help="trials run in parallel (each on its own client)")
+    ap.add_argument("--start", type=int, default=0, help="index of the first trial (to continue a file)")
     args = ap.parse_args(argv)
     st = StripeTest(os.environ.get("STRIPE_SECRET_KEY"))
     out = os.path.join(require_registration(args.pilot), f"stripe_{args.action}.csv")
@@ -243,17 +262,45 @@ def main(argv=None) -> int:
         append_rows(out, rows)
         print(f"wrote {len(rows)} rows to {out}")
         return 0
-    for i in range(args.n):
-        row = {"trial": i, "action": args.action, "time_utc": utc(), "environment": "test-mode",
-               "settle_method": f"poll-object-{args.poll}s"}
-        try:
-            row.update(ACTIONS[args.action](st, args))
-        except RuntimeError as e:
-            row.update({"ok": False, "error": str(e)})
-        append_rows(out, [row])
-        time.sleep(args.pause)
-    print(f"wrote {args.n} rows to {out}")
+    if args.action in ("transfer_reversal", "payout_cancel"):
+        _destination(st, args)  # one connected account for every worker
+    n = run_trials(args.action, args, out, lambda: StripeTest(os.environ.get("STRIPE_SECRET_KEY")))
+    print(f"wrote {n} rows to {out}")
     return 0
+
+
+def run_trials(action: str, args, out: str, client: Callable[[], "StripeTest"]) -> int:
+    """Run ``args.n`` independent trials on ``args.workers`` threads, each with its
+    own client; rows are appended as trials finish (``trial`` keeps the index).
+    Each worker pauses ``args.pause`` between its trials."""
+    lock = threading.Lock()
+    todo = iter(range(args.start, args.start + args.n))
+    done = [0]
+
+    def worker() -> None:
+        st = client()
+        while True:
+            with lock:
+                i = next(todo, None)
+            if i is None:
+                return
+            row = {"trial": i, "action": action, "time_utc": utc(), "environment": "test-mode",
+                   "settle_method": f"poll-object-{args.poll}s", "workers": args.workers}
+            try:
+                row.update(ACTIONS[action](st, args))
+            except RuntimeError as e:
+                row.update({"ok": False, "error": str(e)})
+            with lock:
+                append_rows(out, [row])
+                done[0] += 1
+            time.sleep(args.pause)
+
+    threads = [threading.Thread(target=worker) for _ in range(max(1, args.workers))]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join()
+    return done[0]
 
 
 if __name__ == "__main__":

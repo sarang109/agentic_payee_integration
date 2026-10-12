@@ -50,9 +50,21 @@ def test_changed_registration_is_detected(monkeypatch, tmp_path):
 
 
 def test_draft_registration_cannot_be_locked(monkeypatch, tmp_path):
+    draft = tmp_path / "paper2.yaml"
+    draft.write_text("version: p2\nregistered: null\nprotocol:\n  urls: confirm\n")
+    monkeypatch.setattr(prereg, "P2", str(draft))
     monkeypatch.setattr(prereg, "P2_LOCK", str(tmp_path / "LOCK_P2"))
     assert prereg.lock_p2() == 1
     assert not (tmp_path / "LOCK_P2").exists()
+
+
+def test_settled_registration_locks_once(monkeypatch, tmp_path):
+    reg = tmp_path / "paper2.yaml"
+    reg.write_text("version: p2\nregistered: 2026-10-12\nprotocol: {n: 1}\n")
+    monkeypatch.setattr(prereg, "P2", str(reg))
+    monkeypatch.setattr(prereg, "P2_LOCK", str(tmp_path / "LOCK_P2"))
+    assert prereg.lock_p2() == 0 and prereg.p2_status()["ok"]
+    assert prereg.lock_p2() == 1  # an existing lock is never overwritten
 
 
 def test_monitor_refuses_fast_probing(monkeypatch):
