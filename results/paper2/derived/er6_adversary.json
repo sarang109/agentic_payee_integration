@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "L_f (realization-aware)": 1.0,
+      "N": 2,
+      "P_obl (oblivious)": 1.0,
+      "T1 upper": 1.0,
+      "delays": "independent",
+      "f": 1,
+      "mode": "POST",
+      "rail": "card",
+      "worst fixed set": "issuer_authorization_record"
+    },
+    {
+      "L_f (realization-aware)": 1.0,
+      "N": 2,
+      "P_obl (oblivious)": 1.0,
+      "T1 upper": 1.0,
+      "delays": "independent",
+      "f": 1,
+      "mode": "POST",
+      "rail": "psp_token",
+      "worst fixed set": "issuer_authorization_record"
+    },
+    {
+      "L_f (realization-aware)": 0.99,
+      "N": 2,
+      "P_obl (oblivious)": 0.99,
+      "T1 upper": 0.995,
+      "delays": "independent",
+      "f": 1,
+      "mode": "POST",
+      "rail": "wallet",
+      "worst fixed set": "wallet_merchant_record"
+    },
+    {
+      "L_f (realization-aware)": 0.999,
+      "N": 5,
+      "P_obl (oblivious)": 0.999,
+      "T1 upper": 0.9998,
+      "delays": "measured joint",
+      "f": 1,
+      "mode": "ESCROW",
+      "rail": "stablecoin",
+      "worst fixed set": "base_rpc0"
+    },
+    {
+      "L_f (realization-aware)": 0.999,
+      "N": 5,
+      "P_obl (oblivious)": 0.999,
+      "T1 upper": 0.9999,
+      "delays": "measured joint",
+      "f": 2,
+      "mode": "ESCROW",
+      "rail": "stablecoin",
+      "worst fixed set": "base_rpc0, base_rpc1"
+    }
+  ]
+}

@@ -1,0 +1,5732 @@
+{
+ "page": "base",
+ "base": "https://status.base.org",
+ "retrieved_utc": "2026-10-12T17:07:35Z",
+ "incidents": [
+  {
+   "id": "3sryt3zgjxxk",
+   "name": "Base Mainnet proposals halted",
+   "status": "resolved",
+   "created_at": "2026-10-09T13:48:04.771Z",
+   "updated_at": "2026-10-09T19:15:21.620Z",
+   "monitoring_at": "2026-10-09T14:21:49.930Z",
+   "resolved_at": "2026-10-09T19:15:21.597Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/y8y3kkgtznqr",
+   "started_at": "2026-10-09T13:48:04.763Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "sd1b4p572j8b",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "3sryt3zgjxxk",
+     "created_at": "2026-10-09T19:15:21.597Z",
+     "updated_at": "2026-10-09T19:15:21.597Z",
+     "display_at": "2026-10-09T19:15:21.597Z",
+     "affected_components": [
+      {
+       "code": "66bh3wdvpls0",
+       "name": "Bridge (Mainnet)",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "gvm9wbg24v31",
+     "status": "monitoring",
+     "body": "We've identified the issue and proposals have resumed.",
+     "incident_id": "3sryt3zgjxxk",
+     "created_at": "2026-10-09T14:21:49.930Z",
+     "updated_at": "2026-10-09T14:21:49.930Z",
+     "display_at": "2026-10-09T14:21:49.930Z",
+     "affected_components": [
+      {
+       "code": "66bh3wdvpls0",
+       "name": "Bridge (Mainnet)",
+       "old_status": "major_outage",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "6rsk2fzy5cz9",
+     "status": "investigating",
+     "body": "We are continuing to investigate this issue.",
+     "incident_id": "3sryt3zgjxxk",
+     "created_at": "2026-10-09T13:48:12.177Z",
+     "updated_at": "2026-10-09T13:48:12.177Z",
+     "display_at": "2026-10-09T13:48:12.177Z",
+     "affected_components": [
+      {
+       "code": "66bh3wdvpls0",
+       "name": "Bridge (Mainnet)",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "63kb9nl3t1ty",
+     "status": "investigating",
+     "body": "The team is investigating the proposal stall. This will slow down in-flight withdrawals.",
+     "incident_id": "3sryt3zgjxxk",
+     "created_at": "2026-10-09T13:48:04.839Z",
+     "updated_at": "2026-10-09T13:48:04.839Z",
+     "display_at": "2026-10-09T13:48:04.839Z",
+     "affected_components": [
+      {
+       "code": "66bh3wdvpls0",
+       "name": "Bridge (Mainnet)",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "66bh3wdvpls0",
+     "name": "Bridge (Mainnet)",
+     "status": "operational",
+     "created_at": "2023-03-24T15:40:32.115Z",
+     "updated_at": "2026-10-09T19:15:21.557Z",
+     "position": 4,
+     "description": "Bridge available at bridge.base.org",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": null,
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "j6y12tshwkcg",
+   "name": "Base Mainnet Safe head delayed",
+   "status": "resolved",
+   "created_at": "2026-07-28T13:10:59.388Z",
+   "updated_at": "2026-07-28T15:13:23.977Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-28T15:13:23.957Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/57hgg6mp218x",
+   "started_at": "2026-07-28T13:10:59.378Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "nwdns7qr4mtq",
+     "status": "resolved",
+     "body": "Safe head is progressing normally",
+     "incident_id": "j6y12tshwkcg",
+     "created_at": "2026-07-28T15:13:23.957Z",
+     "updated_at": "2026-07-28T15:13:23.957Z",
+     "display_at": "2026-07-28T15:13:23.957Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "5mhrq24gzghb",
+     "status": "identified",
+     "body": "Base Mainnet's Safe head is delayed. New block production is progressing normally; this incident affects only data batching to Ethereum L1.",
+     "incident_id": "j6y12tshwkcg",
+     "created_at": "2026-07-28T13:10:59.464Z",
+     "updated_at": "2026-07-28T13:10:59.464Z",
+     "display_at": "2026-07-28T13:10:59.464Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "7spz8rs6tld9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:22.548Z",
+     "updated_at": "2026-07-28T15:13:23.916Z",
+     "position": 4,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5lv261chmyvh",
+   "name": "Reduced Capacity on Base Mainnet Flashblocks Websocket stream",
+   "status": "resolved",
+   "created_at": "2026-07-21T19:30:00.000Z",
+   "updated_at": "2026-07-21T20:54:46.894Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-07-21T19:30:00.000Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/cs34xglp0dyf",
+   "started_at": "2026-07-21T20:54:39.570Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "vl1568jyvz01",
+     "status": "resolved",
+     "body": "Between UTC 19:50 and 20:42, Base Mainnet experienced reduced capacity on the Flashblocks websocket stream. Clients likely experienced delays in receiving messages and rate limits when connecting.",
+     "incident_id": "5lv261chmyvh",
+     "created_at": "2026-07-21T20:54:39.617Z",
+     "updated_at": "2026-07-21T20:54:39.617Z",
+     "display_at": "2026-07-21T19:30:00.000Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5c4gm1wzbjs4",
+   "name": "Base Mainnet Chain Stall",
+   "status": "resolved",
+   "created_at": "2026-06-25T16:03:16.029Z",
+   "updated_at": "2026-06-26T20:03:41.054Z",
+   "monitoring_at": "2026-06-25T17:58:54.803Z",
+   "resolved_at": "2026-06-26T20:03:41.036Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/dkpl7g6t5432",
+   "started_at": "2026-06-25T16:03:16.015Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "1d4s1nx55786",
+     "status": "resolved",
+     "body": "Block production has been succesfully progressing for Base Mainnet. A detailed postmortem will be be published to outline the technical root cause.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-26T20:03:41.036Z",
+     "updated_at": "2026-06-26T20:03:41.036Z",
+     "display_at": "2026-06-26T20:03:41.036Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "qffkss9vtv29",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-26T16:11:29.769Z",
+     "updated_at": "2026-06-26T16:11:29.769Z",
+     "display_at": "2026-06-26T16:11:29.769Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "kz7v60qm262l",
+     "status": "identified",
+     "body": "Block production is resumed.\n\nNode operators will need to restart their Base Mainnet nodes in order to resume syncing.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-26T15:47:19.472Z",
+     "updated_at": "2026-06-26T15:47:19.472Z",
+     "display_at": "2026-06-26T15:47:19.472Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "txny9ylhl905",
+     "status": "identified",
+     "body": "Base Mainnet is experiencing a chain halt with the similar symptoms. We're actively working on resuming block production.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-26T15:34:34.296Z",
+     "updated_at": "2026-06-26T15:34:34.296Z",
+     "display_at": "2026-06-26T15:34:34.296Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "wg3gkwy9mg6v",
+     "status": "investigating",
+     "body": "Base mainnet block production is currently unhealthy. We're investigating the issue now.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-26T15:33:54.224Z",
+     "updated_at": "2026-06-26T15:33:54.224Z",
+     "display_at": "2026-06-26T15:33:54.224Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "t1r87grvqlyw",
+     "status": "monitoring",
+     "body": "Base sequencer and supporting systems remain stable, blocks are being produced normally, and we have verified widespread recovery in the ecosystem. Any remaining Base nodes that are stuck at block 47806542 will recover upon restart and syncing.\n\nThe team has found the root cause for this halt and is verifying a fix to ensure it cannot recurr. We\u2019ll share a full post mortem including RCA with the ecosystem based on our learnings and fixes as a top priority.\n\nWe'll continue to monitor all systems to ensure overall network health and stability persists.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T19:22:55.175Z",
+     "updated_at": "2026-06-25T19:22:55.175Z",
+     "display_at": "2026-06-25T19:22:55.175Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "4frk64lff5g8",
+     "status": "monitoring",
+     "body": "We have recovered healthy blockbuilding and confirmed that ecosystem-wide infrastructure is able to recover syncing. We continue monitoring to ensure stability. \n\nNotably, we expect the Beryl hardfork to activate as planned at 18:00 UTC.\t\n\nWe will continue to investigate the root cause and share a full post-mortem once our investigation concludes.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T17:58:54.803Z",
+     "updated_at": "2026-06-25T17:58:54.803Z",
+     "display_at": "2026-06-25T17:58:54.803Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "q84dtftvs804",
+     "status": "identified",
+     "body": "Sequencing of new blocks has resumed and internal nodes are syncing correctly. We continue to investigate the root cause while monitoring internal nodes for stability. For ecosystem node runners - *Base nodes will need to be restarted to recover syncing*. We will continue to investigate and provide updates as we have them.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T17:51:21.274Z",
+     "updated_at": "2026-06-25T17:51:21.274Z",
+     "display_at": "2026-06-25T17:51:21.274Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "tp1p36pm52w1",
+     "status": "identified",
+     "body": "We continue to debug and have isolated a consensus problem that caused an invalid block to be sequenced. This prevented new blocks from being created following block 47806542. Internal sequencer and nodes have preliminarily recovered, the team is working on a fix to resume block propagation to the network while further isolating the root cause of the problematic block.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T17:21:31.560Z",
+     "updated_at": "2026-06-25T17:21:31.560Z",
+     "display_at": "2026-06-25T17:21:31.560Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "l7dr1jwwzkql",
+     "status": "identified",
+     "body": "We have identified the issue with a problematic block interfering with subsequent block building. The team is working on several threads to remediate and we will continue to post updates as soon as we have them.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T16:52:37.434Z",
+     "updated_at": "2026-06-25T16:52:37.434Z",
+     "display_at": "2026-06-25T16:52:37.434Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "2hw26pybmxny",
+     "status": "investigating",
+     "body": "We are continuing to investigate this issue.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T16:24:43.818Z",
+     "updated_at": "2026-06-25T16:24:43.818Z",
+     "display_at": "2026-06-25T16:24:43.818Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "partial_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "nh4qq01sfdk2",
+     "status": "investigating",
+     "body": "Base mainnet block production is currently unhealthy. We're investigating the issue now.",
+     "incident_id": "5c4gm1wzbjs4",
+     "created_at": "2026-06-25T16:03:16.149Z",
+     "updated_at": "2026-06-25T16:03:16.149Z",
+     "display_at": "2026-06-25T16:03:16.149Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "fcgzg1v7q5jl",
+     "name": "Deposits",
+     "status": "operational",
+     "created_at": "2023-07-13T16:10:43.193Z",
+     "updated_at": "2026-06-26T20:03:40.957Z",
+     "position": 2,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "3cww8m3q0k7z",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:04.842Z",
+     "updated_at": "2026-06-26T20:03:40.975Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "s6hrg9g2ncp1",
+     "name": "Client Software",
+     "status": "operational",
+     "created_at": "2025-10-07T13:13:09.024Z",
+     "updated_at": "2026-06-26T20:03:41.005Z",
+     "position": 9,
+     "description": "Used for required upgrades to node client software",
+     "showcase": false,
+     "start_date": "2025-10-06",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "ymyly059grcv",
+   "name": "Base Mainnet Periodic Flashblocks Instability",
+   "status": "resolved",
+   "created_at": "2026-06-02T22:32:28.188Z",
+   "updated_at": "2026-06-22T16:35:05.409Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-06-22T16:35:05.391Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/y5p6wlkwgxky",
+   "started_at": "2026-06-02T22:32:28.180Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "7k5pgbq1q3rc",
+     "status": "resolved",
+     "body": "The instability has been addressed and resolved. Node operators who were affected are recommended to upgrade to v1.1.1 of base/base which contains stability improvements and bug fixes: https://github.com/base/base/releases/tag/v1.1.1",
+     "incident_id": "ymyly059grcv",
+     "created_at": "2026-06-22T16:35:05.391Z",
+     "updated_at": "2026-06-22T16:35:05.391Z",
+     "display_at": "2026-06-22T16:35:05.391Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "pg89fy169j7q",
+     "status": "investigating",
+     "body": "Our team is currently investigating degraded broadcasting of Flashblocks on Base mainnet. We believe TX inclusion in final blocks is not affected.",
+     "incident_id": "ymyly059grcv",
+     "created_at": "2026-06-02T22:32:28.248Z",
+     "updated_at": "2026-06-02T22:32:28.248Z",
+     "display_at": "2026-06-02T22:32:28.248Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "sj3qyrxy27dl",
+   "name": "Base Mainnet p2p peering stability",
+   "status": "resolved",
+   "created_at": "2026-06-12T21:28:56.283Z",
+   "updated_at": "2026-06-22T16:34:04.054Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-06-22T16:34:04.037Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/rnxnv5k3wwkh",
+   "started_at": "2026-06-12T21:28:56.274Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "nxpk6w4vkz4m",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "sj3qyrxy27dl",
+     "created_at": "2026-06-22T16:34:04.037Z",
+     "updated_at": "2026-06-22T16:34:04.037Z",
+     "display_at": "2026-06-22T16:34:04.037Z",
+     "affected_components": [
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "kll82w45ms0g",
+     "status": "identified",
+     "body": "If you find yourself still unable to find peers, please try to delete /$RETH_DATA_FOLDER/discovery-secret file (by default /data if you're using base/node) and restart the node.",
+     "incident_id": "sj3qyrxy27dl",
+     "created_at": "2026-06-15T17:59:12.797Z",
+     "updated_at": "2026-06-15T17:59:12.797Z",
+     "display_at": "2026-06-15T17:59:12.797Z",
+     "affected_components": [
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "b8y9lhm0wftj",
+     "status": "investigating",
+     "body": "We're aware that base mainnet has peering issues for newly started nodes and are actively working on a fix to address that.\n\nFor nodes that are struggling to find peers, we recommend adding below cli args to your reth node and restart for now.\n\n```\n--trusted-peers enode://674db972a48b9cab934407c9e28c50fb3c95719272d314dd408ef82804796e06e5de6f991db4e9f33b2b0f09f1ddf3d91f59cd6b3f4b183052efc3d88455d5ac@13.221.49.63:30303?discport=30304,enode://174bcf56adbfbd8eb6fa1e680c356a495d4a4dd638ede1187846f748bf85a9a7396feb64bcd8e725509efdf85362928b71ac50ad59fd73f44aad7103c56e94ac@54.161.193.150:30303?discport=30304,enode://0d5988e13d93d7b96f89767d64445d0b03ca1ad1d7e17a19c60e0997a3bb27217d8f0fca3353abb051bf2b10b10be73d4c2250a15cc1f9e3d8dd5b770fadaf38@54.209.136.129:30303?discport=30304,enode://843e9e53a61bee5bf6f7c2739455ed61ef1056172812123a3f7d6f3f10d12f7c0dc8d7a4bda966ddd4a1d1b61d58bff5558f924b3f0ca84e9e8c0e6feb277142@98.80.147.106:30303?discport=30304,enode://3f4dba3d8b19727f942c0dd63b9d5a2c87aa5cf175bd6a86b78d7913950333382f3befc09f7c0e6af36451091f5d031b2d6db2996480b5c261812ddd76708524@3.81.131.168:30303?discport=30304,enode://3081267a138669585724beec40a422f5f2c8e7f050c5845936420e679c48b43e413106c220b6aa8cd9636042962f2b2ab02e3701f6d8d9233075061cafcfe3b6@34.203.10.78:30303?discport=30304\n```",
+     "incident_id": "sj3qyrxy27dl",
+     "created_at": "2026-06-12T21:28:56.356Z",
+     "updated_at": "2026-06-12T21:28:56.356Z",
+     "display_at": "2026-06-12T21:28:56.356Z",
+     "affected_components": [
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "s6hrg9g2ncp1",
+     "name": "Client Software",
+     "status": "operational",
+     "created_at": "2025-10-07T13:13:09.024Z",
+     "updated_at": "2026-06-26T20:03:41.005Z",
+     "position": 9,
+     "description": "Used for required upgrades to node client software",
+     "showcase": false,
+     "start_date": "2025-10-06",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "t8rgbdb6bfds",
+   "name": "Node Peering Stability on Base Testnet and Mainnet",
+   "status": "resolved",
+   "created_at": "2026-04-30T21:14:19.504Z",
+   "updated_at": "2026-06-05T18:05:32.411Z",
+   "monitoring_at": "2026-04-30T21:14:19.548Z",
+   "resolved_at": "2026-06-04T19:42:05.000Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/dnnsyx70c39d",
+   "started_at": "2026-04-30T21:14:19.493Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "0r03kr2lktzq",
+     "status": "resolved",
+     "body": "The discv5 protocol ID migration has been completed. It can be difficult to find a peer that isn't full on peers already. We are working with the Reth team to continue improving the ability to find peers.\n\nhttps://docs.base.org/base-chain/specs/upgrades/azul/exec-engine#discovery-protocol-now-uses-basev0-protcol-id",
+     "incident_id": "t8rgbdb6bfds",
+     "created_at": "2026-06-04T19:42:05.923Z",
+     "updated_at": "2026-06-05T18:05:32.390Z",
+     "display_at": "2026-06-04T19:42:05.000Z",
+     "affected_components": [
+      {
+       "code": "wxb6x3mc9jp1",
+       "name": "Testnet - Client Software",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "4rl81yrsj6p2",
+     "status": "monitoring",
+     "body": "There is no outage. This is preemptive in case node operators encounter peering issues. \n\nHowever, upcoming p2p changes may impact peer discovery for Base nodes. If your node encounters p2p issues, please use the script linked here:\n\nhttps://gist.github.com/meyer9/8f15028681045062d59b7521deb19822#file-add-peers-sh",
+     "incident_id": "t8rgbdb6bfds",
+     "created_at": "2026-04-30T21:14:19.548Z",
+     "updated_at": "2026-04-30T21:14:19.548Z",
+     "display_at": "2026-04-30T21:14:19.548Z",
+     "affected_components": [
+      {
+       "code": "wxb6x3mc9jp1",
+       "name": "Testnet - Client Software",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "s6hrg9g2ncp1",
+       "name": "Mainnet - Client Software",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "s6hrg9g2ncp1",
+     "name": "Client Software",
+     "status": "operational",
+     "created_at": "2025-10-07T13:13:09.024Z",
+     "updated_at": "2026-06-26T20:03:41.005Z",
+     "position": 9,
+     "description": "Used for required upgrades to node client software",
+     "showcase": false,
+     "start_date": "2025-10-06",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "wxb6x3mc9jp1",
+     "name": "Client Software",
+     "status": "operational",
+     "created_at": "2025-10-07T13:13:24.115Z",
+     "updated_at": "2025-10-14T08:00:21.274Z",
+     "position": 9,
+     "description": "Used for required upgrades to node client software",
+     "showcase": false,
+     "start_date": "2025-10-06",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "lj9f7jhbb2ys",
+   "name": "Base Mainnet Withdrawal Delay",
+   "status": "resolved",
+   "created_at": "2026-05-29T15:55:31.305Z",
+   "updated_at": "2026-05-31T03:38:45.366Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-05-31T03:38:45.352Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/6v5sfjxnqry7",
+   "started_at": "2026-05-29T15:55:31.292Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "nfhgff6m5919",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "lj9f7jhbb2ys",
+     "created_at": "2026-05-31T03:38:45.352Z",
+     "updated_at": "2026-05-31T03:38:45.352Z",
+     "display_at": "2026-05-31T03:38:45.352Z",
+     "affected_components": [
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "rnxglmyd8tl0",
+     "status": "identified",
+     "body": "Base Mainnet withdrawals are delayed due to a TEE enclave issue that halted proposals. A fix is in progress.",
+     "incident_id": "lj9f7jhbb2ys",
+     "created_at": "2026-05-29T15:55:31.392Z",
+     "updated_at": "2026-05-29T15:55:31.392Z",
+     "display_at": "2026-05-29T15:55:31.392Z",
+     "affected_components": [
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "3cww8m3q0k7z",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:04.842Z",
+     "updated_at": "2026-06-26T20:03:40.975Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "0h468wjw300f",
+   "name": "Delayed Transactions",
+   "status": "resolved",
+   "created_at": "2026-05-13T16:44:47.486Z",
+   "updated_at": "2026-05-14T05:04:08.502Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-05-14T05:04:08.481Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/7164kmlqtmrn",
+   "started_at": "2026-05-13T16:44:47.476Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "2r8jtgr0dppr",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "0h468wjw300f",
+     "created_at": "2026-05-14T05:04:08.481Z",
+     "updated_at": "2026-05-14T05:04:08.481Z",
+     "display_at": "2026-05-14T05:04:08.481Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "8p5rnl69mz4v",
+     "status": "investigating",
+     "body": "Base is experiencing an elevated rate of missed blocks. Transactions sent during missed blocks are delayed until the next successful block.",
+     "incident_id": "0h468wjw300f",
+     "created_at": "2026-05-13T16:44:47.534Z",
+     "updated_at": "2026-05-13T16:44:47.534Z",
+     "display_at": "2026-05-13T16:44:47.534Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "xv19bh0l2dvp",
+   "name": "Elevated latency on Sepolia RPC",
+   "status": "resolved",
+   "created_at": "2026-05-10T18:31:24.704Z",
+   "updated_at": "2026-05-13T16:52:41.548Z",
+   "monitoring_at": "2026-05-10T19:03:48.987Z",
+   "resolved_at": "2026-05-13T16:52:41.529Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/1y8mmhl1dc77",
+   "started_at": "2026-05-10T18:31:24.695Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "959830dj8xdn",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "xv19bh0l2dvp",
+     "created_at": "2026-05-13T16:52:41.529Z",
+     "updated_at": "2026-05-13T16:52:41.529Z",
+     "display_at": "2026-05-13T16:52:41.529Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "gs9tscw1htyp",
+     "status": "monitoring",
+     "body": "We have temporarily decreased rate limits for this endpoint to ease traffic. Latency is moving back to normal on this endpoint.",
+     "incident_id": "xv19bh0l2dvp",
+     "created_at": "2026-05-10T19:03:48.987Z",
+     "updated_at": "2026-05-10T19:03:48.987Z",
+     "display_at": "2026-05-10T19:03:48.987Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "qkxfpgkw3pkn",
+     "status": "identified",
+     "body": "Latency on https://sepolia.base.org is high due to a node provider upgrade.",
+     "incident_id": "xv19bh0l2dvp",
+     "created_at": "2026-05-10T18:31:24.790Z",
+     "updated_at": "2026-05-10T18:31:24.790Z",
+     "display_at": "2026-05-10T18:31:24.790Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "l6d3mnl0c9hs",
+   "name": "Sepolia Testnet Unsafe Head Stalled",
+   "status": "resolved",
+   "created_at": "2026-04-16T18:26:21.775Z",
+   "updated_at": "2026-04-16T19:15:27.392Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-04-16T19:15:27.377Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/dmvc1tzdf90f",
+   "started_at": "2026-04-16T18:26:21.765Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "0nhtmkbrkm6x",
+     "status": "resolved",
+     "body": "Block production has resumed on Sepolia testnet.",
+     "incident_id": "l6d3mnl0c9hs",
+     "created_at": "2026-04-16T19:15:27.377Z",
+     "updated_at": "2026-04-16T19:15:27.377Z",
+     "display_at": "2026-04-16T19:15:27.377Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "b67r062f24b2",
+     "status": "investigating",
+     "body": "Base Sepolia Testnet is experiencing an outage in block production. The team is actively investigating.",
+     "incident_id": "l6d3mnl0c9hs",
+     "created_at": "2026-04-16T18:26:21.878Z",
+     "updated_at": "2026-04-16T18:26:21.878Z",
+     "display_at": "2026-04-16T18:26:21.878Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "c77jzbhxb4hs",
+   "name": "Sepolia safe head delayed",
+   "status": "resolved",
+   "created_at": "2026-04-10T22:54:49.891Z",
+   "updated_at": "2026-04-11T00:45:01.032Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-04-11T00:45:01.020Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/sw4yt9rzhz2c",
+   "started_at": "2026-04-10T22:54:49.883Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "xd3bnp7wldcq",
+     "status": "resolved",
+     "body": "This is now mitigated. Safe head is progress normally for Sepolia Testnet",
+     "incident_id": "c77jzbhxb4hs",
+     "created_at": "2026-04-11T00:45:01.020Z",
+     "updated_at": "2026-04-11T00:45:01.020Z",
+     "display_at": "2026-04-11T00:45:01.020Z",
+     "affected_components": [
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "ntw5r5xk8twm",
+     "status": "investigating",
+     "body": "We are currently investigating this issue. The Sepolia safe head is current stalled. This seems to affect op-node users running with consensus-layer sync mode.",
+     "incident_id": "c77jzbhxb4hs",
+     "created_at": "2026-04-10T22:54:49.970Z",
+     "updated_at": "2026-04-10T22:54:49.970Z",
+     "display_at": "2026-04-10T22:54:49.970Z",
+     "affected_components": [
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "d7y8hpy3g94h",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-03-24T15:37:31.959Z",
+     "updated_at": "2026-04-11T00:45:00.996Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "12kbvdhhc2km",
+   "name": "Sepolia Testnet: Flashblocks down",
+   "status": "resolved",
+   "created_at": "2026-04-07T00:37:50.335Z",
+   "updated_at": "2026-04-07T00:55:34.290Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-04-07T00:55:34.273Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/wyxcc12yx81s",
+   "started_at": "2026-04-07T00:37:50.327Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "mhshztpqm023",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "12kbvdhhc2km",
+     "created_at": "2026-04-07T00:55:34.273Z",
+     "updated_at": "2026-04-07T00:55:34.273Z",
+     "display_at": "2026-04-07T00:55:34.273Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "mxhcy8hl85l4",
+     "status": "identified",
+     "body": "Flashblocks is currently down for Sepolia Testnet. The team has identified the issue and is rolling out a fix.",
+     "incident_id": "12kbvdhhc2km",
+     "created_at": "2026-04-07T00:37:50.415Z",
+     "updated_at": "2026-04-07T00:37:50.415Z",
+     "display_at": "2026-04-07T00:37:50.415Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "wc4qrnwcxv4x",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-04-15T22:53:35.666Z",
+     "updated_at": "2026-04-07T00:55:34.240Z",
+     "position": 6,
+     "description": "Flashblocks is currently disabled on Base Sepolia while we perform maintenance.",
+     "showcase": true,
+     "start_date": "2025-04-14",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "dg4m8nxd622r",
+   "name": "Base Mainnet Flashblocks Degraded",
+   "status": "resolved",
+   "created_at": "2026-03-24T12:00:25.758Z",
+   "updated_at": "2026-04-01T13:41:40.086Z",
+   "monitoring_at": "2026-03-24T15:16:10.222Z",
+   "resolved_at": "2026-04-01T13:41:40.069Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/qqlssdklpbrn",
+   "started_at": "2026-03-24T12:00:25.738Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "4s2fnvk23bln",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "dg4m8nxd622r",
+     "created_at": "2026-04-01T13:41:40.069Z",
+     "updated_at": "2026-04-01T13:41:40.069Z",
+     "display_at": "2026-04-01T13:41:40.069Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "vcg2p8mt8fjz",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "dg4m8nxd622r",
+     "created_at": "2026-03-24T15:16:10.222Z",
+     "updated_at": "2026-03-24T15:16:10.222Z",
+     "display_at": "2026-03-24T15:16:10.222Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "q6vmr6pc36w5",
+     "status": "identified",
+     "body": "We've identified an issue in our public RPC nodes that caused certain endpoints to not reflect latest flashblock data. Users may have also experienced increased error rates for read endpoints on https://mainnet.base.org/. We're working on implementing a fix.",
+     "incident_id": "dg4m8nxd622r",
+     "created_at": "2026-03-24T13:55:15.625Z",
+     "updated_at": "2026-03-24T13:55:15.625Z",
+     "display_at": "2026-03-24T13:55:15.625Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "hkn7dkrml2z6",
+     "status": "investigating",
+     "body": "Base Mainnet is currently not producing flashblocks. Normal block production is unaffected. We're actively working to restore flashblock production.",
+     "incident_id": "dg4m8nxd622r",
+     "created_at": "2026-03-24T12:00:25.837Z",
+     "updated_at": "2026-03-24T12:00:25.837Z",
+     "display_at": "2026-03-24T12:00:25.837Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "kn3x59zv9ssz",
+   "name": "Transaction Inclusion Delays",
+   "status": "resolved",
+   "created_at": "2026-01-31T22:42:38.686Z",
+   "updated_at": "2026-03-24T13:13:59.988Z",
+   "monitoring_at": "2026-01-31T22:42:38.724Z",
+   "resolved_at": "2026-03-24T13:13:59.972Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/dzlh76l7fxjb",
+   "started_at": "2026-02-05T15:22:03.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "t82yxdhd3b38",
+     "status": "resolved",
+     "body": "Stability of block production and transaction inclusion are back to acceptable levels. We have deployed and confirmed reliability of several improvements to our block builder and transaction processing infrastructure, please reach out in discord with any issues.",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-03-24T13:13:59.972Z",
+     "updated_at": "2026-03-24T13:13:59.972Z",
+     "display_at": "2026-03-24T13:13:59.972Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "tb5fg7nx5fbk",
+     "status": "monitoring",
+     "body": "Stability of block production and transaction inclusion are back to acceptable levels. We have deployed and confirmed reliability of several improvements to our block builder and transaction processing infrastructure, please reach out in discord with any issues.",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-03-24T13:12:54.652Z",
+     "updated_at": "2026-03-24T13:13:02.901Z",
+     "display_at": "2026-03-24T13:12:54.000Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "ntspxh63z5mr",
+     "status": "monitoring",
+     "body": "We continue to see improved network stability after updating several elements of our routing infrastructure and as overall market volatility has subsided. We will continue monitoring network health and transaction success rate, while working on further upgrades to routing and transaction propagation layers which we described below. \n\nSeveral larger upgrades are deployed on devnets and testnets to ensure their stability under different network conditions, with plans to promote them to mainnet after we validate their safety. This remains our top priority and we'll continue to post updates with our ongoing progress.",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-02-06T23:48:13.364Z",
+     "updated_at": "2026-02-06T23:48:48.771Z",
+     "display_at": "2026-02-06T23:48:13.000Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "kz5xysb6vr43",
+     "status": "identified",
+     "body": "Update 2/6 01:30 UTC\n\nOverview\nWe are actively scaling to meet elevated demand. While immediate infrastructure updates are underway to improve current throughput, we have also initiated several longer-term projects to ensure future stability and network performance.\n\nWhat we did today\nWe\u2019re landing changes to improve the RPC latency for eth_sendRawTransaction calls during load, and improve the efficiency of getting transactions to the block builder for selection:\n\n  * [Live on Mainnet] - Doubled the disk IO throughput of our txpool\t\n  * [Live on Mainnet] - Changed our `eth_sendRawTransaction` rate limiting window to smooth out incoming spikes. We will continue changing the rate limiting configuration in the coming days\n  * Built and tested a more stable routing algorithm for sending transactions to the most efficient backend. We expect this to be on Mainnet within a couple of days\n\nWhat\u2019s up next\nThis work is expected to take 4 to 6 weeks. We anticipate this work to achieve stable transaction inclusion and block production\n  * Implementing a transaction propagation redesign that removes the overhead of P2P when getting transactions to the block builder.\n  * Optimizing and scaling configurations for `pending` and `queued` storage of transactions\n  * Unifying the components of our block building, sequencing, and flashblocks streaming\n\nWe will share updates here as we make progress.",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-02-06T01:46:39.935Z",
+     "updated_at": "2026-02-06T01:46:39.935Z",
+     "display_at": "2026-02-06T01:46:39.935Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "df0ghsntwmrz",
+     "status": "monitoring",
+     "body": "We are experiencing heavy transaction volume resulting in inclusion delays. Active fixes are in progress",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-02-05T15:22:03.830Z",
+     "updated_at": "2026-02-05T15:22:34.575Z",
+     "display_at": "2026-02-05T15:22:03.000Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "wv1yzbcfb2dc",
+     "status": "monitoring",
+     "body": "We are actively monitoring network conditions. During periods of high congestion, users may experience intermittent transaction delays or transactions dropped. Submitted transactions can occasionally take up to two minutes to be included in a block or may need to be resubmitted.\u00a0 We are working on longer-term fixes to ameliorate this behavior and will share our plans and updates as we make progress.",
+     "incident_id": "kn3x59zv9ssz",
+     "created_at": "2026-01-31T22:42:38.724Z",
+     "updated_at": "2026-01-31T22:42:38.724Z",
+     "display_at": "2026-01-31T22:42:38.724Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4bg5n7hc88y",
+     "name": "Transaction pool",
+     "status": "operational",
+     "created_at": "2025-04-09T03:22:54.414Z",
+     "updated_at": "2026-03-24T13:12:54.612Z",
+     "position": 7,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-04-08",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "f4kfgvb8nymc",
+   "name": "Flashblock websocket connection errors",
+   "status": "resolved",
+   "created_at": "2026-03-09T20:29:15.000Z",
+   "updated_at": "2026-03-09T21:54:16.118Z",
+   "monitoring_at": "2026-03-09T21:16:14.362Z",
+   "resolved_at": "2026-03-09T21:54:16.101Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/bhsw1w77kq5y",
+   "started_at": "2026-03-09T20:29:15.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "03fncygr3gzr",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "f4kfgvb8nymc",
+     "created_at": "2026-03-09T21:54:16.101Z",
+     "updated_at": "2026-03-09T21:54:16.101Z",
+     "display_at": "2026-03-09T21:54:16.101Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "mz15pfbgm42s",
+     "status": "monitoring",
+     "body": "We are monitoring a fix that has been implemented.",
+     "incident_id": "f4kfgvb8nymc",
+     "created_at": "2026-03-09T21:16:14.362Z",
+     "updated_at": "2026-03-09T21:16:14.362Z",
+     "display_at": "2026-03-09T21:16:14.362Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "yl1r1cnfqmfy",
+     "status": "investigating",
+     "body": "Users connecting to the Flashblocks websocket (mainnet.flashblocks.base.org) may have trouble connecting and receiving flashblocks. Block production is unaffected. We are currently investigation the issue.",
+     "incident_id": "f4kfgvb8nymc",
+     "created_at": "2026-03-09T20:29:15.401Z",
+     "updated_at": "2026-03-09T20:29:53.264Z",
+     "display_at": "2026-03-09T20:29:15.000Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "wf93c6q4xjl6",
+   "name": "Sepolia block building issue",
+   "status": "resolved",
+   "created_at": "2026-02-18T05:31:48.610Z",
+   "updated_at": "2026-03-10T16:57:12.163Z",
+   "monitoring_at": "2026-02-18T07:16:46.229Z",
+   "resolved_at": "2026-02-18T16:56:51.000Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/nvvm3wws7td4",
+   "started_at": "2026-02-18T05:31:48.601Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "sstrfkz5n59c",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "wf93c6q4xjl6",
+     "created_at": "2026-03-10T16:56:51.550Z",
+     "updated_at": "2026-03-10T16:57:12.150Z",
+     "display_at": "2026-02-18T16:56:51.000Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "vhr7c3szxz3p",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "wf93c6q4xjl6",
+     "created_at": "2026-02-18T07:16:46.229Z",
+     "updated_at": "2026-02-18T07:16:46.229Z",
+     "display_at": "2026-02-18T07:16:46.229Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "k4w9g6t67h06",
+     "status": "investigating",
+     "body": "We are currently investigating the issue, blocks are being produced, but with no transaction included.",
+     "incident_id": "wf93c6q4xjl6",
+     "created_at": "2026-02-18T05:31:48.666Z",
+     "updated_at": "2026-02-18T05:31:48.666Z",
+     "display_at": "2026-02-18T05:31:48.666Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "zfvvgt46j9d8",
+   "name": "High Rate of Transaction Drops and Transaction Inclusion Delays",
+   "status": "postmortem",
+   "created_at": "2026-01-22T22:19:05.021Z",
+   "updated_at": "2026-02-03T23:26:44.691Z",
+   "monitoring_at": "2026-01-30T23:05:04.000Z",
+   "resolved_at": "2026-01-31T21:51:55.263Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/vxslg4hjjxyj",
+   "started_at": "2026-01-22T22:19:05.015Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "g6hfw5zj5qg9",
+     "status": "postmortem",
+     "body": "## Postmortem: Transaction Drops and Inclusion Delays\n\n## Summary\n\nOn Saturday, January 31, 2026 between 19:17 and 20:41 UTC \\(2 hours and 26 minutes\\), Base Mainnet experienced a period of high transaction inclusion latency and increased mempool evictions. During this time, an estimated 20% of transactions submitted landed onchain.\n\n## User Impact\n\n* **Dropped Transactions**: A total of 2.1 million transactions were dropped from the transaction pool and required resubmission by users. 512k transactions were included in blocks during the incident.\n* **Block Delays**: Spikes in incoming transactions, caused by the degraded inclusion times, resulted in block production delays. Approximately 2% of blocks in the incident window took longer than 2 seconds to build.\n\n## Root Cause\n\nThe root cause was a configuration change to how transactions were propagated between our mempool nodes and the block builder. The change was intended to address an ongoing \\(but less severe\\) incident causing periodic delays in transaction inclusion.\u00a0\n\nThe change increased the size of the queue for transactions waiting to be fetched from mempool nodes by the block builder. We determined that queue sizing was causing the builder to drop transactions that could have been executed during high-activity periods, resulting in the periodic delays.\u00a0\n\nThis had unintended effects as it intersected with unexpected behavior in the mempool clients that prevented proper management of mempool broadcasting queues. With the increased fetch size, a higher number of older transactions were attempted to be fetched which weren\u2019t actually executable due to rapidly rising base fees. This led to failures in the fetch request and the builder retrying those requests, which triggered a negative feedback loop of the mempool nodes re-inserting them to the top of the queue. The builder continuously requested older transactions instead of the latest seen ones which were more likely to be executable.\n\nWhen organic network traffic spiked on Saturday \\(peak tx submission rate was 25,000 TPS\\), this cascaded into an inability for the builder to source executable transactions from the mempool nodes reliably.\n\n## Mitigation\n\nMitigation of the incident was rolling back this config change to restore the previous state of transaction propagation parameters.\n\n## Our Learnings and Next Steps\n\nWe are taking immediate and long-term actions to prevent this type of incident from recurring and to improve our response.\n\n### 1. Technical Improvements\n\nWe are improving the stability by optimizing the pipeline of getting transactions from  ingress to the mempool nodes to the builder, while removing the unnecessary overhead of P2P gossip. Additionally, we\u2019re actively working to scale and tune mempool to better respond to spikes in transaction volume.\u00a0\n\nThis project is in progress, and estimated to take approximately one month, with stabilizing milestones along the way.\n\n### 2. Alerting and change monitoring\n\nWe are focused on closing technical gaps related to monitoring:\n\n* **Alert Tuning:** We have updated our dashboards and alerts to better capture inconsistent degradation, like this incident, to ensure our team is immediately notified\n* **Change Monitoring**: We will establish active, temporary monitoring for major changes to mainnet infrastructure to catch even slight behavior differences during rollouts\n\n\u200c\n\nWe encourage all partner teams to subscribe to the [Base Status Page](https://status.base.org) to remain in the loop. Additional information is shared on X \\([buildonbase](https://x.com/buildonbase)\\), and [Discord](https://discord.com/invite/buildonbase?utm_source=dotorg&utm_medium=nav).",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-02-03T23:21:25.675Z",
+     "updated_at": "2026-02-03T23:26:44.688Z",
+     "display_at": null,
+     "affected_components": null,
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "ntbv4m9nlvwb",
+     "status": "resolved",
+     "body": "We have validated the fix restored overall network stability. We will be conducting a full RCA and share a public postmortem in the coming days.\n\nPeriods of increased network congestion can still occasionally result in transactions being delayed or dropped - we are working on longer-term fixes to ameliorate this behavior and will share our plans and updates as we make progress.",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-01-31T21:51:55.263Z",
+     "updated_at": "2026-01-31T21:51:55.263Z",
+     "display_at": "2026-01-31T21:51:55.263Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "706wvlj69w12",
+     "status": "monitoring",
+     "body": "We have deployed a fix for the problem causing transactions to not propagate correctly to the block builder under load. \n\nTransaction inclusion has improved; we're continuing to monitor the fix in order to ensure the problem is resolved.",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-01-31T20:47:31.393Z",
+     "updated_at": "2026-01-31T20:47:31.393Z",
+     "display_at": "2026-01-31T20:47:31.393Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "partial_outage",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "d06rsjbnthhp",
+     "status": "identified",
+     "body": "We are now seeing high failure rates in transaction processing by the txpool and block builder. Users will experience high rates of transaction drops from the txpool, as well as overall high transaction inclusion times. \n\nWe are actively troubleshooting this problem.",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-01-31T20:35:46.924Z",
+     "updated_at": "2026-01-31T20:35:46.924Z",
+     "display_at": "2026-01-31T20:35:46.924Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "7krq7pnd2xg1",
+     "status": "monitoring",
+     "body": "We have identified an issue causing occasional dropped transactions during high-traffic periods. We have implemented a fix and are now monitoring the results.\n\nUpdate 1/31: The fix is still being tested. We still have high rates of transaction distribution failures and continue to investigate solutions.",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-01-30T23:05:04.364Z",
+     "updated_at": "2026-01-31T20:39:15.417Z",
+     "display_at": "2026-01-30T23:05:04.000Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "b58m73qzc8xc",
+     "status": "investigating",
+     "body": "Base is experiencing intermittent transaction delays due to network congestion. Submitted transactions can occasionally take up to two minutes to be included in a block. We are actively working on a fix and expect this behavior to continue until it can be tested and deployed.",
+     "incident_id": "zfvvgt46j9d8",
+     "created_at": "2026-01-22T22:19:05.084Z",
+     "updated_at": "2026-01-22T22:19:05.084Z",
+     "display_at": "2026-01-22T22:19:05.084Z",
+     "affected_components": [
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "c9cjh8jbz8b0",
+   "name": "Periodically delayed block building on Base Mainnet",
+   "status": "resolved",
+   "created_at": "2026-01-20T14:30:00.000Z",
+   "updated_at": "2026-01-20T15:51:39.342Z",
+   "monitoring_at": null,
+   "resolved_at": "2026-01-20T14:30:00.000Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/cd3484g9qbhw",
+   "started_at": "2026-01-20T15:51:34.659Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "6rxwzlwg20fh",
+     "status": "resolved",
+     "body": "Base mainnet is experiencing periodically delayed blocks due to volatile activity. We're actively monitoring and working to improve the consistency of block building performance. Between 14:45 and 15:10 UTC on 1/20/2026, users may have noticed delayed transaction inclusion and degraded block building performance .",
+     "incident_id": "c9cjh8jbz8b0",
+     "created_at": "2026-01-20T15:51:34.702Z",
+     "updated_at": "2026-01-20T15:51:34.702Z",
+     "display_at": "2026-01-20T14:30:00.000Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "mqlf3z7xkwt1",
+   "name": "Delayed Transactions",
+   "status": "resolved",
+   "created_at": "2025-12-09T23:00:00.000Z",
+   "updated_at": "2025-12-12T16:08:44.929Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-12-09T23:00:00.000Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/7p77zz8rfp6h",
+   "started_at": "2025-12-12T16:08:44.877Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "y2sqpzm28wpc",
+     "status": "resolved",
+     "body": "Base experienced a high rate of missed blocks. Transactions sent during missed blocks are delayed until the next successful block. The issue has resolved itself, and we've prepared a mitigation to put in place if the issue returns.",
+     "incident_id": "mqlf3z7xkwt1",
+     "created_at": "2025-12-12T16:08:44.921Z",
+     "updated_at": "2025-12-12T16:08:44.921Z",
+     "display_at": "2025-12-09T23:00:00.000Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  },
+  {
+   "id": "txm6jlqrcxnf",
+   "name": "Mainnet Flashblocks WebSocket Connection Instability",
+   "status": "resolved",
+   "created_at": "2025-11-04T15:32:23.785Z",
+   "updated_at": "2025-11-17T15:34:03.988Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-11-17T15:34:03.970Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/zhyrky0hj8s2",
+   "started_at": "2025-11-04T15:32:23.777Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "2wds7shscbbf",
+     "status": "resolved",
+     "body": "We have made improvements to the handling of rate limits in order to provide a more stable endpoint for Flashblocks.",
+     "incident_id": "txm6jlqrcxnf",
+     "created_at": "2025-11-17T15:34:03.970Z",
+     "updated_at": "2025-11-17T15:34:03.970Z",
+     "display_at": "2025-11-17T15:34:03.970Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "3250m4y2789g",
+     "status": "identified",
+     "body": "We have identified bottlenecks with the Websocket endpoints distributing Flashblocks. Between Nov 5-10, several changes were made that reduced connection drops by 50%. However, investigation continues in order to further reduce connection instability and lower the latency in receiving messages. \n\nUpdates will be posted here as progress is made.",
+     "incident_id": "txm6jlqrcxnf",
+     "created_at": "2025-11-12T05:38:46.334Z",
+     "updated_at": "2025-11-12T05:38:46.334Z",
+     "display_at": "2025-11-12T05:38:46.334Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "wmk3whrkmvnm",
+     "status": "investigating",
+     "body": "We are currently investigating degraded connection stability to the Base Mainnet WebSocket endpoint for Flashblocks `wss://mainnet.flashblocks.base.org/ws`. Applications and nodes may experience intermittent connection drops to that endpoint.",
+     "incident_id": "txm6jlqrcxnf",
+     "created_at": "2025-11-04T15:32:23.867Z",
+     "updated_at": "2025-11-04T15:32:23.867Z",
+     "display_at": "2025-11-04T15:32:23.867Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "fj62chh7w4nc",
+   "name": "Flashblocks Degraded Performance",
+   "status": "resolved",
+   "created_at": "2025-11-06T21:58:32.969Z",
+   "updated_at": "2025-11-12T05:29:33.581Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-11-12T05:29:33.566Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/91ywvr6jl7gd",
+   "started_at": "2025-11-06T21:58:32.959Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "mndkvxnng08v",
+     "status": "resolved",
+     "body": "Flashblocks building performance has has returned to expected values.",
+     "incident_id": "fj62chh7w4nc",
+     "created_at": "2025-11-12T05:29:33.566Z",
+     "updated_at": "2025-11-12T05:29:33.566Z",
+     "display_at": "2025-11-12T05:29:33.566Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "v6swz363tvvw",
+     "status": "identified",
+     "body": "We are aware of degraded Flashblocks building, resulting in fewer broadcasted Flashblocks than expected. Users may also experience periodic reorgs of Flashblocks.",
+     "incident_id": "fj62chh7w4nc",
+     "created_at": "2025-11-06T21:58:33.031Z",
+     "updated_at": "2025-11-06T21:58:33.031Z",
+     "display_at": "2025-11-06T21:58:33.031Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "8x7c095nrrqy",
+   "name": "Client bug causing inaccurate `eth_call` data on Flashblock endpoints",
+   "status": "resolved",
+   "created_at": "2025-10-29T23:36:26.000Z",
+   "updated_at": "2025-10-29T23:57:14.838Z",
+   "monitoring_at": "2025-10-29T23:53:32.378Z",
+   "resolved_at": "2025-10-29T23:57:14.821Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/jwxjwl1swfzz",
+   "started_at": "2025-10-29T23:36:26.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "6nklyknl4plq",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "8x7c095nrrqy",
+     "created_at": "2025-10-29T23:57:14.821Z",
+     "updated_at": "2025-10-29T23:57:14.821Z",
+     "display_at": "2025-10-29T23:57:14.821Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "8gk8y6dfr05w",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "8x7c095nrrqy",
+     "created_at": "2025-10-29T23:53:32.378Z",
+     "updated_at": "2025-10-29T23:53:32.378Z",
+     "display_at": "2025-10-29T23:53:32.378Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "xbvc47tzmlhc",
+     "status": "identified",
+     "body": "A bug is causing inaccurate data to be returned from `eth_call` requests  when used on Flashblock RPCs. This happens only when the \u2018pending\u2019 tag is used for `eth_call`.\n\nWe\u2019re working on a base/node release to fix this as soon as possible.",
+     "incident_id": "8x7c095nrrqy",
+     "created_at": "2025-10-29T23:36:26.571Z",
+     "updated_at": "2025-10-29T23:36:35.284Z",
+     "display_at": "2025-10-29T23:36:26.000Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "3h53zgq1hhx5",
+   "name": "High RPC latency and transaction inclusion times on Base Mainnet",
+   "status": "resolved",
+   "created_at": "2025-10-20T18:58:39.808Z",
+   "updated_at": "2025-10-20T21:07:32.297Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-10-20T21:07:32.281Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/33ccsyz4n65n",
+   "started_at": "2025-10-20T18:58:39.794Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "rh0l4bfpj6tw",
+     "status": "resolved",
+     "body": "Block building and RPC performance has returned to normal",
+     "incident_id": "3h53zgq1hhx5",
+     "created_at": "2025-10-20T21:07:32.281Z",
+     "updated_at": "2025-10-20T21:07:32.281Z",
+     "display_at": "2025-10-20T21:07:32.281Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "x817g9kzrgrj",
+     "status": "identified",
+     "body": "Base Mainnet is experiencing high RPC and transaction inclusion latencies, as well as periodic inconsistencies in block production times.",
+     "incident_id": "3h53zgq1hhx5",
+     "created_at": "2025-10-20T18:58:39.923Z",
+     "updated_at": "2025-10-20T18:58:39.923Z",
+     "display_at": "2025-10-20T18:58:39.923Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "yfb0z5876zyp",
+   "name": "Limited network capacity",
+   "status": "resolved",
+   "created_at": "2025-10-20T08:23:53.367Z",
+   "updated_at": "2025-10-20T09:50:54.312Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-10-20T09:50:54.295Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/hr5zbztwvtz5",
+   "started_at": "2025-10-20T08:23:53.353Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "sgth8kzvksvb",
+     "status": "resolved",
+     "body": "The AWS outage has resolved. Batch submission has resumed, and transaction capacity has returned to normal.",
+     "incident_id": "yfb0z5876zyp",
+     "created_at": "2025-10-20T09:50:54.295Z",
+     "updated_at": "2025-10-20T09:50:54.295Z",
+     "display_at": "2025-10-20T09:50:54.295Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "s5w77589fzxv",
+     "status": "identified",
+     "body": "AWS is having a major outage that is affecting Base infrastructure.",
+     "incident_id": "yfb0z5876zyp",
+     "created_at": "2025-10-20T08:39:41.535Z",
+     "updated_at": "2025-10-20T08:39:41.535Z",
+     "display_at": "2025-10-20T08:39:41.535Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "zdgm3j3l8v4h",
+     "status": "investigating",
+     "body": "We are investigating a reduction in Base network capacity.",
+     "incident_id": "yfb0z5876zyp",
+     "created_at": "2025-10-20T08:23:53.510Z",
+     "updated_at": "2025-10-20T08:23:53.510Z",
+     "display_at": "2025-10-20T08:23:53.510Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "3tk9399zwqm9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-03-24T15:38:11.800Z",
+     "updated_at": "2025-10-20T09:50:54.210Z",
+     "position": 4,
+     "description": "Submission of L2 batches to L1 (a.k.a. \"safe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "7spz8rs6tld9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:22.548Z",
+     "updated_at": "2026-07-28T15:13:23.916Z",
+     "position": 4,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "gvlvywy8dgfj",
+   "name": "Delayed Transaction Inclusion",
+   "status": "resolved",
+   "created_at": "2025-10-17T19:27:11.985Z",
+   "updated_at": "2025-10-18T03:34:37.365Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-10-18T03:34:37.347Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/2hp5mcbpfdz3",
+   "started_at": "2025-10-17T19:27:11.977Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "n656gw384bnl",
+     "status": "resolved",
+     "body": "The mempool size has been increased to allow more transactions to be included in blocks quickly during periods of congestion. We will continue to monitor the network for delayed transaction inclusion.",
+     "incident_id": "gvlvywy8dgfj",
+     "created_at": "2025-10-18T03:34:37.347Z",
+     "updated_at": "2025-10-18T03:34:37.347Z",
+     "display_at": "2025-10-18T03:34:37.347Z",
+     "affected_components": [
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "pfc44df8mngs",
+     "status": "investigating",
+     "body": "Periodic congestion on Base is causing delays in transaction inclusion.",
+     "incident_id": "gvlvywy8dgfj",
+     "created_at": "2025-10-17T19:27:12.072Z",
+     "updated_at": "2025-10-17T19:27:12.072Z",
+     "display_at": "2025-10-17T19:27:12.072Z",
+     "affected_components": [
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "j4bg5n7hc88y",
+     "name": "Transaction pool",
+     "status": "operational",
+     "created_at": "2025-04-09T03:22:54.414Z",
+     "updated_at": "2026-03-24T13:12:54.612Z",
+     "position": 7,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-04-08",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "9hvg33kqxb07",
+   "name": "Safe head delay from high transaction volume",
+   "status": "resolved",
+   "created_at": "2025-10-10T21:40:14.619Z",
+   "updated_at": "2025-10-11T00:35:08.966Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-10-11T00:35:08.949Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/4f61tbq40c7l",
+   "started_at": "2025-10-10T21:40:14.612Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "75vsxxgtyv7v",
+     "status": "resolved",
+     "body": "This incident has been resolved. Base chain is functioning properly.",
+     "incident_id": "9hvg33kqxb07",
+     "created_at": "2025-10-11T00:35:08.949Z",
+     "updated_at": "2025-10-11T00:35:08.949Z",
+     "display_at": "2025-10-11T00:35:08.949Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "6f8ny1h5dl1k",
+     "status": "identified",
+     "body": "The safe head is still lagging behind, and the Base sequencing is currently limiting the amount of calldata it can include in L2 blocks. This is to ensure the safe head can progress on L1. \n\nUsers may experience delays in transaction inclusion, and potentially a high rate of transaction drops.",
+     "incident_id": "9hvg33kqxb07",
+     "created_at": "2025-10-10T22:54:52.445Z",
+     "updated_at": "2025-10-10T22:54:52.445Z",
+     "display_at": "2025-10-10T22:54:52.445Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "pbsdkvnjn67w",
+     "status": "identified",
+     "body": "Heavy transaction volume on Base L2 is causing delays in batching data to Ethereum. Node operators may experience node client syncing delays and applications on Base may notice a lagging safe head.\n\nBlock building (unsafe head) continues to function normally.",
+     "incident_id": "9hvg33kqxb07",
+     "created_at": "2025-10-10T21:40:14.664Z",
+     "updated_at": "2025-10-10T21:40:14.664Z",
+     "display_at": "2025-10-10T21:40:14.664Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "7spz8rs6tld9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:22.548Z",
+     "updated_at": "2026-07-28T15:13:23.916Z",
+     "position": 4,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5vwby8df2mjr",
+   "name": "Flashblocks Outage",
+   "status": "resolved",
+   "created_at": "2025-09-22T00:02:58.555Z",
+   "updated_at": "2025-09-22T00:37:07.943Z",
+   "monitoring_at": "2025-09-22T00:02:58.631Z",
+   "resolved_at": "2025-09-22T00:37:07.925Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/t5vmv1r9yslq",
+   "started_at": "2025-09-22T00:02:58.547Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "sltq98frq42t",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "5vwby8df2mjr",
+     "created_at": "2025-09-22T00:37:07.925Z",
+     "updated_at": "2025-09-22T00:37:07.925Z",
+     "display_at": "2025-09-22T00:37:07.925Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "r23rds0gs4wl",
+     "status": "monitoring",
+     "body": "Flashblocks were unavailable for ~10 minutes. We've identified the root cause and implemented a fix. We're currently monitoring the situation.",
+     "incident_id": "5vwby8df2mjr",
+     "created_at": "2025-09-22T00:02:58.631Z",
+     "updated_at": "2025-09-22T00:02:58.631Z",
+     "display_at": "2025-09-22T00:02:58.631Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "1wmv252n5sl1",
+   "name": "Base Sepolia Preconf RPC Downtime",
+   "status": "resolved",
+   "created_at": "2025-09-11T17:18:45.912Z",
+   "updated_at": "2025-09-11T18:03:17.351Z",
+   "monitoring_at": "2025-09-11T17:32:09.935Z",
+   "resolved_at": "2025-09-11T18:03:17.336Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/pxxkv0bwfxny",
+   "started_at": "2025-09-11T17:18:45.903Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "w4bcyj5m3w53",
+     "status": "resolved",
+     "body": "The incident has been resolved.",
+     "incident_id": "1wmv252n5sl1",
+     "created_at": "2025-09-11T18:03:17.336Z",
+     "updated_at": "2025-09-11T18:03:17.336Z",
+     "display_at": "2025-09-11T18:03:17.336Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "partial_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "dr2lzx0rzks7",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "1wmv252n5sl1",
+     "created_at": "2025-09-11T17:32:09.935Z",
+     "updated_at": "2025-09-11T17:32:09.935Z",
+     "display_at": "2025-09-11T17:32:09.935Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "partial_outage",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "8shgsryyych8",
+     "status": "identified",
+     "body": "Base Sepolia Preconf Flashblocks RPC started experiencing downtime at 12:45pm ET.\n\nThe issue has been identified and we are working to restore service.",
+     "incident_id": "1wmv252n5sl1",
+     "created_at": "2025-09-11T17:18:46.006Z",
+     "updated_at": "2025-09-11T17:18:46.006Z",
+     "display_at": "2025-09-11T17:18:46.006Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "partial_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "hm21kw149p5x",
+   "name": "Base Sepolia Testnet halted",
+   "status": "resolved",
+   "created_at": "2025-08-15T19:56:25.578Z",
+   "updated_at": "2025-08-15T20:22:42.058Z",
+   "monitoring_at": "2025-08-15T20:17:20.657Z",
+   "resolved_at": "2025-08-15T20:22:42.039Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/cjv2389xl78g",
+   "started_at": "2025-08-15T19:56:25.568Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "vd9xw5xz2zj6",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "hm21kw149p5x",
+     "created_at": "2025-08-15T20:22:42.039Z",
+     "updated_at": "2025-08-15T20:22:42.039Z",
+     "display_at": "2025-08-15T20:22:42.039Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "lqr6rhfbzct8",
+     "status": "monitoring",
+     "body": "Block building failures have been mitigated. We will continue to monitor the block production health.",
+     "incident_id": "hm21kw149p5x",
+     "created_at": "2025-08-15T20:17:20.657Z",
+     "updated_at": "2025-08-15T20:17:20.657Z",
+     "display_at": "2025-08-15T20:17:20.657Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "llvtx8yqkwz6",
+     "status": "identified",
+     "body": "Base engineering team is aware of an issue causing a halt on the Sepolia testnet. We're working to get block production healthy as soon as possible.",
+     "incident_id": "hm21kw149p5x",
+     "created_at": "2025-08-15T19:56:25.669Z",
+     "updated_at": "2025-08-15T19:56:25.669Z",
+     "display_at": "2025-08-15T19:56:25.669Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "kdq3t8s13gfs",
+   "name": "Base Mainnet | Unsafe head delay",
+   "status": "postmortem",
+   "created_at": "2025-08-05T06:07:47.000Z",
+   "updated_at": "2025-08-05T17:55:17.235Z",
+   "monitoring_at": "2025-08-05T06:40:42.000Z",
+   "resolved_at": "2025-08-05T06:41:00.000Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/jjz5bdk4yx0p",
+   "started_at": "2025-08-05T06:07:47.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "64xjswrn34xp",
+     "status": "postmortem",
+     "body": "On August 5th 2025, we experienced a 33 minute network disruption that halted block production on Base Chain Mainnet. We want to share what happened, how we addressed the issue, and the steps we are taking to prevent similar incidents in the future.\n\n### **What Happened**\n\nTo ensure high chain uptime and minimize single points of failure, we operate several [sequencer instances](https://docs.optimism.io/connect/resources/glossary#sequencer-mode) in a highly available \\(HA\\) cluster. The cluster is managed by [Conductor](https://github.com/ethereum-optimism/optimism/tree/develop/op-conductor), an OP Stack component responsible for the reliability and availability of the system.\n\nAt 6:07am UTC, the active sequencer began to fall behind due to onchain activity. Conductor detected this and performed an automated handoff to a new sequencer, a standard procedure designed to maintain chain uptime. However, the new sequencer was in the process of being provisioned and was unable to produce blocks.\u00a0\n\nTypically if an unhealthy sequencer is elected, it does another handoff. Since Conductor was not yet fully enabled on this sequencer, it was unable to initiate another handoff.\n\nAt 6:09am UTC, our monitoring systems detected this issue, and our team was paged to investigate. By 6:12am, an incident was formally declared, and our team began taking steps to resume block building.\n\n### **How We Mitigated the Issue**\n\nOur team took the following steps to resume block building:\n\n1. **Paused Conductor**: We manually paused our HA software to prevent further automated leadership transfers.\n2. **Started a healthy sequencer**: We manually transferred leadership from the unhealthy sequencer to a healthy sequencer. Planning the transfer took several minutes to ensure we did not re-org the chain.\n\nBy 6:40am UTC, the network was fully recovered, resulting in a total downtime of 33 minutes.\n\n### **What We\u2019re Doing to Prevent This in the Future**\n\n**System Improvements:**\u00a0\n\nWe will be updating our infrastructure to ensure that when a sequencer is added to the Conductor cluster, it is always able to transfer leadership if elected.\n\n**Enhanced Testing:**\u00a0\n\nWe will test and deploy these fixes as soon as possible to ensure the robustness of our automated systems.",
+     "incident_id": "kdq3t8s13gfs",
+     "created_at": "2025-08-05T17:02:35.413Z",
+     "updated_at": "2025-08-05T17:16:06.557Z",
+     "display_at": null,
+     "affected_components": null,
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "pvtj499bcbs0",
+     "status": "resolved",
+     "body": "The incident has been resolved",
+     "incident_id": "kdq3t8s13gfs",
+     "created_at": "2025-08-05T09:17:00.812Z",
+     "updated_at": "2025-08-05T17:55:17.217Z",
+     "display_at": "2025-08-05T06:41:00.000Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "43fdqs712bj5",
+     "status": "monitoring",
+     "body": "Issue's been identified and fixed, we're now monitoring to ensure nothing else comes up",
+     "incident_id": "kdq3t8s13gfs",
+     "created_at": "2025-08-05T06:44:42.811Z",
+     "updated_at": "2025-08-05T17:54:59.267Z",
+     "display_at": "2025-08-05T06:40:42.000Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "7qn9cml7n16j",
+     "status": "investigating",
+     "body": "We are continuing to investigate this issue.",
+     "incident_id": "kdq3t8s13gfs",
+     "created_at": "2025-08-05T06:43:34.808Z",
+     "updated_at": "2025-08-05T17:54:53.213Z",
+     "display_at": "2025-08-05T06:39:34.000Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "0wcfxkx034t0",
+     "status": "investigating",
+     "body": "Base mainnet chain is currently stalled",
+     "incident_id": "kdq3t8s13gfs",
+     "created_at": "2025-08-05T06:15:47.993Z",
+     "updated_at": "2025-08-05T17:54:23.223Z",
+     "display_at": "2025-08-05T06:07:47.000Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "j4ln68pbzsmg",
+       "name": "Mainnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "fcgzg1v7q5jl",
+     "name": "Deposits",
+     "status": "operational",
+     "created_at": "2023-07-13T16:10:43.193Z",
+     "updated_at": "2026-06-26T20:03:40.957Z",
+     "position": 2,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "3cww8m3q0k7z",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:04.842Z",
+     "updated_at": "2026-06-26T20:03:40.975Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4ln68pbzsmg",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-07-13T16:15:57.473Z",
+     "updated_at": "2026-06-26T20:03:40.990Z",
+     "position": 5,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "jjsx2zrp8kgp",
+   "name": "Flashblocks degraded. Falling back to default block building.",
+   "status": "resolved",
+   "created_at": "2025-07-10T09:17:14.969Z",
+   "updated_at": "2025-07-11T21:20:04.464Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-07-11T21:20:04.446Z",
+   "impact": "maintenance",
+   "shortlink": "https://stspg.io/93fv6m7830th",
+   "started_at": "2025-07-10T09:17:15.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "rdx8xrrtmyzj",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "jjsx2zrp8kgp",
+     "created_at": "2025-07-11T21:20:04.446Z",
+     "updated_at": "2025-07-11T21:20:04.446Z",
+     "display_at": "2025-07-11T21:20:04.446Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "8k9fb5pvcl3v",
+     "status": "identified",
+     "body": "Flashblocks is now re-enabled on Base mainnet.",
+     "incident_id": "jjsx2zrp8kgp",
+     "created_at": "2025-07-11T21:19:29.432Z",
+     "updated_at": "2025-07-11T21:19:29.432Z",
+     "display_at": "2025-07-11T21:19:29.432Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "under_maintenance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "24r2z4xqtlpt",
+     "status": "identified",
+     "body": "Mitigation of the transaction inclusion delays impacting Flashblocks building is ongoing. The builder remains disabled in favor of the default 2s block builder, while we test the mitigation changes.",
+     "incident_id": "jjsx2zrp8kgp",
+     "created_at": "2025-07-10T16:31:24.656Z",
+     "updated_at": "2025-07-10T16:31:24.656Z",
+     "display_at": "2025-07-10T16:31:24.656Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "under_maintenance",
+       "new_status": "under_maintenance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "v3q4tybxs5b5",
+     "status": "identified",
+     "body": "The issue has been identified, and we've temporarily fallen back to default 2-second block building.",
+     "incident_id": "jjsx2zrp8kgp",
+     "created_at": "2025-07-10T09:17:15.037Z",
+     "updated_at": "2025-07-10T09:18:54.843Z",
+     "display_at": "2025-07-10T09:17:15.000Z",
+     "affected_components": [
+      {
+       "code": "9xdvqxkhqkyx",
+       "name": "Mainnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "under_maintenance"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "9xdvqxkhqkyx",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-07-10T09:14:13.636Z",
+     "updated_at": "2026-06-22T16:35:05.357Z",
+     "position": 6,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-07-09",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "bqgbcfkj9xyv",
+   "name": "Base Mainnet | Safe Head Delay",
+   "status": "resolved",
+   "created_at": "2025-05-28T14:40:04.496Z",
+   "updated_at": "2025-05-28T18:09:30.384Z",
+   "monitoring_at": "2025-05-28T16:32:22.103Z",
+   "resolved_at": "2025-05-28T18:09:30.364Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/32kxzvsdp22h",
+   "started_at": "2025-05-28T14:40:04.487Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "7dwpf24r6brr",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "bqgbcfkj9xyv",
+     "created_at": "2025-05-28T18:09:30.364Z",
+     "updated_at": "2025-05-28T18:09:30.364Z",
+     "display_at": "2025-05-28T18:09:30.364Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "vvw34sg7s12y",
+     "status": "monitoring",
+     "body": "Batching performance has recovered and safe head is advancing normally. We\u2019re continuing to monitor to ensure the delta stays within expected bounds.",
+     "incident_id": "bqgbcfkj9xyv",
+     "created_at": "2025-05-28T16:32:22.103Z",
+     "updated_at": "2025-05-28T16:32:22.103Z",
+     "display_at": "2025-05-28T16:32:22.103Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "cktnsc2tbvwg",
+     "status": "identified",
+     "body": "We've identified the cause of the safe head latency as an issue with batching performance. Batches are now posting, and we're working to close the gap between the safe and unsafe heads.",
+     "incident_id": "bqgbcfkj9xyv",
+     "created_at": "2025-05-28T15:01:38.951Z",
+     "updated_at": "2025-05-28T15:01:38.951Z",
+     "display_at": "2025-05-28T15:01:38.951Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "jpzb95kxbbn3",
+     "status": "investigating",
+     "body": "Safe head is currently trailing the unsafe head on Base Mainnet. We're working to optimize batching performance to restore normal progression.\n\nFor time-sensitive operations, we recommend:\n* Use higher fees for time-sensitive transactions\n* Ensure retry logic is in place\n\nWe\u2019ll continue to post updates as we progress toward a resolution.",
+     "incident_id": "bqgbcfkj9xyv",
+     "created_at": "2025-05-28T14:40:04.595Z",
+     "updated_at": "2025-05-28T14:40:04.595Z",
+     "display_at": "2025-05-28T14:40:04.595Z",
+     "affected_components": [
+      {
+       "code": "fcgzg1v7q5jl",
+       "name": "Mainnet - Deposits",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "3cww8m3q0k7z",
+       "name": "Mainnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "fcgzg1v7q5jl",
+     "name": "Deposits",
+     "status": "operational",
+     "created_at": "2023-07-13T16:10:43.193Z",
+     "updated_at": "2026-06-26T20:03:40.957Z",
+     "position": 2,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "3cww8m3q0k7z",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:04.842Z",
+     "updated_at": "2026-06-26T20:03:40.975Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "hm2c0x9srjg0",
+   "name": "Safe Head behind Unsafe",
+   "status": "resolved",
+   "created_at": "2025-05-21T15:30:18.103Z",
+   "updated_at": "2025-05-21T19:29:28.105Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-05-21T19:00:21.000Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/d0j8d8v9v7hn",
+   "started_at": "2025-05-21T19:00:21.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "svd6xzhbd70f",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "hm2c0x9srjg0",
+     "created_at": "2025-05-21T19:28:21.273Z",
+     "updated_at": "2025-05-21T19:29:28.038Z",
+     "display_at": "2025-05-21T19:00:21.000Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "yd9xnf452sd8",
+     "status": "identified",
+     "body": "We are continuing to work on a fix for this issue.",
+     "incident_id": "hm2c0x9srjg0",
+     "created_at": "2025-05-21T19:27:41.877Z",
+     "updated_at": "2025-05-21T19:29:07.213Z",
+     "display_at": "2025-05-21T18:27:41.000Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "wrkz5nvvzd6x",
+     "status": "identified",
+     "body": "Base Mainnet safe head is lagging behind unsafe head. We're actively working to ensure performance of the batching system in order for safe head to progress quickly.",
+     "incident_id": "hm2c0x9srjg0",
+     "created_at": "2025-05-21T15:30:18.201Z",
+     "updated_at": "2025-05-21T15:30:18.201Z",
+     "display_at": "2025-05-21T15:30:18.201Z",
+     "affected_components": [
+      {
+       "code": "7spz8rs6tld9",
+       "name": "Mainnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "7spz8rs6tld9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-07-13T16:11:22.548Z",
+     "updated_at": "2026-07-28T15:13:23.916Z",
+     "position": 4,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5cfc4blp2dct",
+   "name": "Base Mainnet | Intermittent transaction confirmation latency",
+   "status": "resolved",
+   "created_at": "2025-05-13T15:23:15.059Z",
+   "updated_at": "2025-05-17T19:45:41.405Z",
+   "monitoring_at": "2025-05-13T15:23:15.168Z",
+   "resolved_at": "2025-05-17T19:45:41.376Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/7t3rb1jzhnpd",
+   "started_at": "2025-05-13T15:23:15.049Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "3bv4mhjfqxg5",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "5cfc4blp2dct",
+     "created_at": "2025-05-17T19:45:41.376Z",
+     "updated_at": "2025-05-17T19:45:41.376Z",
+     "display_at": "2025-05-17T19:45:41.376Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "2n4nh52h0r2c",
+     "status": "monitoring",
+     "body": "The network has been functioning well over the past few days, we've implemented fixes and improvements to transaction processing pipelines, and we're closely monitoring the situation to ensure smooth performance going forward",
+     "incident_id": "5cfc4blp2dct",
+     "created_at": "2025-05-17T15:39:24.074Z",
+     "updated_at": "2025-05-17T15:39:24.074Z",
+     "display_at": "2025-05-17T15:39:24.074Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "94mlbvzpnf2c",
+     "status": "monitoring",
+     "body": "Follow-up for Node Operators\n\nIf your node has fallen behind, please review our performance tuning recommendations:\nhttps://docs.base.org/chain/node-performance\n\nStill seeing issues after applying those changes? Reach out in the #node-operators channel of the Base Discord (https://base.org/discord)\u2014we\u2019re happy to help.",
+     "incident_id": "5cfc4blp2dct",
+     "created_at": "2025-05-14T17:00:34.947Z",
+     "updated_at": "2025-05-14T17:00:34.947Z",
+     "display_at": "2025-05-14T17:00:34.947Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "g6pttzb3lvlr",
+     "status": "monitoring",
+     "body": "We're currently observing some localized delays in transaction confirmation due to increased activity and dynamic fee conditions. The network is processing transactions normally, but some may take longer than expected to be included.\n\nWe're closely monitoring the situation to ensure smooth performance across the board.\n\nIf you're seeing delays, please make sure you're using competitive fees and have retry logic in place for time-sensitive operations.",
+     "incident_id": "5cfc4blp2dct",
+     "created_at": "2025-05-13T15:23:15.168Z",
+     "updated_at": "2025-05-13T15:23:15.168Z",
+     "display_at": "2025-05-13T15:23:15.168Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "j4bg5n7hc88y",
+     "name": "Transaction pool",
+     "status": "operational",
+     "created_at": "2025-04-09T03:22:54.414Z",
+     "updated_at": "2026-03-24T13:12:54.612Z",
+     "position": 7,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-04-08",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5bb0nn57g3wk",
+   "name": "Sepolia flashblocks websocket endpoint rate limiting",
+   "status": "resolved",
+   "created_at": "2025-05-16T22:16:39.209Z",
+   "updated_at": "2025-05-17T00:23:29.247Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-05-17T00:23:29.230Z",
+   "impact": "major",
+   "shortlink": "https://stspg.io/h95ls4k6rzc2",
+   "started_at": "2025-05-16T22:16:39.202Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "kt8rsg6lqnk4",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "5bb0nn57g3wk",
+     "created_at": "2025-05-17T00:23:29.230Z",
+     "updated_at": "2025-05-17T00:23:29.230Z",
+     "display_at": "2025-05-17T00:23:29.230Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "4pvf5p9l5yx4",
+     "status": "investigating",
+     "body": "We are continuing to investigate this issue.",
+     "incident_id": "5bb0nn57g3wk",
+     "created_at": "2025-05-16T22:17:23.997Z",
+     "updated_at": "2025-05-16T22:17:23.997Z",
+     "display_at": "2025-05-16T22:17:23.997Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "47prkwdylpbh",
+     "status": "investigating",
+     "body": "Confirmed reports that wss://sepolia.flashblocks.base.org/ws is returning 429 (Too many requests) or 404 (Not Found), we're aware and investigating the issue.",
+     "incident_id": "5bb0nn57g3wk",
+     "created_at": "2025-05-16T22:16:39.283Z",
+     "updated_at": "2025-05-16T22:16:39.283Z",
+     "display_at": "2025-05-16T22:16:39.283Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "wc4qrnwcxv4x",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-04-15T22:53:35.666Z",
+     "updated_at": "2026-04-07T00:55:34.240Z",
+     "position": 6,
+     "description": "Flashblocks is currently disabled on Base Sepolia while we perform maintenance.",
+     "showcase": true,
+     "start_date": "2025-04-14",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "h9n8p032v6mc",
+   "name": "Base Sepolia (Testnet) | External Chain Sync Issue",
+   "status": "resolved",
+   "created_at": "2025-05-01T18:09:53.000Z",
+   "updated_at": "2025-05-01T21:08:31.783Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-05-01T21:08:31.766Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/2p9q13pwym2m",
+   "started_at": "2025-05-01T18:09:53.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "qk6h30mk7rfp",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "h9n8p032v6mc",
+     "created_at": "2025-05-01T21:08:31.766Z",
+     "updated_at": "2025-05-01T21:08:31.766Z",
+     "display_at": "2025-05-01T21:08:31.766Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "5sdbhf8g7t0z",
+     "status": "identified",
+     "body": "We've identified an issue causing some external Base Sepolia (Testnet) nodes to periodically fall out of sync with the tip of the chain. This issue is isolated to our test network \u2014 Base mainnet is unaffected, and all funds remain safe.\n\nWe're actively investigating the root cause and will provide updates as we learn more. If you're operating a Sepolia testnet node, no action is needed at this time. We'll keep you informed as we make progress toward a resolution.",
+     "incident_id": "h9n8p032v6mc",
+     "created_at": "2025-05-01T18:09:53.424Z",
+     "updated_at": "2025-05-01T18:28:15.329Z",
+     "display_at": "2025-05-01T18:09:53.000Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "mrxhkk3715kn",
+   "name": "Base Sepolia (Testnet) | Flashblocks Temporarily Disabled",
+   "status": "resolved",
+   "created_at": "2025-04-29T21:14:45.678Z",
+   "updated_at": "2025-05-01T18:43:14.187Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-05-01T18:43:14.172Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/gk93ynmz27d0",
+   "started_at": "2025-04-29T21:14:45.669Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "jn0lzvyhvp0h",
+     "status": "resolved",
+     "body": "flashblocks are re-enabled",
+     "incident_id": "mrxhkk3715kn",
+     "created_at": "2025-05-01T18:43:14.172Z",
+     "updated_at": "2025-05-01T18:43:14.172Z",
+     "display_at": "2025-05-01T18:43:14.172Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "l314103wstm5",
+     "status": "identified",
+     "body": "The issue has been identified and a fix is being implemented.",
+     "incident_id": "mrxhkk3715kn",
+     "created_at": "2025-04-29T21:14:45.725Z",
+     "updated_at": "2025-04-29T21:14:45.725Z",
+     "display_at": "2025-04-29T21:14:45.725Z",
+     "affected_components": [
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "wc4qrnwcxv4x",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-04-15T22:53:35.666Z",
+     "updated_at": "2026-04-07T00:55:34.240Z",
+     "position": 6,
+     "description": "Flashblocks is currently disabled on Base Sepolia while we perform maintenance.",
+     "showcase": true,
+     "start_date": "2025-04-14",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "p511258l6rzr",
+   "name": "Degraded mainnet.base.org",
+   "status": "resolved",
+   "created_at": "2025-04-30T21:36:26.250Z",
+   "updated_at": "2025-04-30T22:37:55.531Z",
+   "monitoring_at": "2025-04-30T21:50:57.681Z",
+   "resolved_at": "2025-04-30T22:37:55.508Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/pcp9phshb78h",
+   "started_at": "2025-04-30T21:36:26.242Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "2ztzn2r0d2dy",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "p511258l6rzr",
+     "created_at": "2025-04-30T22:37:55.508Z",
+     "updated_at": "2025-04-30T22:37:55.508Z",
+     "display_at": "2025-04-30T22:37:55.508Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "5fm300qj74tf",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "p511258l6rzr",
+     "created_at": "2025-04-30T21:50:57.681Z",
+     "updated_at": "2025-04-30T21:50:57.681Z",
+     "display_at": "2025-04-30T21:50:57.681Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "z772jtbj660s",
+     "status": "identified",
+     "body": "Requests sent to mainnet.base.org will periodically hang",
+     "incident_id": "p511258l6rzr",
+     "created_at": "2025-04-30T21:36:26.291Z",
+     "updated_at": "2025-04-30T21:36:26.291Z",
+     "display_at": "2025-04-30T21:36:26.291Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "dkt37bs9qyc7",
+   "name": "Base Sepolia External Chain Sync Issue",
+   "status": "resolved",
+   "created_at": "2025-04-30T19:22:08.976Z",
+   "updated_at": "2025-04-30T20:02:29.036Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-04-30T20:02:29.021Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/1196xbnxcn7g",
+   "started_at": "2025-04-30T19:22:08.968Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "whwk4tftlqvy",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "dkt37bs9qyc7",
+     "created_at": "2025-04-30T20:02:29.021Z",
+     "updated_at": "2025-04-30T20:02:29.021Z",
+     "display_at": "2025-04-30T20:02:29.021Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "mph3zdlc3gl4",
+     "status": "identified",
+     "body": "external base sepolia nodes might be stalled",
+     "incident_id": "dkt37bs9qyc7",
+     "created_at": "2025-04-30T19:22:09.034Z",
+     "updated_at": "2025-04-30T19:22:09.034Z",
+     "display_at": "2025-04-30T19:22:09.034Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "748qq9fgw614",
+   "name": "Community Explorer Options",
+   "status": "resolved",
+   "created_at": "2025-04-23T15:46:56.889Z",
+   "updated_at": "2025-04-23T18:31:18.833Z",
+   "monitoring_at": "2025-04-23T15:46:56.944Z",
+   "resolved_at": "2025-04-23T18:31:18.815Z",
+   "impact": "none",
+   "shortlink": "https://stspg.io/26wx0tz7snmz",
+   "started_at": "2025-04-23T15:46:56.880Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "zl9wvsdvyvq1",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "748qq9fgw614",
+     "created_at": "2025-04-23T18:31:18.815Z",
+     "updated_at": "2025-04-23T18:31:18.815Z",
+     "display_at": "2025-04-23T18:31:18.815Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "6qz6wxhdxhts",
+     "status": "monitoring",
+     "body": "Blockscout and Basescan are currently experiencing intermittent issues alongside elevated network throughput. Their teams are aware and actively working on a fix.\n\nThe Base network itself remains fully operational and unaffected.\n\nIf you need an explorer in the meantime, here are a couple of alternative options:\n\u2022 https://base.thesuperscan.io/\n\u2022 https://base.dex.guru/\n\nWe\u2019ll send updates as we receive confirmation that the issues have been resolved.",
+     "incident_id": "748qq9fgw614",
+     "created_at": "2025-04-23T15:46:56.944Z",
+     "updated_at": "2025-04-23T15:46:56.944Z",
+     "display_at": "2025-04-23T15:46:56.944Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "2236d2sty25q",
+   "name": "Base Sepolia testnet unsafe block production halted",
+   "status": "resolved",
+   "created_at": "2025-04-15T22:26:31.360Z",
+   "updated_at": "2025-04-16T05:05:30.069Z",
+   "monitoring_at": "2025-04-15T22:36:30.901Z",
+   "resolved_at": "2025-04-16T05:05:30.053Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/nsmdnl70rxf0",
+   "started_at": "2025-04-15T22:26:31.350Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "7hh423t4k2w0",
+     "status": "resolved",
+     "body": "Sepolia testnet is now operating normally",
+     "incident_id": "2236d2sty25q",
+     "created_at": "2025-04-16T05:05:30.053Z",
+     "updated_at": "2025-04-16T05:05:30.053Z",
+     "display_at": "2025-04-16T05:05:30.053Z",
+     "affected_components": [
+      {
+       "code": "s5lrgl5qfv9z",
+       "name": "Testnet - Deposits",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "qy5m5ycwrnx2",
+     "status": "monitoring",
+     "body": "We are continuing to monitor for any further issues.",
+     "incident_id": "2236d2sty25q",
+     "created_at": "2025-04-15T22:54:42.548Z",
+     "updated_at": "2025-04-15T22:54:42.548Z",
+     "display_at": "2025-04-15T22:54:42.548Z",
+     "affected_components": [
+      {
+       "code": "s5lrgl5qfv9z",
+       "name": "Testnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      },
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "ybqp635zjn19",
+     "status": "monitoring",
+     "body": "We are continuing to monitor for any further issues.",
+     "incident_id": "2236d2sty25q",
+     "created_at": "2025-04-15T22:54:05.549Z",
+     "updated_at": "2025-04-15T22:54:05.549Z",
+     "display_at": "2025-04-15T22:54:05.549Z",
+     "affected_components": [
+      {
+       "code": "s5lrgl5qfv9z",
+       "name": "Testnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "wc4qrnwcxv4x",
+       "name": "Testnet - Flashblocks",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "cwhr4kb5sfwm",
+     "status": "monitoring",
+     "body": "The block production has resumed and we're monitoring",
+     "incident_id": "2236d2sty25q",
+     "created_at": "2025-04-15T22:36:30.901Z",
+     "updated_at": "2025-04-15T22:36:30.901Z",
+     "display_at": "2025-04-15T22:36:30.901Z",
+     "affected_components": [
+      {
+       "code": "s5lrgl5qfv9z",
+       "name": "Testnet - Deposits",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "prnxw5fq3jm6",
+     "status": "investigating",
+     "body": "We are currently investigating this issue.",
+     "incident_id": "2236d2sty25q",
+     "created_at": "2025-04-15T22:26:31.477Z",
+     "updated_at": "2025-04-15T22:26:31.477Z",
+     "display_at": "2025-04-15T22:26:31.477Z",
+     "affected_components": [
+      {
+       "code": "s5lrgl5qfv9z",
+       "name": "Testnet - Deposits",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "d7y8hpy3g94h",
+       "name": "Testnet - Withdrawals",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      },
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "s5lrgl5qfv9z",
+     "name": "Deposits",
+     "status": "operational",
+     "created_at": "2023-03-24T15:37:17.049Z",
+     "updated_at": "2025-04-15T22:54:42.482Z",
+     "position": 2,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "d7y8hpy3g94h",
+     "name": "Withdrawals",
+     "status": "operational",
+     "created_at": "2023-03-24T15:37:31.959Z",
+     "updated_at": "2026-04-11T00:45:00.996Z",
+     "position": 3,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "wc4qrnwcxv4x",
+     "name": "Flashblocks",
+     "status": "operational",
+     "created_at": "2025-04-15T22:53:35.666Z",
+     "updated_at": "2026-04-07T00:55:34.240Z",
+     "position": 6,
+     "description": "Flashblocks is currently disabled on Base Sepolia while we perform maintenance.",
+     "showcase": true,
+     "start_date": "2025-04-14",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "39v7s5rb39xg",
+   "name": "Mainnet transaction delays",
+   "status": "postmortem",
+   "created_at": "2025-04-09T03:21:46.485Z",
+   "updated_at": "2025-04-10T03:05:00.464Z",
+   "monitoring_at": "2025-04-09T04:39:57.263Z",
+   "resolved_at": "2025-04-09T19:36:43.046Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/3yn06nf5tj7k",
+   "started_at": "2025-04-09T03:21:46.480Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "ymz0cxyqg3b3",
+     "status": "postmortem",
+     "body": "# Incident summary\n\nOn April 9th at approximately 01:15 UTC, Base\u2019s batcher experienced an increase in data that was pending submission to L1. This was due to a sudden spike in transaction volume on Base. To help stabilize the network, the Base sequencer reduced block sizes to allow the batcher to catch up \\(posting all remaining & new data to L1 blobs\\). This lasted for 3 hours which during that time, our block sizes were roughly 33% \\(20 Mgas\\) of the 60 Mgas target.\n\nWhile block sizes were reduced, some users experienced delayed or failed transactions, as transactions sat in the mempool longer than expected and some were eventually dropped.\n\nOnce the backlog cleared and normal batcher operations resumed, block sizes increased to process the pending activity. This spike in block size caused some node operators to fall behind, leading to syncing issues with their nodes.\n\nThis issue has been fully resolved. At no point were user funds at risk \u2014 all assets remained safe throughout the incident.\n\n# Impact\n\n* **User transactions:** Some transactions were delayed or dropped from the mempool for a brief period of time, leading to some users experiencing failures and having to resubmit.\n* **Node operators:** Larger blocks put extra strain on node resources, resulting in slower synchronization and, in some cases, stalled node performance.\n\n# Resolution\n\n* The batcher has fully recovered, and blocks are now being processed as expected.\n* We have published fresh snapshot links \\(see below\\) to help node operators rapidly restore any behind nodes.\n\n# Recommendations for node operators\n\n* **Restore from snapshot if behind:** If your node falls significantly behind the chain head, [restoring from a snapshot](https://docs.base.org/chain/run-a-base-node#snapshots) is the fastest way to resync.\n* **Ensure your setup is optimized:** Monitor your node logs for signs of high resource usage or network latency, and ensure your setup has sufficient CPU, RAM, and disk I/O capacity to handle larger blocks. We recommend using a locally attached NVMe SSD for optimal disk performance.\n* **Consider redundancy & load-balancing:** Running a secondary node or using a load balancer can help maintain uptime and stability if you process a significant transaction volume.\n\n# Next steps\n\n* **Refine batcher logic:** We are iterating on our batching mechanism to prevent large backlog scenarios due to L1 congestion and ensure smoother block size transitions.\n* **Improve mempool management:** We plan to scale transaction pool systems to reduce dropped transactions.\n* **Expand operator guidance:** Additional tools and documentation will be released for troubleshooting and faster sync recovery.\n\n# User guidance\n\n* **Resubmit dropped transactions:** If your transaction was dropped as a result of the aforementioned issues, simply resubmit it with an appropriate gas fee.\n* **Utilize stable RPC providers:** If your self-hosted node remains out of sync, consider routing through a [third-party RPC provider](https://docs.base.org/chain/node-providers) while you recover or resync.\n\n\u200c\n\nFor support or questions, please don\u2019t hesitate to contact us in the [Base Discord](https://base.org/discord), we're happy to help you there.",
+     "incident_id": "39v7s5rb39xg",
+     "created_at": "2025-04-09T19:37:02.149Z",
+     "updated_at": "2025-04-10T03:05:00.461Z",
+     "display_at": null,
+     "affected_components": null,
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "5y9krdj6fwkw",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "39v7s5rb39xg",
+     "created_at": "2025-04-09T19:36:43.046Z",
+     "updated_at": "2025-04-09T19:36:43.046Z",
+     "display_at": "2025-04-09T19:36:43.046Z",
+     "affected_components": [
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "gs7tq8wmmpmy",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "39v7s5rb39xg",
+     "created_at": "2025-04-09T04:39:57.263Z",
+     "updated_at": "2025-04-09T04:39:57.263Z",
+     "display_at": "2025-04-09T04:39:57.263Z",
+     "affected_components": [
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "g5bkrv5qy6vk",
+     "status": "investigating",
+     "body": "We are continuing to investigate this issue.",
+     "incident_id": "39v7s5rb39xg",
+     "created_at": "2025-04-09T03:23:23.248Z",
+     "updated_at": "2025-04-09T03:23:23.248Z",
+     "display_at": "2025-04-09T03:23:23.248Z",
+     "affected_components": [
+      {
+       "code": "j4bg5n7hc88y",
+       "name": "Mainnet - Transaction pool",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "179jgbq97h20",
+     "status": "investigating",
+     "body": "We are currently investigating this issue.",
+     "incident_id": "39v7s5rb39xg",
+     "created_at": "2025-04-09T03:21:46.518Z",
+     "updated_at": "2025-04-09T03:21:46.518Z",
+     "display_at": "2025-04-09T03:21:46.518Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "j4bg5n7hc88y",
+     "name": "Transaction pool",
+     "status": "operational",
+     "created_at": "2025-04-09T03:22:54.414Z",
+     "updated_at": "2026-03-24T13:12:54.612Z",
+     "position": 7,
+     "description": null,
+     "showcase": true,
+     "start_date": "2025-04-08",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "fzcbtgsv16dl",
+   "name": "Sepolia Unsafe Head Stall",
+   "status": "resolved",
+   "created_at": "2025-04-02T21:19:57.310Z",
+   "updated_at": "2025-04-02T21:27:57.752Z",
+   "monitoring_at": "2025-04-02T21:23:10.021Z",
+   "resolved_at": "2025-04-02T21:27:57.737Z",
+   "impact": "critical",
+   "shortlink": "https://stspg.io/2ks7xbgm73pd",
+   "started_at": "2025-04-02T21:19:57.302Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "8l36jcs3c1nh",
+     "status": "resolved",
+     "body": "Unsafe blocks and Batching are now caught up and operating normally.",
+     "incident_id": "fzcbtgsv16dl",
+     "created_at": "2025-04-02T21:27:57.737Z",
+     "updated_at": "2025-04-02T21:27:57.737Z",
+     "display_at": "2025-04-02T21:27:57.737Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "l4wyf2n0sfs5",
+     "status": "monitoring",
+     "body": "The incident is resolved and unsafe blocks are now progressing. We'll continue to monitor the situation.",
+     "incident_id": "fzcbtgsv16dl",
+     "created_at": "2025-04-02T21:23:10.021Z",
+     "updated_at": "2025-04-02T21:23:10.021Z",
+     "display_at": "2025-04-02T21:23:10.021Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "major_outage",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "y1p1dnq0y1rg",
+     "status": "identified",
+     "body": "Unsafe blocks are not being created on the Sepolia testnet. The team is working to mitigate the incident.",
+     "incident_id": "fzcbtgsv16dl",
+     "created_at": "2025-04-02T21:19:57.399Z",
+     "updated_at": "2025-04-02T21:19:57.399Z",
+     "display_at": "2025-04-02T21:19:57.399Z",
+     "affected_components": [
+      {
+       "code": "2p8cksmsd8ck",
+       "name": "Testnet - Block production",
+       "old_status": "operational",
+       "new_status": "major_outage"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "2p8cksmsd8ck",
+     "name": "Block production",
+     "status": "operational",
+     "created_at": "2023-03-24T15:39:09.005Z",
+     "updated_at": "2026-04-16T19:15:27.346Z",
+     "position": 5,
+     "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "x1f1yy575hkb",
+   "name": "Elevated failure rates for submitting transactions on Base Sepolia (Testnet)",
+   "status": "resolved",
+   "created_at": "2025-03-20T15:01:30.000Z",
+   "updated_at": "2025-03-21T18:07:10.812Z",
+   "monitoring_at": "2025-03-20T15:32:54.942Z",
+   "resolved_at": "2025-03-21T18:07:10.797Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/z475fl0fx5q3",
+   "started_at": "2025-03-20T15:01:30.000Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "pk8qktt84v48",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "x1f1yy575hkb",
+     "created_at": "2025-03-21T18:07:10.797Z",
+     "updated_at": "2025-03-21T18:07:10.797Z",
+     "display_at": "2025-03-21T18:07:10.797Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "14j1d5n05ksb",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we are monitoring the results.",
+     "incident_id": "x1f1yy575hkb",
+     "created_at": "2025-03-20T15:32:54.942Z",
+     "updated_at": "2025-03-20T15:32:54.942Z",
+     "display_at": "2025-03-20T15:32:54.942Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "m3rtg1hms1df",
+     "status": "investigating",
+     "body": "We're investigating an issue where eth_sendRawTransaction calls on Base Sepolia (Testnet) are resulting in errors for a subset of transactions. We're working to identify the root cause and will provide updates as we learn more. Base Mainnet is unaffected.",
+     "incident_id": "x1f1yy575hkb",
+     "created_at": "2025-03-20T15:01:30.692Z",
+     "updated_at": "2025-03-20T15:04:42.139Z",
+     "display_at": "2025-03-20T15:01:30.000Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "95cndykw32bh",
+   "name": "Base Sepolia Safe Head Stall",
+   "status": "resolved",
+   "created_at": "2025-03-05T09:27:37.254Z",
+   "updated_at": "2025-03-05T16:30:23.425Z",
+   "monitoring_at": "2025-03-05T15:03:49.655Z",
+   "resolved_at": "2025-03-05T16:30:23.408Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/7m1zvg2q1mvj",
+   "started_at": "2025-03-05T09:27:37.247Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "9s6vhl974hlt",
+     "status": "resolved",
+     "body": "Safe head is current. This incident has been resolved",
+     "incident_id": "95cndykw32bh",
+     "created_at": "2025-03-05T16:30:23.408Z",
+     "updated_at": "2025-03-05T16:30:23.408Z",
+     "display_at": "2025-03-05T16:30:23.408Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "cfr32np4w8y4",
+     "status": "monitoring",
+     "body": "A fix has been implemented and we're monitoring the result",
+     "incident_id": "95cndykw32bh",
+     "created_at": "2025-03-05T15:03:49.655Z",
+     "updated_at": "2025-03-05T15:03:49.655Z",
+     "display_at": "2025-03-05T15:03:49.655Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "degraded_performance",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "2c1wvx9tjhg9",
+     "status": "investigating",
+     "body": "The Sepolia batcher was not submitting batches since the L1 Pectra upgrade went live. This is due to an issue on L1, we're currently monitoring. Unsafe head is unaffected",
+     "incident_id": "95cndykw32bh",
+     "created_at": "2025-03-05T09:27:37.324Z",
+     "updated_at": "2025-03-05T09:27:37.324Z",
+     "display_at": "2025-03-05T09:27:37.324Z",
+     "affected_components": [
+      {
+       "code": "3tk9399zwqm9",
+       "name": "Testnet - Batch submission",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "3tk9399zwqm9",
+     "name": "Batch submission",
+     "status": "operational",
+     "created_at": "2023-03-24T15:38:11.800Z",
+     "updated_at": "2025-10-20T09:50:54.210Z",
+     "position": 4,
+     "description": "Submission of L2 batches to L1 (a.k.a. \"safe\" blocks)",
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "lm69tgpghs2g",
+   "name": "High pending transaction count in mempool",
+   "status": "resolved",
+   "created_at": "2025-01-29T16:43:47.038Z",
+   "updated_at": "2025-02-03T22:34:03.859Z",
+   "monitoring_at": "2025-01-29T19:57:55.614Z",
+   "resolved_at": "2025-01-31T15:00:31.000Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/gz0dc3qyw8qt",
+   "started_at": "2025-01-29T16:43:47.029Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "2pmq1sbvgfgt",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "lm69tgpghs2g",
+     "created_at": "2025-02-03T22:31:31.903Z",
+     "updated_at": "2025-02-03T22:34:03.843Z",
+     "display_at": "2025-01-31T15:00:31.000Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "k5tb0yfv1l2t",
+     "status": "monitoring",
+     "body": "We've identified that some transactions in the mempool are being evicted due to low fees. This is affecting transactions submitted with nonces far apart, where later transactions may be dropped if earlier ones remain underpriced. If your application is impacted, ensure it includes retry logic and adjusts fees when resubmitting to account for potential base fee increases.",
+     "incident_id": "lm69tgpghs2g",
+     "created_at": "2025-01-29T19:57:55.614Z",
+     "updated_at": "2025-01-29T19:57:55.614Z",
+     "display_at": "2025-01-29T19:57:55.614Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "4zvfp44st9dl",
+     "status": "identified",
+     "body": "Some transactions on Base are taking slightly longer to confirm due to a full mempool. We are increasing the mempool size to alleviate this issue. The network remains fully operational, and transactions will continue to be processed as usual. If you notice delays, they should resolve as the mempool clears. We are monitoring the situation and will continue to provide updates.",
+     "incident_id": "lm69tgpghs2g",
+     "created_at": "2025-01-29T16:43:47.118Z",
+     "updated_at": "2025-01-29T16:43:47.118Z",
+     "display_at": "2025-01-29T16:43:47.118Z",
+     "affected_components": [
+      {
+       "code": "t22nj6l00szd",
+       "name": "Mainnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "t22nj6l00szd",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-07-13T16:08:19.399Z",
+     "updated_at": "2026-10-08T19:42:57.780Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-07-12",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "tqkdt6s36gws",
+   "name": "Limited subset of transactions on Base Sepolia (testnet) are experiencing errors",
+   "status": "resolved",
+   "created_at": "2025-01-31T12:22:01.874Z",
+   "updated_at": "2025-01-31T12:31:46.838Z",
+   "monitoring_at": null,
+   "resolved_at": "2025-01-31T12:31:46.821Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/68nz130vs1fb",
+   "started_at": "2025-01-31T12:22:01.866Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "x0wyw23vnfsb",
+     "status": "resolved",
+     "body": "Unhealthy reth mempool nodes lead to an increased error rate. We have routed traffic away from these nodes and the issue is now resolved.",
+     "incident_id": "tqkdt6s36gws",
+     "created_at": "2025-01-31T12:31:46.821Z",
+     "updated_at": "2025-01-31T12:31:46.821Z",
+     "display_at": "2025-01-31T12:31:46.821Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "8sfdg7jxnlbq",
+     "status": "investigating",
+     "body": "We're investigating an issue where eth_sendRawTransaction calls on Base Sepolia (testnet) are resulting in errors for a subset of transactions. We're working to identify the root cause and will provide updates as we learn more. Base mainnet is unaffected.",
+     "incident_id": "tqkdt6s36gws",
+     "created_at": "2025-01-31T12:22:01.947Z",
+     "updated_at": "2025-01-31T12:22:01.947Z",
+     "display_at": "2025-01-31T12:22:01.947Z",
+     "affected_components": [
+      {
+       "code": "1fv5tx719fxh",
+       "name": "Testnet - Public RPC API",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "1fv5tx719fxh",
+     "name": "Public RPC API",
+     "status": "operational",
+     "created_at": "2023-03-24T15:36:09.481Z",
+     "updated_at": "2026-05-10T19:03:48.952Z",
+     "position": 1,
+     "description": null,
+     "showcase": true,
+     "start_date": "2023-03-23",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "5jzjkpmqvw7s",
+   "name": "Node snapshots downloads are in a degraded state",
+   "status": "resolved",
+   "created_at": "2024-11-23T00:37:51.202Z",
+   "updated_at": "2024-12-03T17:28:34.867Z",
+   "monitoring_at": null,
+   "resolved_at": "2024-12-03T17:28:34.849Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/n7k992vqtvvk",
+   "started_at": "2024-11-23T00:37:51.180Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "fznkbn6w6yg5",
+     "status": "resolved",
+     "body": "This incident has been resolved.",
+     "incident_id": "5jzjkpmqvw7s",
+     "created_at": "2024-12-03T17:28:34.849Z",
+     "updated_at": "2024-12-03T17:28:34.849Z",
+     "display_at": "2024-12-03T17:28:34.849Z",
+     "affected_components": [
+      {
+       "code": "tm6ryxyyhnzl",
+       "name": "Testnet - Snapshots",
+       "old_status": "operational",
+       "new_status": "operational"
+      },
+      {
+       "code": "x2gt17sm7gh6",
+       "name": "Mainnet - Snapshots",
+       "old_status": "degraded_performance",
+       "new_status": "operational"
+      }
+     ],
+     "deliver_notifications": true,
+     "custom_tweet": null,
+     "tweet_id": null
+    },
+    {
+     "id": "q3tstszkp13h",
+     "status": "investigating",
+     "body": "We are currently investigating this issue.",
+     "incident_id": "5jzjkpmqvw7s",
+     "created_at": "2024-11-23T00:37:51.328Z",
+     "updated_at": "2024-11-23T00:37:51.328Z",
+     "display_at": "2024-11-23T00:37:51.328Z",
+     "affected_components": [
+      {
+       "code": "tm6ryxyyhnzl",
+       "name": "Testnet - Snapshots",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      },
+      {
+       "code": "x2gt17sm7gh6",
+       "name": "Mainnet - Snapshots",
+       "old_status": "operational",
+       "new_status": "degraded_performance"
+      }
+     ],
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [
+    {
+     "id": "x2gt17sm7gh6",
+     "name": "Snapshots",
+     "status": "operational",
+     "created_at": "2024-11-23T00:36:06.160Z",
+     "updated_at": "2025-07-10T09:14:29.943Z",
+     "position": 8,
+     "description": "Node snapshots",
+     "showcase": false,
+     "start_date": "2024-06-30",
+     "group_id": "npw6pl9c9gt9",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    },
+    {
+     "id": "tm6ryxyyhnzl",
+     "name": "Snapshots",
+     "status": "operational",
+     "created_at": "2024-11-23T00:36:34.029Z",
+     "updated_at": "2025-07-10T09:14:49.090Z",
+     "position": 8,
+     "description": "Node snapshots",
+     "showcase": false,
+     "start_date": "2024-11-22",
+     "group_id": "89nyft0jjtv6",
+     "page_id": "qptv2nrwdddq",
+     "group": false,
+     "only_show_if_degraded": false
+    }
+   ],
+   "reminder_intervals": null
+  },
+  {
+   "id": "37jcympgd489",
+   "name": "Base Sepolia Safe Head stall",
+   "status": "resolved",
+   "created_at": "2024-11-27T14:56:33.182Z",
+   "updated_at": "2024-11-27T14:56:40.645Z",
+   "monitoring_at": null,
+   "resolved_at": "2024-11-27T14:56:33.234Z",
+   "impact": "minor",
+   "shortlink": "https://stspg.io/h975nsvscz6f",
+   "started_at": "2024-11-27T14:56:33.178Z",
+   "page_id": "qptv2nrwdddq",
+   "incident_updates": [
+    {
+     "id": "lvv280ppy87y",
+     "status": "resolved",
+     "body": "The Sepolia batcher was not submitting valid batches for a period of 2 hours on 11/27 between 06:00 and 09:00 UTC. Safe head feel behind unsafe for the duration of the incident.",
+     "incident_id": "37jcympgd489",
+     "created_at": "2024-11-27T14:56:33.234Z",
+     "updated_at": "2024-11-27T14:56:33.234Z",
+     "display_at": "2024-11-27T14:56:33.234Z",
+     "affected_components": null,
+     "deliver_notifications": false,
+     "custom_tweet": null,
+     "tweet_id": null
+    }
+   ],
+   "components": [],
+   "reminder_intervals": null
+  }
+ ],
+ "components": [
+  {
+   "id": "1fv5tx719fxh",
+   "name": "Public RPC API",
+   "status": "operational",
+   "created_at": "2023-03-24T15:36:09.481Z",
+   "updated_at": "2026-05-10T19:03:48.952Z",
+   "position": 1,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "4p9bh3l6j9xh",
+   "name": "Website",
+   "status": "operational",
+   "created_at": "2023-03-24T15:40:32.097Z",
+   "updated_at": "2023-03-24T15:40:39.369Z",
+   "position": 1,
+   "description": null,
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "qptv2nrwdddq",
+   "group": true,
+   "only_show_if_degraded": false,
+   "components": [
+    "wkp3pkvnjhg7",
+    "2rffdsbpbr4r"
+   ]
+  },
+  {
+   "id": "wkp3pkvnjhg7",
+   "name": "Homepage",
+   "status": "operational",
+   "created_at": "2023-03-24T15:40:56.763Z",
+   "updated_at": "2023-03-24T15:41:07.043Z",
+   "position": 1,
+   "description": "Homepage at base.org",
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "4p9bh3l6j9xh",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "t22nj6l00szd",
+   "name": "Public RPC API",
+   "status": "operational",
+   "created_at": "2023-07-13T16:08:19.399Z",
+   "updated_at": "2026-10-08T19:42:57.780Z",
+   "position": 1,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-07-12",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "s5lrgl5qfv9z",
+   "name": "Deposits",
+   "status": "operational",
+   "created_at": "2023-03-24T15:37:17.049Z",
+   "updated_at": "2025-04-15T22:54:42.482Z",
+   "position": 2,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "npw6pl9c9gt9",
+   "name": "Mainnet",
+   "status": "operational",
+   "created_at": "2023-07-13T16:09:35.200Z",
+   "updated_at": "2024-01-27T14:01:02.201Z",
+   "position": 2,
+   "description": "Base Mainnet",
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "qptv2nrwdddq",
+   "group": true,
+   "only_show_if_degraded": false,
+   "components": [
+    "t22nj6l00szd",
+    "fcgzg1v7q5jl",
+    "3cww8m3q0k7z",
+    "7spz8rs6tld9",
+    "j4ln68pbzsmg",
+    "9xdvqxkhqkyx",
+    "j4bg5n7hc88y",
+    "x2gt17sm7gh6",
+    "s6hrg9g2ncp1"
+   ]
+  },
+  {
+   "id": "fcgzg1v7q5jl",
+   "name": "Deposits",
+   "status": "operational",
+   "created_at": "2023-07-13T16:10:43.193Z",
+   "updated_at": "2026-06-26T20:03:40.957Z",
+   "position": 2,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-07-12",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "89nyft0jjtv6",
+   "name": "Testnet",
+   "status": "operational",
+   "created_at": "2023-03-24T15:36:09.456Z",
+   "updated_at": "2024-01-27T14:01:02.212Z",
+   "position": 3,
+   "description": "Base Testnet",
+   "showcase": false,
+   "start_date": null,
+   "group_id": null,
+   "page_id": "qptv2nrwdddq",
+   "group": true,
+   "only_show_if_degraded": false,
+   "components": [
+    "1fv5tx719fxh",
+    "s5lrgl5qfv9z",
+    "d7y8hpy3g94h",
+    "3tk9399zwqm9",
+    "2p8cksmsd8ck",
+    "wc4qrnwcxv4x",
+    "xrp8w6rpysz9",
+    "tm6ryxyyhnzl",
+    "wxb6x3mc9jp1"
+   ]
+  },
+  {
+   "id": "d7y8hpy3g94h",
+   "name": "Withdrawals",
+   "status": "operational",
+   "created_at": "2023-03-24T15:37:31.959Z",
+   "updated_at": "2026-04-11T00:45:00.996Z",
+   "position": 3,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "2rffdsbpbr4r",
+   "name": "Docs",
+   "status": "operational",
+   "created_at": "2023-03-24T15:41:22.675Z",
+   "updated_at": "2023-03-24T15:41:22.675Z",
+   "position": 3,
+   "description": "Docs site at docs.base.org",
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "4p9bh3l6j9xh",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "3cww8m3q0k7z",
+   "name": "Withdrawals",
+   "status": "operational",
+   "created_at": "2023-07-13T16:11:04.842Z",
+   "updated_at": "2026-06-26T20:03:40.975Z",
+   "position": 3,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-07-12",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "3tk9399zwqm9",
+   "name": "Batch submission",
+   "status": "operational",
+   "created_at": "2023-03-24T15:38:11.800Z",
+   "updated_at": "2025-10-20T09:50:54.210Z",
+   "position": 4,
+   "description": "Submission of L2 batches to L1 (a.k.a. \"safe\" blocks)",
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "66bh3wdvpls0",
+   "name": "Bridge (Mainnet)",
+   "status": "operational",
+   "created_at": "2023-03-24T15:40:32.115Z",
+   "updated_at": "2026-10-09T19:15:21.557Z",
+   "position": 4,
+   "description": "Bridge available at bridge.base.org",
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": null,
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "7spz8rs6tld9",
+   "name": "Batch submission",
+   "status": "operational",
+   "created_at": "2023-07-13T16:11:22.548Z",
+   "updated_at": "2026-07-28T15:13:23.916Z",
+   "position": 4,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-07-12",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "2p8cksmsd8ck",
+   "name": "Block production",
+   "status": "operational",
+   "created_at": "2023-03-24T15:39:09.005Z",
+   "updated_at": "2026-04-16T19:15:27.346Z",
+   "position": 5,
+   "description": "Transaction sequencing and production of \"latest\" blocks (a.k.a. \"unsafe\" blocks)",
+   "showcase": true,
+   "start_date": "2023-03-23",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "j4ln68pbzsmg",
+   "name": "Block production",
+   "status": "operational",
+   "created_at": "2023-07-13T16:15:57.473Z",
+   "updated_at": "2026-06-26T20:03:40.990Z",
+   "position": 5,
+   "description": null,
+   "showcase": true,
+   "start_date": "2023-07-12",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "1xm53q284n8l",
+   "name": "Bridge (Testnet)",
+   "status": "operational",
+   "created_at": "2024-01-27T14:02:29.741Z",
+   "updated_at": "2024-07-23T16:58:55.651Z",
+   "position": 5,
+   "description": "Test network bridges available at sepolia-bridge.base.org",
+   "showcase": true,
+   "start_date": "2023-02-22",
+   "group_id": null,
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "wc4qrnwcxv4x",
+   "name": "Flashblocks",
+   "status": "operational",
+   "created_at": "2025-04-15T22:53:35.666Z",
+   "updated_at": "2026-04-07T00:55:34.240Z",
+   "position": 6,
+   "description": "Flashblocks is currently disabled on Base Sepolia while we perform maintenance.",
+   "showcase": true,
+   "start_date": "2025-04-14",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "9xdvqxkhqkyx",
+   "name": "Flashblocks",
+   "status": "operational",
+   "created_at": "2025-07-10T09:14:13.636Z",
+   "updated_at": "2026-06-22T16:35:05.357Z",
+   "position": 6,
+   "description": null,
+   "showcase": true,
+   "start_date": "2025-07-09",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "j4bg5n7hc88y",
+   "name": "Transaction pool",
+   "status": "operational",
+   "created_at": "2025-04-09T03:22:54.414Z",
+   "updated_at": "2026-03-24T13:12:54.612Z",
+   "position": 7,
+   "description": null,
+   "showcase": true,
+   "start_date": "2025-04-08",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "xrp8w6rpysz9",
+   "name": "Transaction pool",
+   "status": "operational",
+   "created_at": "2025-04-09T03:24:44.393Z",
+   "updated_at": "2025-07-10T09:14:49.083Z",
+   "position": 7,
+   "description": null,
+   "showcase": true,
+   "start_date": "2025-04-08",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "x2gt17sm7gh6",
+   "name": "Snapshots",
+   "status": "operational",
+   "created_at": "2024-11-23T00:36:06.160Z",
+   "updated_at": "2025-07-10T09:14:29.943Z",
+   "position": 8,
+   "description": "Node snapshots",
+   "showcase": false,
+   "start_date": "2024-06-30",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "tm6ryxyyhnzl",
+   "name": "Snapshots",
+   "status": "operational",
+   "created_at": "2024-11-23T00:36:34.029Z",
+   "updated_at": "2025-07-10T09:14:49.090Z",
+   "position": 8,
+   "description": "Node snapshots",
+   "showcase": false,
+   "start_date": "2024-11-22",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "s6hrg9g2ncp1",
+   "name": "Client Software",
+   "status": "operational",
+   "created_at": "2025-10-07T13:13:09.024Z",
+   "updated_at": "2026-06-26T20:03:41.005Z",
+   "position": 9,
+   "description": "Used for required upgrades to node client software",
+   "showcase": false,
+   "start_date": "2025-10-06",
+   "group_id": "npw6pl9c9gt9",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  },
+  {
+   "id": "wxb6x3mc9jp1",
+   "name": "Client Software",
+   "status": "operational",
+   "created_at": "2025-10-07T13:13:24.115Z",
+   "updated_at": "2025-10-14T08:00:21.274Z",
+   "position": 9,
+   "description": "Used for required upgrades to node client software",
+   "showcase": false,
+   "start_date": "2025-10-06",
+   "group_id": "89nyft0jjtv6",
+   "page_id": "qptv2nrwdddq",
+   "group": false,
+   "only_show_if_degraded": false
+  }
+ ],
+ "truncated": true
+}

@@ -1,0 +1,43 @@
+{
+  "measured": [
+    {
+      "arm": "manual_hold",
+      "controllable": 50,
+      "controllable_rate": 1.0,
+      "cp_lower_95": 0.9418449208830277,
+      "excluded_invalid": 0,
+      "n": 50,
+      "payout_states": "none: 50",
+      "residual_loss_measured": 0.0,
+      "reversal_ok": 50,
+      "reversal_p50_s": 0.8653739374967699,
+      "reversal_p90_s": 1.0398910621981485
+    },
+    {
+      "arm": "no_hold",
+      "controllable": 0,
+      "controllable_rate": 0.0,
+      "cp_lower_95": 0.0,
+      "excluded_invalid": 0,
+      "n": 50,
+      "payout_states": "pending: 50",
+      "residual_loss_measured": 1.0,
+      "reversal_ok": 50,
+      "reversal_p50_s": 0.8135805414967763,
+      "reversal_p90_s": 1.013154204202874
+    }
+  ],
+  "verdict": {
+    "H12_hold_rule": "HOLD (target 0.99)",
+    "H12_max_residual_loss": 0.0039599999999999635,
+    "H12_rule_settled": true,
+    "H12_supported": true,
+    "reversal_provenance": {
+      "n": 50,
+      "provenance": "measured",
+      "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+      "source": "results/paper2/raw/stripe_route.csv",
+      "statistic": "empirical latency"
+    }
+  }
+}

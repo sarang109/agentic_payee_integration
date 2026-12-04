@@ -1,0 +1,11 @@
+trial,action,time_utc,environment,settle_method,workers,pre_state,state_at_cancel,ok,final_state,error
+2,payout_cancel,2026-10-12T17:25:40Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+0,payout_cancel,2026-10-12T17:25:40Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+3,payout_cancel,2026-10-12T17:25:40Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+1,payout_cancel,2026-10-12T17:25:40Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+4,payout_cancel,2026-10-12T17:25:46Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+5,payout_cancel,2026-10-12T17:25:47Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+6,payout_cancel,2026-10-12T17:25:48Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+7,payout_cancel,2026-10-12T17:25:50Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+8,payout_cancel,2026-10-12T17:25:51Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.
+9,payout_cancel,2026-10-12T17:25:52Z,test-mode,poll-object-0.5s,4,pending,paid,False,cancel-refused,Payouts can only be canceled while they are pending.

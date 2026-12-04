@@ -1,0 +1,89 @@
+{
+  "er1_actions": {
+    "state": "ok",
+    "result": {
+      "actions": [
+        "void",
+        "refund",
+        "refund_async_ok",
+        "refund_async_fail",
+        "transfer_reversal",
+        "payout_cancel"
+      ]
+    },
+    "seconds": 0.5
+  },
+  "er2_route": {
+    "state": "ok",
+    "result": {
+      "H12_hold_rule": "HOLD (target 0.99)",
+      "H12_rule_settled": true,
+      "H12_max_residual_loss": 0.0039599999999999635,
+      "H12_supported": true,
+      "reversal_provenance": {
+        "provenance": "measured",
+        "n": 50,
+        "source": "results/paper2/raw/stripe_route.csv",
+        "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+        "statistic": "empirical latency"
+      }
+    },
+    "seconds": 0.1
+  },
+  "er3_correlation": {
+    "state": "ok",
+    "result": {
+      "t_late_s": 1.0,
+      "t_late_settled": true,
+      "H10_rejected": true,
+      "pairs_excluding_0": 0,
+      "pairs": 6
+    },
+    "seconds": 2.8
+  },
+  "er4_models": {
+    "state": "ok",
+    "result": {
+      "rows": 12,
+      "scenarios": [
+        "measured (Base Sepolia RPCs)"
+      ]
+    },
+    "seconds": 6.7
+  },
+  "er5_escrow": {
+    "state": "ok",
+    "result": {
+      "H13_per_profile": {
+        "a2a_instant/f=0": true,
+        "stablecoin/f=0": true,
+        "stablecoin/f=1": true
+      },
+      "H13_supported": true,
+      "H13_catch_tolerance": 0.001,
+      "H13_tolerance_settled": true
+    },
+    "seconds": 0.6
+  },
+  "er6_adversary": {
+    "state": "ok",
+    "result": {
+      "rows": 5
+    },
+    "seconds": 0.1
+  },
+  "er7_certificate": {
+    "state": "ok",
+    "result": {
+      "rows": 12
+    },
+    "seconds": 1.8
+  },
+  "e6_rails_v2": {
+    "state": "ok",
+    "result": {
+      "rows": 44
+    },
+    "seconds": 5.7
+  }
+}

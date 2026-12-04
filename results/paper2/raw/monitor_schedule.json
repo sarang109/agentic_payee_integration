@@ -1,0 +1,40 @@
+{
+  "started_utc": "2026-10-12T17:29:30Z",
+  "until_epoch": 1795454970.673714,
+  "hours": 1008.0,
+  "interval_s": 60.0,
+  "jitter_s": [
+    0,
+    5
+  ],
+  "timeout_s": 10.0,
+  "user_agent": "meridian-measurement/2.0 (+https://github.com/sarang109/agentic_payee_integration; low-rate research probe)",
+  "endpoints": [
+    {
+      "name": "stripe_api",
+      "kind": "http",
+      "url": "https://api.stripe.com/v1/"
+    },
+    {
+      "name": "base_rpc0",
+      "kind": "rpc",
+      "url": "https://sepolia.base.org"
+    },
+    {
+      "name": "base_rpc1",
+      "kind": "rpc",
+      "url": "https://base-sepolia-rpc.publicnode.com"
+    },
+    {
+      "name": "base_rpc2",
+      "kind": "rpc",
+      "url": "https://base-sepolia.drpc.org"
+    },
+    {
+      "name": "base_rpc3",
+      "kind": "rpc",
+      "url": "https://base-sepolia.gateway.tenderly.co"
+    }
+  ],
+  "restarts_utc": []
+}

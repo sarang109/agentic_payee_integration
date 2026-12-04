@@ -1,0 +1,189 @@
+{
+  "provenance": {
+    "a2a_instant.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "a2a_instant.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "a2a_instant.observers": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "a2a_instant.void": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "a2a_instant.void_success": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "a2a_instant.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.observers": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.void": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.void_success": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "bnpl.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "card.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "card.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "card.observers": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "card.void": {
+      "n": 735,
+      "provenance": "measured",
+      "sha256": "4ed01ce2de4826efef5324751179362cdc265cd8ad11a42d84823a528d42df13",
+      "source": "results/paper2/raw/stripe_void.csv",
+      "statistic": "empirical latency"
+    },
+    "card.void_success": {
+      "cp_lower": 0.9959324686838167,
+      "delta": 0.05,
+      "n": 735,
+      "provenance": "measured",
+      "sha256": "4ed01ce2de4826efef5324751179362cdc265cd8ad11a42d84823a528d42df13",
+      "source": "results/paper2/raw/stripe_void.csv",
+      "successes": 735
+    },
+    "card.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "psp_token.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "psp_token.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "psp_token.observers": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "psp_token.void": {
+      "n": 735,
+      "provenance": "measured",
+      "sha256": "4ed01ce2de4826efef5324751179362cdc265cd8ad11a42d84823a528d42df13",
+      "source": "results/paper2/raw/stripe_void.csv",
+      "statistic": "empirical latency"
+    },
+    "psp_token.void_success": {
+      "cp_lower": 0.9959324686838167,
+      "delta": 0.05,
+      "n": 735,
+      "provenance": "measured",
+      "sha256": "4ed01ce2de4826efef5324751179362cdc265cd8ad11a42d84823a528d42df13",
+      "source": "results/paper2/raw/stripe_void.csv",
+      "successes": 735
+    },
+    "psp_token.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "reversal": {
+      "n": 50,
+      "provenance": "measured",
+      "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+      "source": "results/paper2/raw/stripe_route.csv",
+      "statistic": "empirical latency"
+    },
+    "reversal_success": {
+      "cp_lower": 0.9418449208830277,
+      "delta": 0.05,
+      "n": 50,
+      "provenance": "measured",
+      "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+      "source": "results/paper2/raw/stripe_route.csv",
+      "successes": 50
+    },
+    "stablecoin.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "stablecoin.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "stablecoin.observers": {
+      "n": 500,
+      "note": "facilitator record stays assumed",
+      "observers": [
+        "rpc0",
+        "rpc1",
+        "rpc2",
+        "rpc3"
+      ],
+      "provenance": "measured",
+      "sha256": "db4887d482a644eb1854cf8e0d2b1ad5da27ca68cc7d191dee477ace49d9901e",
+      "source": "results/paper2/raw/base_observers.csv"
+    },
+    "stablecoin.void": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "stablecoin.void_success": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "stablecoin.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.decision": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.escrow_latency": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.observers": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.void": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.void_success": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    },
+    "wallet.window": {
+      "provenance": "assumed",
+      "source": "config/rails.yaml"
+    }
+  }
+}

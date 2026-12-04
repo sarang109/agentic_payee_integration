@@ -1,0 +1,3 @@
+arm,n,reversal_ok,controllable,controllable_rate,cp_lower_95,residual_loss_measured,reversal_p50_s,reversal_p90_s,payout_states,excluded_invalid
+manual_hold,50,50,50,1.0,0.9418449208830277,0.0,0.8653739374967699,1.0398910621981485,none: 50,0
+no_hold,50,50,0,0.0,0.0,1.0,0.8135805414967763,1.013154204202874,pending: 50,0

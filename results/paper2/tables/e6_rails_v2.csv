@@ -1,0 +1,45 @@
+rail,class,mode,f,scenario,detail,independent,domain,copula,robust
+card,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+card,first-hop,POST,0,measured (Base Sepolia RPCs),,0.0,0.0,0.0,0.0
+card,custodian,no hold,0,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+card,custodian,payout hold,0,measured (Base Sepolia RPCs),hold = 142.3 s,8.536663366331965e-05,8.536663366331965e-05,0.0004500000000001725,0.0004500000000001725
+card,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+card,first-hop,POST,1,measured (Base Sepolia RPCs),,0.0,0.0,0.0,0.0
+card,custodian,no hold,1,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+card,custodian,payout hold,1,measured (Base Sepolia RPCs),hold = 871.8 s,0.0006499999999998174,0.0006499999999998174,0.0006099999999997774,0.0006099999999997774
+psp_token,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+psp_token,first-hop,POST,0,measured (Base Sepolia RPCs),,0.0,0.0,0.0,0.0
+psp_token,custodian,no hold,0,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+psp_token,custodian,payout hold,0,measured (Base Sepolia RPCs),hold = 136.1 s,0.00013316680693098437,0.00013316680693098437,0.000600000000000489,0.000600000000000489
+psp_token,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+psp_token,first-hop,POST,1,measured (Base Sepolia RPCs),,0.0,0.0,0.0,0.0
+psp_token,custodian,no hold,1,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+psp_token,custodian,payout hold,1,measured (Base Sepolia RPCs),hold = 775.8 s,0.0006999999999997009,0.0006999999999997009,0.0006799999999999029,0.0006799999999999029
+wallet,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+wallet,first-hop,POST,0,measured (Base Sepolia RPCs),,0.010000000000000009,0.010000000000000009,0.010000000000000009,0.010000000000000009
+wallet,custodian,no hold,0,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+wallet,custodian,payout hold,0,measured (Base Sepolia RPCs),hold = 803.3 s,0.0006999999999997009,0.0006999999999997009,0.00047999999999959186,0.00047999999999959186
+wallet,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+wallet,first-hop,POST,1,measured (Base Sepolia RPCs),,0.010000000000000009,0.010000000000000009,0.010000000000000009,0.010000000000000009
+wallet,custodian,no hold,1,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+wallet,custodian,payout hold,1,measured (Base Sepolia RPCs),"1 onward-hop observer(s), fewer than f+1: L_j = 0",1.0,1.0,1.0,1.0
+bnpl,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+bnpl,first-hop,POST,0,measured (Base Sepolia RPCs),,0.020001940594059464,0.020001940594059464,0.020001358415841608,0.020001358415841608
+bnpl,custodian,no hold,0,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+bnpl,custodian,payout hold,0,measured (Base Sepolia RPCs),"0 onward-hop observer(s), fewer than f+1: L_j = 0",1.0,1.0,1.0,1.0
+bnpl,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+bnpl,first-hop,POST,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+bnpl,custodian,no hold,1,measured (Base Sepolia RPCs),onward hop outside C (T3d),1.0,1.0,1.0,1.0
+bnpl,custodian,payout hold,1,measured (Base Sepolia RPCs),"0 onward-hop observer(s), fewer than f+1: L_j = 0",1.0,1.0,1.0,1.0
+a2a_instant,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+a2a_instant,first-hop,ESCROW 600 s,0,measured (Base Sepolia RPCs),,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009
+a2a_instant,first-hop,ESCROW T4,0,measured (Base Sepolia RPCs),w* = 21.2 s,0.0010534118811881266,0.0010534118811881266,0.0010328384158415638,0.0010328384158415638
+a2a_instant,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+a2a_instant,first-hop,ESCROW 600 s,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+a2a_instant,first-hop,ESCROW T4,1,measured (Base Sepolia RPCs),w* = 0.0 s,1.0,1.0,1.0,1.0
+stablecoin,first-hop,PRE,0,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+stablecoin,first-hop,ESCROW 600 s,0,measured (Base Sepolia RPCs),,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009
+stablecoin,first-hop,ESCROW T4,0,measured (Base Sepolia RPCs),w* = 17.1 s,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009
+stablecoin,first-hop,PRE,1,measured (Base Sepolia RPCs),,1.0,1.0,1.0,1.0
+stablecoin,first-hop,ESCROW 600 s,1,measured (Base Sepolia RPCs),,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009
+stablecoin,first-hop,ESCROW T4,1,measured (Base Sepolia RPCs),w* = 17.3 s,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009,0.0010000000000000009

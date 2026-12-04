@@ -1,0 +1,89 @@
+{
+  "rows": [
+    {
+      "evidence": "cp_end_to_end",
+      "hops": 1,
+      "issue_ms_median": 0.0738334929337725,
+      "size_bytes": 956,
+      "verify_ms_median": 0.12050049554090947
+    },
+    {
+      "evidence": "cp_end_to_end",
+      "hops": 2,
+      "issue_ms_median": 0.09758348460309207,
+      "size_bytes": 1300,
+      "verify_ms_median": 0.1433125144103542
+    },
+    {
+      "evidence": "cp_end_to_end",
+      "hops": 3,
+      "issue_ms_median": 0.1307500060647726,
+      "size_bytes": 1688,
+      "verify_ms_median": 0.17733301501721144
+    },
+    {
+      "evidence": "cp_end_to_end",
+      "hops": 4,
+      "issue_ms_median": 0.16352049715351313,
+      "size_bytes": 1990,
+      "verify_ms_median": 0.20858299103565514
+    },
+    {
+      "evidence": "lp_box_N3",
+      "hops": 1,
+      "issue_ms_median": 1.278395502595231,
+      "size_bytes": 1035,
+      "verify_ms_median": 1.3192500045988709
+    },
+    {
+      "evidence": "lp_box_N3",
+      "hops": 2,
+      "issue_ms_median": 2.4941669980762526,
+      "size_bytes": 1458,
+      "verify_ms_median": 2.541416499298066
+    },
+    {
+      "evidence": "lp_box_N3",
+      "hops": 3,
+      "issue_ms_median": 3.678437991766259,
+      "size_bytes": 1925,
+      "verify_ms_median": 3.772646014112979
+    },
+    {
+      "evidence": "lp_box_N3",
+      "hops": 4,
+      "issue_ms_median": 4.903979512164369,
+      "size_bytes": 2306,
+      "verify_ms_median": 4.985728999599814
+    },
+    {
+      "evidence": "lp_box_N4",
+      "hops": 1,
+      "issue_ms_median": 1.540083481813781,
+      "size_bytes": 1099,
+      "verify_ms_median": 1.5851459902478382
+    },
+    {
+      "evidence": "lp_box_N4",
+      "hops": 2,
+      "issue_ms_median": 3.0710834835190326,
+      "size_bytes": 1586,
+      "verify_ms_median": 3.113541504717432
+    },
+    {
+      "evidence": "lp_box_N4",
+      "hops": 3,
+      "issue_ms_median": 4.600832995492965,
+      "size_bytes": 2117,
+      "verify_ms_median": 4.6964369976194575
+    },
+    {
+      "evidence": "lp_box_N4",
+      "hops": 4,
+      "issue_ms_median": 6.116228993050754,
+      "size_bytes": 2562,
+      "verify_ms_median": 6.1454794922610745
+    }
+  ],
+  "timings_reproducible": false
+}

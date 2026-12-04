@@ -1,0 +1,7 @@
+action,n,successes,rate,cp_lower_95,latency_p50_s,latency_p90_s,latency_p99_s,settle_p50_s,settle_p90_s,final_states,settle_method,reported_then_failed,edge_over_reversal,edge_second_reversal,note
+void,735,735,1.0,0.9959324686838167,0.4086686250011553,0.6895503660023679,0.8037123952219554,,,canceled: 735,poll-object-0.5s,,,,
+refund,300,300,1.0,0.9900639180555423,1.0565257919988653,1.2156002377967525,1.3405493165831284,0.257842104001611,0.32122303749565617,succeeded: 300,poll-object-0.5s,,,,
+refund_async_ok,50,50,1.0,0.9418449208830277,1.0643513334998715,1.2376934541985976,1.2685623280802973,124.53557693958282,127.46017103195189,succeeded: 50,poll-refund-list-5.0s,,,,
+refund_async_fail,50,0,0.0,0.0,,,,,,failed: 50,poll-refund-list-5.0s,50.0,,,
+transfer_reversal,735,735,1.0,0.9959324686838167,0.9288022909968277,1.4947562250003108,5.801624198222833,,,,poll-object-0.5s,,not run: 705; refused:This transfer only has ($10.00) remaining to reverse. We cannot reverse ($10.01).: 30,not run: 705; refused:The transfer <id> is already fully reversed.: 30,
+payout_cancel,10,0,0.0,0.0,,,,,,cancel-refused: 10,poll-object-0.5s,,,,not exercisable in test mode: documented-only row
