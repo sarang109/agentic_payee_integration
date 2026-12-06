@@ -1,6 +1,6 @@
 """Undo-probability bounds by adversary class and by dependence model (Paper 2).
 
-Notation (Paper 2, Section 4): N relevant observers with delays d_i, a
+Notation (Paper 2): N relevant observers with delays d_i, a
 suppression budget f, slack t = W - d_d - d_v, response success S, on-time
 events A_i = {d_i <= t}, and
 

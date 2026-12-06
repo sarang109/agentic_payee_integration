@@ -1,0 +1,14 @@
+{
+ "_note": "Hand-built to the shape of Base Sepolia JSON-RPC results; not recorded from a node. Values are invented.",
+ "chainId": "0x14a34",
+ "receipt": {
+  "transactionHash": "0xabababababababababababababababababababababababababababababababab",
+  "blockNumber": "0x10",
+  "status": "0x1",
+  "gasUsed": "0x5208"
+ },
+ "block": {
+  "number": "0x10",
+  "timestamp": "0x64"
+ }
+}

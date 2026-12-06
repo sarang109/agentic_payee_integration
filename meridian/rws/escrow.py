@@ -58,6 +58,16 @@ def mc_catch(observers, f: int, decision: Sampler, escrow_latency: Sampler, s_e:
     return lambda w: s_e * float(np.searchsorted(need, w, side="right")) / n
 
 
+def delayed_catch(c: Catch, delay: float) -> Catch:
+    """c shifted by a fixed delay: Pr[T + delay <= w] = c(w - delay), 0 for w < delay. Used for the finality
+    horizon and fallback latency of Lemma F, which the hold must cover on top of detection and action."""
+    if not delay >= 0.0:
+        raise ValueError("delay must be a non-negative number")
+    if delay == 0.0:
+        return c
+    return lambda w: c(w - delay) if w >= delay else 0.0
+
+
 def cost(c: Catch, w: float, kappa: float, phi: float, F0: float = 0.0) -> float:
     return kappa * (1.0 - c(w)) + phi * w + F0
 

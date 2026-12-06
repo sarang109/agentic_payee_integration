@@ -57,3 +57,17 @@ def test_lp_box_certificate_is_below_true_quorum():
     # joint trials observe the quorum event directly, and that bound is tighter
     direct = C.certify_end_to_end(n, int(np.sum(ind.sum(axis=1) == 0)), 0.05)
     assert direct.value >= r.value
+
+
+@pytest.mark.parametrize("k", [1, 2, 3, 4])
+def test_budget_agrees_with_trials_needed_product(k):
+    b = C.budget(0.99, 0.05, k)
+    assert b.n_per_factor == C.trials_needed_product(0.99, 0.05, k)
+    assert b.n_total == k * b.n_per_factor and b.end_to_end == C.trials_needed(0.99, 0.05)
+
+
+def test_anytime_bound_costs_more_than_fixed_n():
+    # T6 vs T5 at equal delta: the anytime-valid bound is never above fixed-n CP on clean runs
+    for n in (30, 299, 735):
+        assert C.cs_lower(n, n, 0.05, 100.0) <= C.cp_lower(n, n, 0.05)
+    assert C.cs_trials_needed(0.99, 0.05, 1000.0) > C.trials_needed(0.99, 0.05)

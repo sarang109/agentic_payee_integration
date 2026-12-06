@@ -1,0 +1,20 @@
+{
+ "_note": "Timeline of one asynchronous-failure refund (card pm_card_refundFail) from results/paper2/raw/stripe_refund_async_fail.csv, trial 0: first reported succeeded, failed 131.3 s later (polled every 5 s there). Object shape is hand-built; identifiers are invented.",
+ "object": {
+  "id": "re_fixture_1",
+  "object": "refund",
+  "amount": 1000,
+  "currency": "usd",
+  "payment_intent": "pi_fixture_1"
+ },
+ "timeline": [
+  [
+   0.0,
+   "succeeded"
+  ],
+  [
+   131.3,
+   "failed"
+  ]
+ ]
+}

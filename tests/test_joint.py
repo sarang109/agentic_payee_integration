@@ -1,4 +1,4 @@
-"""Correlated observer models (Paper 2, Section 5)."""
+"""Correlated observer models (Paper 2)."""
 
 import numpy as np
 import pytest

@@ -1,0 +1,729 @@
+# Reversibility Atlas (Paper 2, deliverable D1).
+#
+# One cell per (rail, action): whether the verifier can take the action, its window, measured latency and
+# success, the finality horizon, failure modes, and where each fact comes from.
+#
+# provenance (how the headline numbers of a cell were obtained)
+#   measured    from results/paper2: the derived file and the SHA-256 of the raw input it came from. The Atlas
+#               never carries a measurement that is not in those results (meridian.rws.atlas.check_measured
+#               compares every measured value with the derived file).
+#   documented  from a primary source (scheme rulebook, operator documentation) with its URL and the date it was
+#               read. Documented cells hold no measured counts.
+#   assumed     a modelling input (config/rails.yaml, meridian/rws/rails.py), not a measurement.
+#   unknown     not measured and no source read yet; `note` says what is needed.
+# A measured cell may also carry documented sources for its window or failure modes (source.fields says which).
+#
+# unilateral    true    no one else's decision is needed for the verifier (the payer-side party that holds the
+#                       payment's control credentials) to complete the action
+#               conditional  the verifier can start it but needs a precondition or another party's accepting decision
+#               false   the verifier cannot start it
+#               (YAML reads the bare words yes and no as booleans: write true and false)
+#
+# Test-mode trials certify the sandbox's state machine and API behaviour, not production latency or failure rates.
+
+atlas_version: "2026.12.0"
+
+generated_from:
+  results_commit: 699e0d384ae56f75de8dadcfeb8175afcfd07130
+  repository_commit: 6f9b8fbece738f2370c42f3172b2c1564f235b9d
+  registration: preregistration/paper2.yaml
+  rails_config: config/rails.yaml
+  derived:
+    - results/paper2/derived/er1_actions.json
+    - results/paper2/derived/er2_route.json
+    - results/paper2/derived/er3_correlation.json
+    - results/paper2/derived/profiles_used.json
+  tables:
+    - results/paper2/tables/er1_actions.csv
+    - results/paper2/tables/er3_delays.csv
+  read_date: "2026-12-04"
+
+rails:
+  card:
+    description: Card payment through a PSP (Stripe test mode); authorization then capture, with Connect transfers and payouts for custodial hops.
+    observers:
+      - name: card observer set
+        provenance: assumed
+        names: [issuer_authorization_record, network_token_service_record, platform_transfer_record, psp_transfer_webhook, bank_credit_confirmation]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+        note: Observer latencies are modelling inputs; E-R9 is to replace them with measured card-rail observers.
+  psp_token:
+    description: A payment-method token held at the PSP and charged by the agent platform; the same PSP objects as the card rail.
+    observers:
+      - name: psp_token observer set
+        provenance: assumed
+        names: [issuer_authorization_record, psp_charge_webhook, platform_transfer_record, psp_transfer_webhook, bank_credit_confirmation]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+  wallet:
+    description: Card-backed wallet payment.
+    observers:
+      - name: wallet observer set
+        provenance: assumed
+        names: [wallet_merchant_record, issuer_authorization_record, platform_transfer_record, bank_credit_confirmation]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+  bnpl:
+    description: Buy-now-pay-later; the lender funds the merchant.
+    observers:
+      - name: bnpl observer set
+        provenance: assumed
+        names: [lender_funding_record, bank_credit_confirmation]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+  a2a_instant:
+    description: Account-to-account instant credit transfer (SEPA Instant, FedNow, RTP).
+    observers:
+      - name: a2a_instant observer set
+        provenance: assumed
+        names: [beneficiary_bank_credit]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+  ach:
+    description: ACH credit or debit with batch settlement. Not a rail of the agent protocols' hot path; included because the ACH return and reversal rules are Atlas facts.
+  stablecoin:
+    description: ERC-20 stablecoin transfer on an L2 (Base Sepolia in the measurements).
+    observers:
+      - name: rpc0
+        provenance: measured
+        n: 500
+        silent: 0
+        p50_s: 0.5224504470825195
+        p90_s: 0.5731650114059448
+        p99_s: 0.9452710103988649
+        max_s: 1.5816078186035156
+        source:
+          - &obs_src_rpc0
+            kind: measured
+            derived: results/paper2/tables/er3_delays.csv
+            key: rpc0
+            checks: {transfers: n, silent: silent, p50: p50_s, p90: p90_s, p99: p99_s, max: max_s}
+            raw_ref: base_observers
+        note: Receipt delay after the transfer for the endpoint https://sepolia.base.org.
+      - name: rpc1
+        provenance: measured
+        n: 500
+        silent: 0
+        p50_s: 0.3077571392059326
+        p90_s: 0.6215490818023681
+        p99_s: 1.0343834519386288
+        max_s: 1.3186848163604736
+        source:
+          - {<<: *obs_src_rpc0, key: rpc1}
+        note: Receipt delay after the transfer for the endpoint https://base-sepolia-rpc.publicnode.com.
+      - name: rpc2
+        provenance: measured
+        n: 500
+        silent: 0
+        p50_s: 0.5146735906600952
+        p90_s: 0.9952145338058473
+        p99_s: 1.4860008668899534
+        max_s: 3.9402434825897217
+        source:
+          - {<<: *obs_src_rpc0, key: rpc2}
+        note: Receipt delay after the transfer for the endpoint https://base-sepolia.drpc.org.
+      - name: rpc3
+        provenance: measured
+        n: 500
+        silent: 0
+        p50_s: 0.48311376571655273
+        p90_s: 0.5565159082412721
+        p99_s: 0.8670010733604431
+        max_s: 10.52621364593506
+        source:
+          - {<<: *obs_src_rpc0, key: rpc3}
+        note: Receipt delay after the transfer for the endpoint https://base-sepolia.gateway.tenderly.co.
+      - name: joint outage of the four RPC endpoints
+        provenance: measured
+        rounds: 58069
+        joint_outage_rounds: 0
+        joint_outage_upper_95: 5.158785240304481e-05
+        source:
+          - kind: measured
+            derived: results/paper2/derived/er3_correlation.json
+            key: monitor
+            checks: {rounds: rounds, all_rpc_down_rounds: joint_outage_rounds, joint_silence_cp_upper_95: joint_outage_upper_95}
+            raw_ref: monitor
+        note: Availability probes once a minute from 2026-10-12 to 2026-11-23 (six weeks); no round had every endpoint down.
+      - name: facilitator settlement record
+        provenance: assumed
+        names: [facilitator_settlement_record]
+        source:
+          - {kind: assumed, path: config/rails.yaml}
+        note: The facilitator record stays assumed (profiles_used.json).
+  x402:
+    description: HTTP 402 payment protocol; an application layer over the stablecoin rail, which holds the settlement.
+
+actions:
+  void: Cancel an authorization before capture, so the funds are never taken.
+  refund: Return captured funds to the payer's payment method.
+  transfer_reversal: Take back a transfer from a platform to a connected account.
+  payout_hold: Keep funds in a connected account's balance by delaying its payout.
+  payout_cancel: Cancel a payout that has been created but not yet paid.
+  escrow_release: Release escrowed funds to the payee.
+  escrow_refund: Return escrowed funds to the payer before release.
+  chargeback: The payer disputes the payment with the issuer or lender.
+  recall_request: Ask the receiving institution or issuer to return or freeze funds.
+
+# States are the object statuses the harness records (experiments/measure/stripe_actions.py). A provisional state can
+# still change within the finality horizon; a final state cannot. success_states are the states that count as undone.
+state_machines:
+  void:
+    rails: [card, psp_token]
+    provisional_states: [requires_capture]
+    final_states: [canceled, cancel-refused]
+    success_states: [canceled]
+  refund:
+    rails: [card, psp_token]
+    provisional_states: [pending, requires_action, succeeded]
+    final_states: [failed, canceled]
+    success_states: [succeeded]
+  transfer_reversal:
+    rails: [card, psp_token]
+    provisional_states: []
+    final_states: [reversed, refused]
+    success_states: [reversed]
+  payout_cancel:
+    rails: [card, psp_token]
+    provisional_states: [pending]
+    final_states: [canceled, cancel-refused]
+    success_states: [canceled]
+
+documents:
+  stripe_refunds:
+    title: Stripe, Refund and cancel payments
+    url: https://docs.stripe.com/refunds
+    read: "2026-12-04"
+  stripe_hold:
+    title: Stripe, Place a hold on a payment method
+    url: https://docs.stripe.com/payments/place-a-hold-on-a-payment-method
+    read: "2026-12-04"
+  stripe_payout_cancel:
+    title: Stripe API, Cancel a payout
+    url: https://docs.stripe.com/api/payouts/cancel
+    read: "2026-12-04"
+  stripe_manual_payouts:
+    title: Stripe Connect, Using manual payouts
+    url: https://docs.stripe.com/connect/manual-payouts
+    read: "2026-12-04"
+  stripe_transfer_reversals:
+    title: Stripe API, Transfer reversals
+    url: https://docs.stripe.com/api/transfer_reversals
+    read: "2026-12-04"
+  stripe_disputes:
+    title: Stripe, How disputes work
+    url: https://docs.stripe.com/disputes/how-disputes-work
+    read: "2026-12-04"
+  epc_clarification:
+    title: European Payments Council, Clarification Paper on SCT and SCT Inst Scheme Rulebooks, EPC131-17 v3.1 (25 April 2025)
+    url: https://www.europeanpaymentscouncil.eu/sites/default/files/kb/file/2025-04/EPC131-17%20v3.1%20Clarification%20Paper%20SCT%20and%20SCT%20Inst%20scheme%20rulebooks.pdf
+    read: "2026-12-04"
+  tch_rtp:
+    title: The Clearing House, Payments Pulse (November 2023), RTP Request for Return of Funds
+    url: https://www.theclearinghouse.org/payment-systems/Articles/2023/11/110123_PaymentsPulse_November1stEdition
+    read: "2026-12-04"
+  fednow_procedures:
+    title: Federal Reserve Banks, FedNow Service Operating Procedures, version 3.7
+    url: https://www.frbservices.org/wp-content/uploads/101326-fednow-service-operating-procedures.pdf
+    read: "2026-12-04"
+  nacha_reversals:
+    title: Nacha, ACH Network Rules, Reversals and Enforcement
+    url: https://www.nacha.org/rules/reversals-and-enforcement
+    read: "2026-12-04"
+  nacha_unauthorized:
+    title: Nacha, Differentiating Unauthorized Return Reasons
+    url: https://www.nacha.org/rules/differentiating-unauthorized-return-reasons
+    read: "2026-12-04"
+  circle_usdc_terms:
+    title: Circle, USDC Terms (last updated 15 October 2026)
+    url: https://www.circle.com/legal/usdc-terms
+    read: "2026-12-04"
+  circle_usdc_v22:
+    title: Circle, Announcing USDC v2.2
+    url: https://www.circle.com/blog/announcing-usdc-v2-2
+    read: "2026-12-04"
+  eip3009:
+    title: EIP-3009, Transfer With Authorization
+    url: https://eips.ethereum.org/EIPS/eip-3009
+    read: "2026-12-04"
+  x402_spec_v1:
+    title: x402 specification v1 (coinbase/x402, specs/x402-specification-v1.md)
+    url: https://raw.githubusercontent.com/coinbase/x402/main/specs/x402-specification-v1.md
+    read: "2026-12-04"
+
+# SHA-256 of the raw inputs as published in results/paper2/DATA_SHA256SUMS.
+data_files:
+  stripe_void:
+    path: results/paper2/raw/stripe_void.csv
+    sha256: 4ed01ce2de4826efef5324751179362cdc265cd8ad11a42d84823a528d42df13
+  stripe_refund:
+    path: results/paper2/raw/stripe_refund.csv
+    sha256: cfd05afb4f5e87d1f766f24aa4dfd36b1dc1c64adca5b7c633edaedb65322ab8
+  stripe_refund_async_ok:
+    path: results/paper2/raw/stripe_refund_async_ok.csv
+    sha256: 0dc3bd9f01530e7d29b8ccdc9014a0af4aaf857f27404301b4e7a4f4d2292762
+  stripe_refund_async_fail:
+    path: results/paper2/raw/stripe_refund_async_fail.csv
+    sha256: 0f36b58c77ba2fd2ec3b4c3bd2b0f6b778777a15ff35382106d7451817849d18
+  stripe_transfer_reversal:
+    path: results/paper2/raw/stripe_transfer_reversal.csv
+    sha256: 7e6eb571212e3942b1e85ab46af8580fbf4894cbe2a22dcfac2d1c31a2a571ec
+  stripe_payout_cancel:
+    path: results/paper2/raw/stripe_payout_cancel.csv
+    sha256: 26e74f9bde7ac1d8dc3ada2833303450cb45e3eff25183f3d1346d9c4c70e37d
+  stripe_route:
+    path: results/paper2/raw/stripe_route.csv
+    sha256: e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762
+  base_observers:
+    path: results/paper2/raw/base_observers.csv
+    sha256: db4887d482a644eb1854cf8e0d2b1ad5da27ca68cc7d191dee477ace49d9901e
+  monitor:
+    path: results/paper2/raw/monitor.csv
+    sha256: a389e246f86a663e22d7d2e8253fe5be8f4bbf17a3500e5a8465937ed3d77ba8
+
+cells:
+  card:
+    void: &card_void
+      unilateral: true
+      window: "Authorization validity: 7 days for a card-not-present customer-initiated payment (Visa merchant-initiated: 5 days, exactly 4 days 18 hours); in person 2 days (Visa 5). Extended authorization exists for eligible payments."
+      window_s: 604800
+      latency: {p50_s: 0.4086686250011553, p90_s: 0.6895503660023679}
+      success: {successes: 735, n: 735, cp_lower_95: 0.9959324686838167, rate: 1.0}
+      failure_modes:
+        - "A PaymentIntent cannot be canceled after it has succeeded (captured); the refund path applies instead (documented)."
+      fallback: refund
+      provenance: measured
+      source:
+        - kind: measured
+          fields: [latency, success]
+          derived: results/paper2/derived/er1_actions.json
+          key: void
+          checks: {n: success.n, successes: success.successes, latency.p50: latency.p50_s, latency.p90: latency.p90_s}
+          raw_ref: stripe_void
+        - kind: documented
+          fields: [window, window_s, failure_modes]
+          ref: stripe_hold
+          quote: "If the authorization expires before you capture the funds, the funds are released and the payment status changes to `canceled`."
+        - kind: documented
+          fields: [failure_modes]
+          ref: stripe_refunds
+          quote: "A PaymentIntent can’t be canceled after it has succeeded."
+    refund: &card_refund
+      unilateral: true
+      window: "No time limit is stated on the Stripe refund page read. Refunds go only to the original payment method; a refund issued shortly after the charge can be processed as a reversal."
+      window_s: null
+      latency: {p50_s: 1.0565257919988653, p90_s: 1.2156002377967525}
+      success: {successes: 300, n: 300, cp_lower_95: 0.9900639180555423, rate: 1.0}
+      finality_horizon:
+        p50_s: 0.257842104001611
+        p90_s: 0.32122303749565617
+        max_s: 1.1282327090011677
+        text: "Synchronous test card: succeeded within about a second. A refund can still fail later; Stripe documents that the returned funds can take up to 30 days to reach the balance."
+      failure_modes:
+        - "Reported succeeded, then failed at finality: 50 of 50 refunds on the asynchronous-failure test card (E-R1)."
+        - "The customer's bank or card issuer cannot process the refund; the amount returns to the Stripe balance, which can take up to 30 days (documented)."
+        - "Pending while the available balance is insufficient; fails with insufficient_funds after 45 days (documented)."
+        - "Cancelable only from the Dashboard, within 30 minutes of creation, for eligible card refunds (documented)."
+      fallback: transfer_reversal
+      provenance: measured
+      scenarios:
+        - name: refund_async_ok
+          latency: {p50_s: 1.0643513334998715, p90_s: 1.2376934541985976}
+          success: {successes: 50, n: 50, cp_lower_95: 0.9418449208830277, rate: 1.0}
+          finality_horizon: {p50_s: 124.53557693958282, p90_s: 127.46017103195189, max_s: 130.62026190757751}
+          note: Asynchronous-success test card; the refund stays pending, then succeeds.
+          source:
+            - kind: measured
+              derived: results/paper2/derived/er1_actions.json
+              key: refund_async_ok
+              checks:
+                n: success.n
+                successes: success.successes
+                latency.p50: latency.p50_s
+                latency.p90: latency.p90_s
+                settle.p50: finality_horizon.p50_s
+                settle.p90: finality_horizon.p90_s
+                settle.max: finality_horizon.max_s
+              raw_ref: stripe_refund_async_ok
+        - name: refund_async_fail
+          success: {successes: 0, n: 50, cp_lower_95: 0.0, rate: 0.0, reported_then_failed: 50}
+          note: "Asynchronous-failure test card: all 50 refunds were reported succeeded and then failed, so the first success report overstates recovery by 1.0. The finality horizon of this row is taken from finality_horizon_s in er1_actions.json when the runner provides it."
+          source:
+            - kind: measured
+              derived: results/paper2/derived/er1_actions.json
+              key: refund_async_fail
+              checks: {n: success.n, successes: success.successes}
+              raw_ref: stripe_refund_async_fail
+            - kind: measured
+              derived: results/paper2/tables/er1_actions.csv
+              key: refund_async_fail
+              checks: {reported_then_failed: success.reported_then_failed}
+              raw_ref: stripe_refund_async_fail
+      source:
+        - kind: measured
+          fields: [latency, success, finality_horizon, scenarios]
+          derived: results/paper2/derived/er1_actions.json
+          key: refund
+          checks:
+            n: success.n
+            successes: success.successes
+            latency.p50: latency.p50_s
+            latency.p90: latency.p90_s
+            settle.p50: finality_horizon.p50_s
+            settle.p90: finality_horizon.p90_s
+            settle.max: finality_horizon.max_s
+          raw_ref: stripe_refund
+        - kind: documented
+          fields: [window, finality_horizon, failure_modes]
+          ref: stripe_refunds
+          quote: "A refund can fail if the customer’s bank or card issuer can’t process it. ... This process can take up to 30 days from the post date."
+    transfer_reversal: &card_transfer_reversal
+      unilateral: conditional
+      window: "No time limit is stated on the Stripe transfer-reversal page read. For a separate charge and transfer (transfer_group), the reversal is possible only if the destination account's balance covers it."
+      window_s: null
+      latency: {p50_s: 0.9288022909968277, p90_s: 1.4947562250003108}
+      success: {successes: 735, n: 735, cp_lower_95: 0.9959324686838167, rate: 1.0}
+      failure_modes:
+        - "Over-reversal refused: 30 of 30 edge trials (the transfer only has the original amount left to reverse)."
+        - "Second reversal of a fully reversed transfer refused: 30 of 30 edge trials."
+        - "For a transfer_group transfer, needs the destination account's balance to cover the reversal (documented)."
+      provenance: measured
+      source:
+        - kind: measured
+          fields: [latency, success, failure_modes]
+          derived: results/paper2/derived/er1_actions.json
+          key: transfer_reversal
+          checks: {n: success.n, successes: success.successes, latency.p50: latency.p50_s, latency.p90: latency.p90_s}
+          raw_ref: stripe_transfer_reversal
+        - kind: measured
+          fields: [failure_modes]
+          derived: results/paper2/tables/er1_actions.csv
+          key: transfer_reversal
+          contains:
+            edge_over_reversal: "reverse ($10.01).: 30"
+            edge_second_reversal: "already fully reversed.: 30"
+          raw_ref: stripe_transfer_reversal
+        - kind: documented
+          fields: [unilateral, window, failure_modes]
+          ref: stripe_transfer_reversals
+          quote: "It is possible to reverse a transfer_group transfer only if the destination account has enough balance to cover the reversal."
+    payout_hold: &card_payout_hold
+      unilateral: true
+      window: "Manual payout schedule: Stripe holds the funds in the connected account's balance until the platform pays out, which must happen within 2 years (United States), 90 days (most other countries) or 10 days (Thailand)."
+      window_s: null
+      latency: {p50_s: 0.8653739374967699, p90_s: 1.0398910621981485}
+      success: {successes: 50, n: 50, cp_lower_95: 0.9418449208830277, rate: 1.0}
+      failure_modes:
+        - "Without a hold (automatic payouts) the onward hop is gone: 0 of 50 trials left the funds controllable although the reversal call succeeded 50 of 50."
+        - "Success here is the funds still controllable after the reversal (route experiment, E-R2); latency is the reversal's."
+      provenance: measured
+      scenarios:
+        - name: no_hold
+          success: {successes: 0, n: 50, cp_lower_95: 0.0, rate: 0.0}
+          latency: {p50_s: 0.8135805414967763, p90_s: 1.013154204202874}
+          note: Automatic payouts; the payout state was pending in all 50 trials (E-R2 table).
+          source:
+            - kind: measured
+              derived: results/paper2/derived/er2_route.json
+              key: measured.1
+              checks:
+                n: success.n
+                controllable: success.successes
+                cp_lower_95: success.cp_lower_95
+                reversal_p50_s: latency.p50_s
+                reversal_p90_s: latency.p90_s
+              raw_ref: stripe_route
+      source:
+        - kind: measured
+          fields: [latency, success, scenarios, failure_modes]
+          derived: results/paper2/derived/er2_route.json
+          key: measured.0
+          checks:
+            n: success.n
+            controllable: success.successes
+            cp_lower_95: success.cp_lower_95
+            reversal_p50_s: latency.p50_s
+            reversal_p90_s: latency.p90_s
+          raw_ref: stripe_route
+        - kind: documented
+          fields: [unilateral, window]
+          ref: stripe_manual_payouts
+          quote: "we hold funds in the account holder’s balance until you specify otherwise. You must pay out the funds within the time period specified below"
+    payout_cancel: &card_payout_cancel
+      unilateral: conditional
+      window: "Only while the payout's status is pending; automatic Stripe payouts cannot be canceled."
+      window_s: null
+      success: {successes: 0, n: 10, cp_lower_95: 0.0, rate: 0.0}
+      failure_modes:
+        - "Cancel refused: 10 of 10 test-mode attempts (final state cancel-refused). The E-R1 table marks this row documented-only: it does not estimate the production success rate."
+        - "Automatic Stripe payouts cannot be canceled (documented)."
+      provenance: measured
+      source:
+        - kind: measured
+          fields: [success, failure_modes]
+          derived: results/paper2/derived/er1_actions.json
+          key: payout_cancel
+          checks: {n: success.n, successes: success.successes}
+          raw_ref: stripe_payout_cancel
+        - kind: documented
+          fields: [unilateral, window, failure_modes]
+          ref: stripe_payout_cancel
+          quote: "You can cancel a previously created payout if its status is `pending`. ... You can’t cancel automatic Stripe payouts."
+    chargeback: &card_chargeback
+      unilateral: conditional
+      window: "Card networks typically allow cardholders to initiate disputes within 120 days of the original payment; rules allow more time in some situations (for example, when the event or service date is later)."
+      window_s: 10368000
+      finality_horizon:
+        text: "The merchant has usually 7 to 21 days to respond; the issuer then decides, usually in 60 to 75 days; the whole lifecycle takes 2 to 3 months. A lost dispute is permanent; late wins are rare."
+      failure_modes:
+        - "The outcome is at the sole discretion of the card issuer."
+        - "The cardholder starts it, not the platform; the disputed amount and a dispute fee are debited from the merchant."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [unilateral, window, window_s, finality_horizon, failure_modes]
+          ref: stripe_disputes
+          quote: "Card networks typically allow cardholders to initiate disputes within 120 days of the original payment, but their rules allow more time in some situations."
+        - kind: documented
+          fields: [finality_horizon, failure_modes]
+          ref: stripe_disputes
+          quote: "Stripe facilitates your case, but doesn’t have influence over the outcome, which is at the sole discretion of the card issuer."
+      note: Stripe's description of the card networks' rules; the Visa and Mastercard rulebooks were not read.
+  psp_token:
+    void:
+      <<: *card_void
+      note: The same Stripe test-mode trials as the card rail (PaymentMethod tokens); there are no separate trials for a stored token.
+    refund:
+      <<: *card_refund
+      note: The same Stripe test-mode trials as the card rail; there are no separate trials for a stored token.
+    transfer_reversal:
+      <<: *card_transfer_reversal
+      note: The same Stripe test-mode trials as the card rail; there are no separate trials for a stored token.
+    payout_hold:
+      <<: *card_payout_hold
+      note: The same Stripe test-mode route trials as the card rail; there are no separate trials for a stored token.
+    payout_cancel:
+      <<: *card_payout_cancel
+      note: The same Stripe test-mode trials as the card rail; there are no separate trials for a stored token.
+    chargeback:
+      <<: *card_chargeback
+      note: Stripe's description of the card networks' rules, which apply to a charge on a stored card token; the Visa and Mastercard rulebooks were not read.
+  wallet:
+    void:
+      unilateral: true
+      window: "Assumed window median 3600 s (lognormal, sigma 1.0) in config/rails.yaml."
+      window_s: null
+      latency: {p50_s: 1.5}
+      success: {rate: 0.99}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+      note: Modelling input only. Needs a wallet operator's documentation of authorization cancellation and an own sandbox measurement.
+    refund:
+      unilateral: null
+      provenance: unknown
+      note: Needs the wallet operator's refund documentation (window, finality) and a sandbox measurement; a wallet token charge settles as a card payment, but no source was read.
+    chargeback:
+      unilateral: null
+      provenance: unknown
+      note: Needs the wallet operator's and the underlying card network's dispute rules, read from the scheme rulebook or operator documentation.
+  bnpl:
+    void:
+      unilateral: true
+      window: "Assumed window median 3600 s in config/rails.yaml. Stripe documents capture windows for authorizations that are never captured: Affirm 30 days, Afterpay and Clearpay 13 days, Klarna 28 days."
+      window_s: null
+      latency: {p50_s: 5.0}
+      success: {rate: 0.98}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+        - kind: documented
+          fields: [window]
+          ref: stripe_hold
+          quote: "You then have 30 days to capture the payment balance."
+      note: "Latency and success are modelling inputs only. The documented capture windows describe expiry of an uncaptured authorization; cancellation behaviour per lender was not read."
+    refund:
+      unilateral: null
+      provenance: unknown
+      note: Needs each lender's refund documentation (Affirm, Klarna, Afterpay) and a sandbox measurement.
+    chargeback:
+      unilateral: conditional
+      window: "Payment methods such as Klarna and PayPal typically allow customers up to 180 days to file a dispute (Stripe)."
+      window_s: 15552000
+      failure_modes:
+        - "The payment method provider, not a card issuer, decides the dispute."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [unilateral, window, window_s, failure_modes]
+          ref: stripe_disputes
+          quote: "Payment methods typically allow customers up to 180 days to file a dispute, compared to the 120-day window common for card payments."
+      note: Stripe's general statement for non-card payment methods; the Klarna and Affirm dispute pages were not read.
+  a2a_instant:
+    recall_request:
+      unilateral: conditional
+      window: "SEPA Instant: the originator PSP may recall within 10 banking business days (duplicate sending, technical problem) or 13 months (fraud) of the execution date; a request for recall by the originator has no stated initiation limit. FedNow: a return request should be sent within 60 calendar days of settlement (fraud and warranty-breach reports are not subject to that guideline). RTP: a request for return of funds may be sent for any reason; no initiation limit was read."
+      window_s: null
+      finality_horizon:
+        text: "Response deadlines: SEPA beneficiary PSP 15 banking business days; RTP receiving participant 10 banking days (longer for fraud and warranty claims); the FedNow response time for return requests was not read."
+      failure_modes:
+        - "SEPA Instant: the beneficiary may refuse, or may already have transferred the funds back; the recall is answered by the beneficiary's decision."
+        - "RTP: the payment is final and irrevocable; a request for return is only a request, and the receiving participant is under no obligation to return the funds."
+        - "FedNow: payments are final and settled in real time; a return request can be rejected (RJCR), in which case the funds are not returned."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [window, finality_horizon, failure_modes]
+          ref: epc_clarification
+          quote: "Within 10 Banking Business Days for the reasons ‘Duplicate sending’ and ‘Technical problems resulting in an erroneous SCT (Inst)’; Within the period of 13 months for the reason ’Fraudulent originated SCT (Inst)’. ... Within 15 Banking Business Days following the receipt of the Recall."
+        - kind: documented
+          fields: [window, finality_horizon, failure_modes]
+          ref: tch_rtp
+          quote: "A Request for Return of Funds is a just that - a request. The Receiving Participant is under no obligation to \"return\" the funds"
+        - kind: documented
+          fields: [window, failure_modes]
+          ref: fednow_procedures
+          quote: "a return request (camt.056) should be sent within 60 calendar days from when the pacs.008 settled."
+      note: "Three schemes in one cell; each statement is from the scheme operator's own text (EPC clarification paper, TCH Q&A, FedNow operating procedures v3.7 page 86). config/rails.yaml assumes a recall success of 0.3 and a median of 86400 s, which are not used here."
+    escrow_release:
+      unilateral: true
+      window_s: 600
+      window: "Assumed escrow window 600 s (config/rails.yaml); the E-R5 T4 window replaces it."
+      latency: {p50_s: 2.0}
+      success: {rate: 0.999}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+        - {kind: assumed, path: meridian/rws/rails.py}
+      note: No escrow service for instant account-to-account transfers has been built or measured; the values are modelling inputs (escrow success 0.999 in meridian/rws/rails.py).
+    escrow_refund:
+      unilateral: conditional
+      window_s: 600
+      window: "Assumed escrow window 600 s (config/rails.yaml); the verifier can refund only before release."
+      latency: {p50_s: 2.0}
+      success: {rate: 0.999}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+        - {kind: assumed, path: meridian/rws/rails.py}
+      note: Modelling input only, as for escrow_release.
+  ach:
+    recall_request:
+      unilateral: conditional
+      window: "An originator or ODFI may transmit a reversal of an erroneous entry so that it reaches the RDFI within 5 banking days of the entry's settlement date."
+      window_s: null
+      failure_modes:
+        - "Limited to erroneous entries (the page lists duplicate entry, incorrect receiver, incorrect dollar amount); whether and when the RDFI posts it was not read."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [window, failure_modes]
+          ref: nacha_reversals
+          quote: "An Originator or ODFI must still transmit a Reversal in such time that it is made available to the RDFI within 5 banking days following the Settlement Date of the Erroneous Entry."
+    chargeback:
+      unilateral: conditional
+      window: "Return of a debit not in accordance with the authorization (R11) to a consumer account: 60 days. R11 has many of the same requirements as R10; the R10 timeframe itself was not quoted by the pages read."
+      window_s: 5184000
+      failure_modes:
+        - "The consumer must supply a Written Statement of Unauthorized Debit before the RDFI returns the entry."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [window, window_s, failure_modes]
+          ref: nacha_unauthorized
+          quote: "The RDFI will be required to obtain the Receiver’s Written Statement of Unauthorized Debit. The return timeframe is 60 days"
+      note: Nacha's rule summary for R11; the full Operating Rules text (paid) was not read.
+  stablecoin:
+    void:
+      unilateral: false
+      window_s: 0
+      window: "Assumed: the transfer is irreversible once included; window 0 s in config/rails.yaml."
+      success: {rate: 0.0}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+      note: "Modelling input (irreversible: true, void success 0.0). The stablecoin-contract level is covered by the recall_request cell (issuer freeze) and the escrow cells."
+    refund:
+      unilateral: null
+      provenance: unknown
+      note: A payee-initiated return transfer needs the payee's cooperation; no source or measurement for how agent platforms handle it was read.
+    recall_request:
+      unilateral: false
+      window: "No window: the issuer acts at its own discretion (blocklisting policy, legal orders)."
+      window_s: null
+      failure_modes:
+        - "A freeze blocks transfers to and from the address; it does not return the funds to the payer."
+        - "The verifier cannot start it; Circle decides, in its sole discretion, or acts on a legal order."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [unilateral, window, failure_modes]
+          ref: circle_usdc_terms
+          quote: "Circle reserves the right to block the transfer of USDC to and from an address on chain as permitted under the blocklisting policy."
+        - kind: documented
+          fields: [failure_modes]
+          ref: circle_usdc_v22
+          quote: "allows Circle to prevent specific addresses from sending and receiving USDC and EURC"
+      note: USDC only. The Tether and bridged-USDC rules were not read, and the blocklisting policy PDF that Circle's terms link to was not read.
+    escrow_release:
+      unilateral: true
+      window_s: 600
+      window: "Assumed escrow window 600 s (config/rails.yaml); the E-R5 T4 window replaces it."
+      latency: {p50_s: 4.0}
+      success: {rate: 0.999}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+        - {kind: assumed, path: meridian/rws/rails.py}
+      note: The RefundableEscrow contract has not been deployed (E-R10 is optional); the values are modelling inputs.
+    escrow_refund:
+      unilateral: conditional
+      window_s: 600
+      window: "Assumed escrow window 600 s (config/rails.yaml); the verifier can refund only before release_after."
+      latency: {p50_s: 4.0}
+      success: {rate: 0.999}
+      provenance: assumed
+      source:
+        - {kind: assumed, path: config/rails.yaml}
+        - {kind: assumed, path: meridian/rws/rails.py}
+      note: Modelling input only, as for escrow_release.
+  x402:
+    void:
+      unilateral: conditional
+      window: "Only before the signed authorization is submitted on chain by the facilitator; EIP-3009 defines an optional cancelAuthorization taking the authorizer's signature over CancelAuthorization(authorizer, nonce)."
+      window_s: null
+      failure_modes:
+        - "cancelAuthorization is optional in EIP-3009; whether a given token implements it was not checked."
+        - "The facilitator may settle first: settlement is the call to transferWithAuthorization on the token contract."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [window, failure_modes]
+          ref: eip3009
+          quote: "function cancelAuthorization( address authorizer, bytes32 nonce, uint8 v, bytes32 r, bytes32 s ) external;"
+        - kind: documented
+          fields: [failure_modes]
+          ref: x402_spec_v1
+          quote: "Settlement is performed by calling the `transferWithAuthorization` function on the ERC-20 contract"
+    refund:
+      unilateral: false
+      window: "None defined: the specification has no refund, reversal or cancellation step."
+      window_s: null
+      failure_modes:
+        - "Settlement is an on-chain ERC-20 transfer (transferWithAuthorization); the specification defines no way to reverse it."
+      provenance: documented
+      source:
+        - kind: documented
+          fields: [unilateral, window, failure_modes]
+          ref: x402_spec_v1
+          quote: "Settlement is performed by calling the `transferWithAuthorization` function on the ERC-20 contract"
+      note: "Documented absence: the text of specification v1 contains no mention of refund, reversal or cancellation. The v2 specification was not read."
+    escrow_release:
+      unilateral: null
+      provenance: unknown
+      note: Needs a review of the x402 specification versions and scheme registry for an escrowed scheme; none appears in specification v1.
+    escrow_refund:
+      unilateral: null
+      provenance: unknown
+      note: Needs a review of the x402 specification versions and scheme registry for an escrowed scheme; none appears in specification v1.

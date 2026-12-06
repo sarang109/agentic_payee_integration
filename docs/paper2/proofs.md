@@ -327,3 +327,414 @@ in a test environment certify that environment, not production rails.
 Code: `meridian/rws/certify.py`; `meridian/rws/certificate.py`
 (recomputation on verification); `tests/test_certify.py`,
 `tests/test_certificate.py`.
+
+---
+
+# Additions for revision 2: Lemma F, Proposition E, T6
+
+Status: written for external proof review; not yet reviewed. The sections
+below follow the original statements of these results and say explicitly where
+a statement had to be corrected. No new
+probability theory is claimed: Lemma F and Proposition E are elementary, and
+T6 applies the classical mixture-martingale construction of confidence
+sequences (Robbins 1970; Howard, Ramdas, McAuliffe and Sekhon 2021;
+Waudby-Smith and Ramdas 2024) to undo outcomes, with a monotonicity lemma
+needed for the code and for the dominance version.
+
+---
+
+## Lemma F (success at finality)
+
+**Setting.** One deviable hop. The diverted funds stay within the
+verifier's reach until a time W (the end of the rail's window, or the
+release of a hold); after W they are beyond reach (paid out, settled). An
+undo action a is issued at τ (under T3's first-report policy,
+τ = R + d_d). It reports a provisional state at τ + d_a and reaches its final
+state at τ + d_a + h_a, where h_a ≥ 0 is its *finality horizon*. Write
+S_a^rep for "the provisional report is success" and S_a^fin for "the final
+state is success". A fallback action b (for example a transfer reversal
+after a failed refund) can be issued once a's failure is known, at the
+latest at τ + d_a + h_a; it lands at that time plus d_b and S_b^fin is its
+final success. Let T_a = {τ + d_a ≤ W} and T_ab = {τ + d_a + h_a + d_b ≤ W}.
+As in T3 (A2), the latencies and success events do not depend on τ. The
+undo event with fallback is
+
+  U = T_a ∩ [S_a^fin ∪ (¬S_a^fin ∩ T_ab ∩ S_b^fin)],
+
+the worst case in which a's failure is learned only at its finality time
+(learning it earlier can only help, by the monotonicity in (iv)).
+
+**Lemma F.**
+
+(i) *Counting.* The undo event uses S^fin. Counting provisional successes
+estimates Pr[S_a^rep], and
+
+  Pr[S_a^rep] − Pr[S_a^fin] = Pr[S_a^rep ∧ ¬S_a^fin] − Pr[¬S_a^rep ∧ S_a^fin].
+
+When a non-success report is never later turned into success, the
+over-statement is exactly Pr[S_a^rep ∧ ¬S_a^fin]. E-R1 measures it directly
+for the asynchronous-failure test card: 50 of 50 refunds were first reported
+`succeeded` and ended `failed`, so the reported rate is 1 and the final rate
+0. A certificate built from S^rep counts is therefore not a valid bound on
+Pr[S^fin]; certificates count final states only.
+
+(ii) *Hold condition and fallback.* Pr[U] = Pr[T_a ∩ S_a^fin] +
+Pr[T_a ∩ ¬S_a^fin ∩ T_ab ∩ S_b^fin]. If the planner uses bounds d̄_a, h̄_a,
+d̄_b on the latencies and the hold satisfies
+
+  τ + d̄_a + h̄_a + d̄_b ≤ W, equivalently W − R ≥ d_d + d̄_a + h̄_a + d̄_b,
+
+so that the hold covers detection, decision, the first action, its finality
+horizon and the fallback, then on G = {d_a ≤ d̄_a, h_a ≤ h̄_a, d_b ≤ d̄_b}
+both timing events hold and
+
+  Pr[U] ≥ p_a + (1 − p_a) q_b − Pr[G^c],  p_a = Pr[S_a^fin],
+  q_b = Pr[S_b^fin | ¬S_a^fin].
+
+With bounds that hold surely (Pr[G^c] = 0) this is an equality,
+Pr[U] = p_a + (1 − p_a) q_b, and the fallback adds
+Pr[¬S_a^fin] · Pr[S_b^fin | ¬S_a^fin], as originally stated. If the
+bounds are measured quantiles, Pr[G^c] is at most the sum of the three
+exceedance probabilities and must be subtracted.
+
+(iii) *Release before finality.* Suppose the hold is released on a
+provisional success, at a time ρ < τ + d_a + h_a. On S_a^rep ∩ ¬S_a^fin the
+funds are then beyond reach when a's failure becomes final, so the fallback
+cannot act and the deviation is not undone. The undo probability of this
+release-on-report policy is Pr[T_a ∩ S_a^fin] + Pr[T_a ∩ ¬S_a^rep ∩
+¬S_a^fin ∩ T_ab ∩ S_b^fin], smaller than Pr[U] by
+Pr[T_a ∩ S_a^rep ∩ ¬S_a^fin ∩ T_ab ∩ S_b^fin] ≥ 0. It also records as
+undone the event S_a^rep, which contains T_a ∩ S_a^rep ∩ ¬S_a^fin, an event
+on which the deviation is lost.
+
+(iv) *Monotonicity.* U is nonincreasing in τ: T_a and T_ab shrink as τ
+grows and the other events do not depend on τ. So T3(a)'s pointwise
+optimality of the first-report policy carries over to the pair (a, b).
+
+*Proof.* (i) Pr[A] − Pr[B] = Pr[A ∧ ¬B] − Pr[¬A ∧ B] for any events A, B.
+(ii) The two terms of U are disjoint (S_a^fin and its complement). Under the
+hold condition, G ⊆ T_a ∩ T_ab, so U ⊇ G ∩ [S_a^fin ∪ (¬S_a^fin ∩ S_b^fin)]
+and Pr[U] ≥ Pr[S_a^fin ∪ (¬S_a^fin ∩ S_b^fin)] − Pr[G^c]
+= p_a + (1 − p_a) q_b − Pr[G^c]. When G is sure the inclusion is an
+equality of events up to null sets. (iii) Under release-on-report, on
+S_a^rep ∩ ¬S_a^fin no action can take effect after ρ, so that event is
+removed from the fallback term; the recorded event S_a^rep contains
+T_a ∩ S_a^rep ∩ ¬S_a^fin, which is not undone. (iv) As stated. ∎
+
+**Certifying the pair.** with_fallback(p, q) = p + (1 − p) q is
+nondecreasing in p (slope 1 − q ≥ 0) and in q (slope 1 − p ≥ 0). So Clopper–
+Pearson lower bounds for p_a (level δ1) and for q_b (level δ2, from fallback
+trials run after a failed first action) give a lower bound on Pr[U] with
+confidence at least 1 − δ1 − δ2 (union bound, as in T5), under the hold
+condition with sure bounds. Trials that run the pair end to end and record
+U need one factor and no conditional sample (Proposition E).
+
+Code: `meridian/rws/certify.py` (`with_fallback`); `tests/test_anytime.py`.
+
+---
+
+## Proposition E (evidence budget)
+
+**Setting.** The route guarantee is a product Π_{i=1}^k p_i of k factors,
+each certified by a zero-failure Clopper–Pearson bound at level δ/k
+(Bonferroni). With n_i clean trials, factor i is certified at
+L_i = (δ/k)^{1/n_i} (T5, sample sizes), and Π L_i ≤ Π p_i with probability
+at least 1 − δ (union bound; the product form itself needs T5's
+independence hypothesis). The overall target is Π L_i ≥ τ. Write
+c = ln(1/τ)/ln(k/δ); then Π L_i ≥ τ ⇔ Σ_i 1/n_i ≤ c.
+
+**Proposition E.**
+
+(i) *Equal targets are optimal.* Over real n_i > 0, the total Σ n_i subject
+to Σ 1/n_i ≤ c is minimised by n_i = k/c for every i, i.e. by equal
+per-factor targets τ_i = τ^{1/k}, and the minimum is
+
+  n_total = k² ln(k/δ)/ln(1/τ) = k² ln(δ/k)/ln τ.
+
+(ii) *Integer rounding.* The equal split needs ⌈k/c⌉ trials per factor,
+k⌈k/c⌉ in total. Every integer plan needs at least ⌈k²/c⌉, so the equal
+split is within k − 1 trials of the integer optimum. For τ = 0.99,
+δ = 0.05: k = 2 gives 735 per factor (1,470 in total) against an integer
+optimum of 1,469 (for example 732 and 737); k = 3 gives 1,223 per factor
+(3,669) against 3,667.
+
+(iii) *Price of factoring.* End-to-end certification needs
+⌈ln(1/δ)/ln(1/τ)⌉ trials (299 for 0.99 at 95%). The total for k factors is
+larger by the factor k² ln(k/δ)/ln(1/δ) before rounding, and each single
+factor needs k ln(k/δ)/ln(1/δ) times as many trials as the end-to-end test.
+For 0.99 at 95%: 4.93 (total 1,470 against 299) for k = 2 and 12.3 (3,669)
+for k = 3. Measure end to end whenever possible; end-to-end trials also need
+no independence between factors.
+
+(iv) *Pooling.* Outcome counts (s_j, n_j) of the same action from J
+contexts may be pooled under the assumption (Exch) that all outcomes are
+i.i.d. with one success probability p. Under (Exch),
+CP_low(Σ s_j, Σ n_j; δ) ≤ p with probability at least 1 − δ. The
+pre-specified check tests the null of equal success probabilities,
+conditionally on the margins (two-sided Fisher exact test for J = 2; the
+Freeman–Halton extension, with a Monte Carlo p-value from a fixed seed, for
+J ≥ 3), and, when latencies are available, equality of the latency
+distributions (two-sample Kolmogorov–Smirnov, Bonferroni over pairs). Decision
+rule: report the pooled certificate if no test rejects at level α_h, and
+otherwise the certificate of the context designated in advance; report both
+side by side and record in the certificate which was used. Under (Exch),
+the reported certificate exceeds p with probability at most δ + min(δ, α_h);
+issuing both at δ/2 brings this to δ.
+
+*Proof.* (i) Put x_i = 1/n_i. The problem is to minimise Σ 1/x_i over
+x_i > 0 with Σ x_i ≤ c. The map x ↦ 1/x is convex and decreasing, so the
+constraint binds at an optimum, and by Jensen Σ 1/x_i ≥ k/(Σ x_i / k)
+= k²/c, with equality iff all x_i are equal. Equal x_i means equal n_i,
+hence equal L_i = τ^{1/k}. (This is the original argument: Σ 1/x_i is
+convex on Σ x_i = −ln τ after the change of variables x_i = −ln τ_i.)
+(ii) The Cauchy–Schwarz inequality (Σ n_i)(Σ 1/n_i) ≥ k² holds for integers
+too, so every feasible integer plan has Σ n_i ≥ k²/c, hence ≥ ⌈k²/c⌉. With
+y = k/c, k⌈y⌉ < ky + k and both k⌈y⌉ and ⌈ky⌉ ≥ ky are integers, so
+k⌈y⌉ − ⌈ky⌉ ≤ k − 1. The numbers were computed by exhaustive search over
+near-equal integer plans. (iii) Divide (i) by ln(1/δ)/ln(1/τ).
+(iv) Under (Exch) the pooled count is Binomial(Σ n_j, p) and T5 applies. Let
+A = {pooled certificate > p}, B = {designated certificate > p} and
+R = {some test rejects}. The reported certificate is wrong on
+(R^c ∩ A) ∪ (R ∩ B) ⊆ A ∪ (R ∩ B), whose probability is at most
+Pr[A] + min(Pr[R], Pr[B]) ≤ δ + min(α_h, δ), because the tests have level
+α_h under (Exch) (Fisher's test is exact-conditional and conservative; a
+Monte Carlo p-value (1 + #extreme)/(1 + draws) is valid; the KS test is
+exact for continuous latencies and approximate with ties). ∎
+
+**Remarks.** The test does not establish (Exch): failing to reject is not
+evidence of equality when the samples are small, and without (Exch) the
+pooled certificate bounds a mixture, not the target context. The Bonferroni
+split δ/k is fixed in the statement; (i) optimises the targets given that
+split.
+
+Code: `meridian/rws/certify.py` (`budget`, `trials_needed_product`,
+`pool`); `tests/test_anytime.py`, `tests/test_certify.py`.
+
+---
+
+## T6 (anytime-valid certification and revocation)
+
+**Setting.** Outcomes X_1, X_2, … ∈ {0, 1} (1 = undone at finality) arrive
+one at a time, F_n = σ(X_1, …, X_n), S_n = Σ_{i≤n} X_i. Fix in advance
+δ ∈ (0, 1) and α > 0, and let π be the Beta(α, 1) law, with density
+α q^{α−1} on (0, 1). For p₀ ∈ (0, 1) put
+
+  M_n(p₀) = ∫ Π_{i≤n} (q/p₀)^{X_i} ((1−q)/(1−p₀))^{1−X_i} π(dq)
+         = α B(S_n + α, n − S_n + 1) / (p₀^{S_n} (1 − p₀)^{n−S_n}),
+
+the integral being ∫ q^{S}(1−q)^{n−S} α q^{α−1} dq = α B(S + α, n − S + 1).
+M_0 ≡ 1. Let C_n = {p₀ ∈ (0, 1) : M_n(p₀) < 1/δ} and ℓ_n = inf C_n (with
+ℓ_0 = 0). This is `cs_lower(S_n, n, δ, α)`.
+
+**Lemma T6.0 (shape of C_n).** For each n, log M_n(p₀) is convex in p₀, its
+minimum over (0, 1) is at most 0, and C_n is a nonempty interval
+containing S_n/n. If 0 < S_n < n, ℓ_n is the unique root of
+log M_n(p₀) = ln(1/δ) in (0, S_n/n). If S_n = 0, ℓ_n = 0. If S_n = n,
+M_n(p₀) = (α/(n + α)) p₀^{−n} and ℓ_n = (δα/(n + α))^{1/n}.
+
+*Proof.* log M_n(p₀) = const − S_n log p₀ − (n − S_n) log(1 − p₀), a sum of
+convex functions, so every sublevel set, in particular C_n, is an interval.
+Let p̂ = S_n/n and L(q) = q^{S}(1 − q)^{n−S}. Since L(q) ≤ L(p̂) for all q,
+M_n(p̂) = ∫ L(q)/L(p̂) π(dq) ≤ 1 < 1/δ, so p̂ ∈ C_n (for S ∈ {0, n} read p̂
+as a limit; the closed forms below cover those cases). For 0 < S < n,
+log M_n → +∞ at both ends of (0, 1), it is convex, and it is below ln(1/δ)
+at p̂, so it crosses ln(1/δ) exactly once on (0, p̂). For S = 0,
+M_n(p₀) = αB(α, n + 1)(1 − p₀)^{−n} → αB(α, n + 1) ≤ 1 as p₀ → 0, so C_n
+reaches down to 0. For S = n, B(n + α, 1) = 1/(n + α), M_n is decreasing in
+p₀, and C_n = ((δα/(n + α))^{1/n}, 1). ∎
+
+**Theorem T6.**
+
+(a) *Coverage.* If Pr[X_{i} = 1 | F_{i−1}] = p almost surely for every i
+(in particular if the X_i are i.i.d. Bernoulli(p)), then
+
+  Pr[∃ n ≥ 1 : p < ℓ_n] ≤ Pr[∃ n ≥ 1 : p ∉ C_n] ≤ δ.
+
+(b) *Dominance.* If δ < 1/e and Pr[X_i = 1 | X_1, …, X_{i−1}] ≤ p almost
+surely for every i, then Pr[∃ n : p < ℓ_n] ≤ δ.
+
+(c) *Issue at any time.* Let T be any random time (a stopping time or not,
+possibly infinite) and let a certificate claim the value v_T ≤ ℓ_T. Under
+(a) or (b), Pr[T < ∞ and p < v_T] ≤ δ. The same holds simultaneously for
+every certificate ever issued by the rule "claim v only when v ≤ ℓ_n".
+
+(d) *Revocation.* Under the rule "a certificate of value v stands at time n
+only if ℓ_n ≥ v, and is revoked at the first n after issue with ℓ_n < v",
+Pr[∃ n : a certificate stands at n and p < v] ≤ δ under (a) or (b).
+
+*Proof.* (a) Let 0 < p < 1 (for p = 1, S_n = n and ℓ_n < 1 = p always; for
+p = 0, S_n = 0 and ℓ_n = 0). For fixed q, the likelihood ratio
+Λ_n(q) = Π_{i≤n} (q/p)^{X_i}((1−q)/(1−p))^{1−X_i} satisfies
+E[Λ_{n+1}(q) | F_n] = Λ_n(q)(p · q/p + (1 − p)(1 − q)/(1 − p)) = Λ_n(q).
+The integrand is nonnegative, so by the conditional Tonelli theorem
+E[M_{n+1}(p) | F_n] = ∫ E[Λ_{n+1}(q) | F_n] π(dq) = M_n(p): (M_n(p)) is a
+nonnegative martingale with M_0(p) = 1. Ville's inequality (Ville 1939): a
+nonnegative supermartingale with initial value 1 satisfies
+Pr[∃ n : M_n ≥ 1/δ] ≤ δ. Finally, p < ℓ_n = inf C_n implies p ∉ C_n, that
+is M_n(p) ≥ 1/δ. This implication uses only the definition of the infimum.
+Convexity (Lemma T6.0) is what makes ℓ_n computable as the single root that
+`cs_lower` finds, and what makes C_n = (ℓ_n, u_n) an interval, so that the
+certificate's one-sided reading "p ≥ ℓ_n" loses nothing on the left.
+
+(b) Let ν_i = Pr[X_i = 1 | X_1, …, X_{i−1}] ≤ p. Take U_1, U_2, … i.i.d.
+uniform on (0, 1) and define X′_i = 1{U_i ≤ ν_i(X′_1, …, X′_{i−1})} and
+Y_i = 1{U_i ≤ p}. Then (X′_i) has the law of (X_i), (Y_i) is i.i.d.
+Bernoulli(p), and X′_i ≤ Y_i for every i, so S_n(X′) ≤ S_n(Y) for every n.
+By Lemma T6.1(c) ℓ_n is nondecreasing in the success count at fixed n, so
+ℓ_n(X′) ≤ ℓ_n(Y) for every n, and Pr[∃ n : p < ℓ_n(X)] =
+Pr[∃ n : p < ℓ_n(X′)] ≤ Pr[∃ n : p < ℓ_n(Y)] ≤ δ by (a). The event depends
+only on the law of the sequence, which justifies replacing X by X′.
+
+(c) {T < ∞, p < v_T} ⊆ {T < ∞, p < ℓ_T} ⊆ {∃ n : p < ℓ_n}. For the
+simultaneous statement, every wrong certificate lies in the same event.
+
+(d) A certificate stands at n only if ℓ_n ≥ v, so {stands at n, p < v} ⊆
+{p < ℓ_n}, and the union over n is in {∃ n : p < ℓ_n}. ∎
+
+**Correction to the original statement of T6.** The first statement gave the
+guarantee for outcomes "independent with mean p, or more generally with
+conditional means at least p". The second clause is wrong in that direction.
+If every X_i = 1 (conditional means 1 ≥ p = 1/2), then
+ℓ_n = (δα/(n + α))^{1/n} → 1, so p < ℓ_n for all large n with probability 1.
+The mixture is not a supermartingale under conditional means above p: for
+q > p the factor E[(q/p)^X ((1−q)/(1−p))^{1−X} | F] increases with the
+conditional mean. The correct general statement is (b): conditional means at
+most p. For a certificate this means that, with drifting undo probabilities,
+ℓ_n is guaranteed to lie below the largest conditional mean, not below the
+current one. That is the reason for revocation and for the weaker window
+claim below. A confidence sequence for the running average of conditional
+means needs a different construction (Waudby-Smith and Ramdas 2024 treat
+time-varying means; to verify the exact statement before citing it for
+this).
+
+**Lemma T6.1 (monotonicity; needed by (b) and by the code).** Let
+δ < 1/e and write ℓ(S, n) for ℓ_n at S_n = S. Then for 0 ≤ S ≤ n:
+(a) ℓ(S + 1, n + 1) ≥ ℓ(S, n) (one more success);
+(b) ℓ(S, n + 1) ≤ ℓ(S, n) (one more failure);
+(c) ℓ(S + 1, n) ≥ ℓ(S, n) for S < n (a failure turned into a success).
+Hence at a fixed number of failures ℓ is nondecreasing in n
+(`cs_trials_needed` bisects on n), and at fixed n it is nondecreasing in S.
+
+*Proof.* Under the prior π the posterior after (S, n) is
+Beta(S + α, n − S + 1), with density π_n and mean m = (S + α)/(n + α + 1),
+and Bayes' rule gives M_n(p₀) = π(p₀)/π_n(p₀).
+
+*Key fact: for S ≥ 1, ℓ(S, n) < m.* For p₀ < ℓ := ℓ(S, n), p₀ ∉ C_n, so
+π_n(p₀) ≤ δ π(p₀); integrating over (0, ℓ), the posterior mass of (0, ℓ) is
+at most δ ℓ^α ≤ δ. Both Beta parameters are at least 1 (S + α > 1 and
+n − S + 1 ≥ 1), so the posterior density is log-concave, and a log-concave
+law on the line puts mass at least 1/e on each side of its mean (the
+one-dimensional case of Grünbaum's inequality for log-concave measures;
+Lovász and Vempala 2007, Lemma 5.12, to verify the lemma number). If ℓ ≥ m,
+the posterior mass of (0, ℓ) would be at least 1/e > δ; so ℓ < m.
+(Numerically, the posterior mass below the mean stays above 0.368 on the
+grid used in the tests, consistent with 1/e.)
+
+(a) If S = 0, ℓ(S, n) = 0. Otherwise, with B(a + 1, b)/B(a, b) = a/(a + b),
+M_{n+1}^{(S+1)}(p₀) = M_n^{(S)}(p₀) · m/p₀. For p₀ < ℓ(S, n) < m the factor
+exceeds 1 and M_n^{(S)}(p₀) ≥ 1/δ, so p₀ ∉ C_{n+1}^{(S+1)}; every p₀ below
+ℓ(S, n) is excluded, so ℓ(S + 1, n + 1) ≥ ℓ(S, n).
+(b) If S = 0 both sides are 0. Otherwise M_{n+1}^{(S)}(p₀) =
+M_n^{(S)}(p₀) · (1 − m)/(1 − p₀). At p₀ = ℓ := ℓ(S, n) < m the factor is
+below 1 and M_n^{(S)}(ℓ) = 1/δ (ℓ is a root, Lemma T6.0), so
+M_{n+1}^{(S)}(ℓ) < 1/δ, ℓ ∈ C_{n+1}^{(S)}, and ℓ(S, n + 1) ≤ ℓ.
+(c) If S = 0 trivially. Otherwise, with B(a + 1, b − 1)/B(a, b) = a/(b − 1),
+M_n^{(S+1)}(p₀) = M_n^{(S)}(p₀) · ((S + α)/(n − S)) · (1 − p₀)/p₀, and the
+factor exceeds 1 iff p₀ < (S + α)/(n + α), which is larger than m. For
+p₀ < ℓ(S, n) the factor exceeds 1 and the argument of (a) applies. ∎
+
+The condition δ < 1/e is used only in the key fact; certification levels
+in this paper have δ ≤ 0.05. Theorem T6(a) does not need it.
+
+**One-sided use of a two-sided set.** C_n is two-sided: (a) bounds the
+probability that p ever leaves C_n on either side. The certificate uses only
+the lower end, and Pr[∃ n : p < ℓ_n] ≤ δ is inherited from the two-sided
+bound, so the one-sided miscoverage is at most δ and usually smaller (the
+simulations in E-R11 show 0 to 0.026 for nominal 0.05). A mixture
+placing its mass only on q > p₀ would give a tighter lower end at the same
+δ; it is not used here. The comparison with Clopper–Pearson is at equal δ,
+and both are used one-sidedly. The Beta(α, 1) prior with large α puts its
+mass near 1, where undo probabilities of interest lie, which is why large α
+lowers the zero-failure price below.
+
+**Revocation, precisely.** (d) is a safety statement: a standing
+certificate is always backed by the current bound. It does not bound false
+revocations, revocations while p ≥ v. These are not coverage errors, and T6
+says nothing about their rate: with v = 0.99, α = 100 and p = 0.999, a
+certificate issued at the earliest moment (472 clean outcomes) is revoked by
+any failure among the next 245 outcomes (717 outcomes are needed to certify
+0.99 with one failure), which happens with probability about
+1 − 0.999^245 ≈ 0.22. E-R11 measures 0.20. Two remedies:
+- *Issue margin* (used in E-R11): issue only when the bound would still
+  reach v with m of the counted successes turned into failures. Issuing
+  later changes nothing in (c) or (d). The false-revocation rate is
+  measured, not guaranteed (E-R11: 0.024 at m = 1 for the full-history
+  monitor).
+- *Upper-end rule*: revoke when the upper end u_n of C_n falls below v.
+  Under (a), a false revocation needs p ≥ v > u_n, so p ∉ C_n, and by (a)
+  the probability of any over-statement or any false revocation, jointly,
+  is at most δ. Under stationarity a certificate validly issued at time T
+  stays correct (p does not move), so this rule loses nothing in (c). It
+  reacts to a drop in p only once the upper end falls below v, which is
+  slower than the lower-end rule.
+
+The original H17 asks for a false-revocation rate ≤ δ under the
+lower-end rule. That rate is an empirical property of the rule (with a
+margin), not a consequence of T6.
+
+**Windowed bound (weaker claim).** A drop in p is invisible to ℓ_n for a
+long time, because ℓ_n averages over all history; E-R11 uses
+ℓ_t^{(w)} = ℓ(S_t − S_{t−w}, w), the same sequence restarted on the last w
+outcomes. If the outcomes t − w + 1, …, t have conditional means p_t given
+the past, then Pr[p_t < ℓ_t^{(w)}] ≤ δ at each fixed t ((a) at n = w), and
+on non-overlapping blocks of length w a restarted sequence is time-uniform
+within its block. Over all t the guarantee is not uniform: the overlapping
+windows are many dependent tests, and a union bound over starting points
+grows with the length of the stream. Under drift, (a) applies to a window
+only once it lies entirely after the change. The detection delay is not
+derived from T6; it is measured (E-R11) and registered as a number.
+
+**Price of anytime validity.** Zero-failure trials needed for 0.99 at
+δ = 0.05 (the least n with (δα/(n + α))^{1/n} ≥ 0.99), and with failures,
+from `cs_trials_needed`:
+
+| α | 0 failures | 1 | 2 | 3 | ratio to 299 at 0 failures |
+|---|---|---|---|---|---|
+| 1 | 984 | 1,262 | 1,498 | 1,712 | 3.29 |
+| 10 | 726 | 986 | 1,206 | 1,407 | 2.43 |
+| 30 | 602 | 852 | 1,066 | 1,260 | 2.01 |
+| 100 | 472 | 717 | 926 | 1,117 | 1.58 |
+| 300 | 380 | 635 | 851 | 1,049 | 1.27 |
+| 1000 | 327 | 625 | 878 | 1,107 | 1.09 |
+| fixed-n Clopper–Pearson | 299 | 473 | 628 | 773 | 1 |
+
+The zero-failure column matches the originally computed values.
+A large α is cheap when every outcome succeeds and costs more once failures
+appear (α = 1000 needs more trials than α = 300 from one failure on),
+because it puts the prior mass near 1. α is therefore a registered design
+parameter, fixed before data. The 735 clean outcomes already collected per
+action certify 0.98703 at α = 1 and 0.99306 at α = 100 anytime-validly,
+against 0.99593 by fixed-n Clopper–Pearson at n = 735. As n grows the
+mixture's width shrinks like √(log n / n), not at the law-of-the-iterated-
+logarithm rate √(log log n / n) that stitched boundaries attain (Howard et
+al. 2021); for the sample sizes here the mixture is adequate.
+
+**References for this section.** J. Ville, *Étude critique de la notion de
+collectif*, Gauthier-Villars, 1939. H. Robbins, "Statistical methods related
+to the law of the iterated logarithm", *Annals of Mathematical Statistics*
+41(5), 1970 (pages to verify). S. R. Howard, A. Ramdas, J. McAuliffe and
+J. Sekhon, "Time-uniform, nonparametric, nonasymptotic confidence
+sequences", *Annals of Statistics* 49(2), 2021 (pages to verify; their
+treatment of conjugate beta-binomial mixtures to verify before citing for
+this construction). I. Waudby-Smith and A. Ramdas, "Estimating means of
+bounded random variables by betting", *Journal of the Royal Statistical
+Society, Series B* 86(1), 2024 (pages to verify). L. Lovász and S. Vempala,
+"The geometry of logconcave functions and sampling algorithms", *Random
+Structures & Algorithms* 30(3), 2007 (lemma number to verify).
+
+Code: `meridian/rws/certify.py` (`log_mixture`, `cs_lower`,
+`cs_trials_needed`, `AnytimeMonitor`); `tests/test_anytime.py` (martingale
+value at ℓ_n by numerical integration, monotonicity, coverage under optional
+stopping against re-issued Clopper–Pearson);
+`experiments/paper2/er11_anytime.py`, `tests/test_er11.py`;
+`docs/paper2/t6_numbers.md`.

@@ -1,0 +1,120 @@
+{
+ "_note": "Hand-built to the shape of Stripe API list and object responses; not recorded from a live account. Identifiers are invented.",
+ "since": 1000,
+ "poll1_pages": [
+  {
+   "object": "list",
+   "has_more": true,
+   "data": [
+    {
+     "id": "evt_t03",
+     "object": "event",
+     "type": "transfer.created",
+     "created": 1008,
+     "livemode": false,
+     "data": {
+      "object": {
+       "id": "tr_003",
+       "object": "transfer",
+       "metadata": {
+        "meridian_payment": "pay_1",
+        "meridian_hop": "1"
+       }
+      }
+     }
+    },
+    {
+     "id": "evt_t02",
+     "object": "event",
+     "type": "charge.succeeded",
+     "created": 1006,
+     "livemode": false,
+     "data": {
+      "object": {
+       "id": "ch_002",
+       "object": "charge",
+       "metadata": {
+        "meridian_payment": "pay_1"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "object": "list",
+   "has_more": false,
+   "data": [
+    {
+     "id": "evt_t01",
+     "object": "event",
+     "type": "payment_intent.created",
+     "created": 1002,
+     "livemode": false,
+     "data": {
+      "object": {
+       "id": "pi_001",
+       "object": "payment_intent",
+       "metadata": {
+        "meridian_payment": "pay_1",
+        "meridian_hop": "0"
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "poll2_pages": [
+  {
+   "object": "list",
+   "has_more": true,
+   "data": [
+    {
+     "id": "evt_t04",
+     "object": "event",
+     "type": "transfer.reversed",
+     "created": 1011,
+     "livemode": false,
+     "data": {
+      "object": {
+       "id": "tr_003",
+       "object": "transfer",
+       "metadata": {
+        "meridian_payment": "pay_1",
+        "meridian_hop": "1"
+       }
+      }
+     }
+    }
+   ]
+  },
+  {
+   "object": "list",
+   "has_more": false,
+   "data": [
+    {
+     "id": "evt_t05",
+     "object": "event",
+     "type": "payout.created",
+     "created": 1013,
+     "livemode": false,
+     "data": {
+      "object": {
+       "id": "po_005",
+       "object": "payout",
+       "metadata": {}
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "poll3_pages": [
+  {
+   "object": "list",
+   "has_more": false,
+   "data": []
+  }
+ ]
+}

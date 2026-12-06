@@ -43,3 +43,21 @@ def test_exp_quorum_tail_against_simulation():
     rng = np.random.default_rng(7)
     d = np.sort(rng.exponential(1 / MU, size=(200_000, N)), axis=1)
     assert np.mean(d[:, F] > 5.0) == pytest.approx(E.exp_quorum_tail(5.0, N, F, MU), abs=3e-3)
+
+
+def test_delayed_catch_shifts_and_leaves_zero_delay_alone():
+    c = E.exp_catch(N, F, MU, s_e=0.99)
+    assert E.delayed_catch(c, 0.0) is c
+    d = E.delayed_catch(c, 130.0)
+    assert d(129.9) == 0.0 and d(130.0) == c(0.0) == 0.0
+    assert d(150.0) == pytest.approx(c(20.0)) and d(1e6) == pytest.approx(0.99)
+    ws = np.linspace(0, 400, 81)
+    assert all(b >= a for a, b in zip([d(w) for w in ws], [d(w) for w in ws[1:]]))
+    with pytest.raises(ValueError):
+        E.delayed_catch(c, -1.0)
+
+
+def test_hold_for_a_delayed_catch_is_the_undelayed_hold_plus_the_delay():
+    c = E.exp_catch(N, F, MU, s_e=0.999)
+    w = E.hold_for_target(c, 0.99, 3600)
+    assert E.hold_for_target(E.delayed_catch(c, 130.62), 0.99, 3600) == pytest.approx(w + 130.62, abs=2e-3)

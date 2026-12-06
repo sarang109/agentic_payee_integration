@@ -69,3 +69,17 @@ def test_plan_on_a_committed_route_and_hash_binding():
     assert h == R.route_commitment_hash(bundle, pay)
     other = routed(w, dataclasses.replace(pay, payment_id=pay.payment_id + "x"))
     assert R.route_commitment_hash(other, pay) != h
+
+
+def test_manifest_specs_aggregate_with_the_same_t3_value_as_plan_route():
+    from meridian.rws.manifest import RouteManifest
+    w = build()
+    pay = payment(w)
+    bundle = routed(w, pay)
+    ctrl = lambda hop: spec(hop.index, 0.97 if hop.index == 0 else 0.0, controlled=hop.index == 0)
+    m = RouteManifest.from_paper1(bundle, pay, ctrl)
+    _, _, v = R.plan_route(bundle, pay, ctrl)
+    mv = R.route_value(m.to_hop_specs(lambda h: 0.97))
+    assert (mv.upper, mv.uncontrolled) == (v.upper, v.uncontrolled) == (0.0, (1,))
+    both = R.route_value(m.to_hop_specs(lambda h: 0.97), R.ADAPTIVE_HOP)
+    assert both.lower == 0.0 and both.upper == 0.0 and both.weakest == 1

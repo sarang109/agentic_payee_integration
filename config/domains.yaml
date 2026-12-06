@@ -1,20 +1,29 @@
-# Failure-domain map (Paper 2, measurement plan 7.5).
+# Failure-domain map (Paper 2).
 #
-# For every observer in config/rails.yaml: the operator, the upstream
-# dependency (sequencer, card network, PSP) and the hosting provider where
-# known, and the failure domain those facts imply. Documented facts only:
-# each value needs a `source` (URL and the date it was read). A value without
-# a source is unknown, and meridian.rws.domains refuses to place an observer
-# whose domain is unknown unless the caller asks for one domain per observer.
-#
-# Nothing below is filled in yet. The Base Sepolia RPC observers of the
-# measurement plan (Section 7.3) are added here when they are chosen.
+# For every observer in config/rails.yaml and every Base Sepolia RPC observer
+# of the Base Sepolia observer measurement (E-R3): the operator, the upstream dependency
+# (sequencer, card network, PSP) and the hosting provider where known, and the
+# failure domain those facts imply. Documented facts only: each value needs a
+# `source` (the URL that was fetched) and `read` (the date it was read). A value
+# without a source is unknown, and meridian.rws.domains refuses to place an
+# observer whose domain is unknown unless the caller asks for one domain per
+# observer. Where a fact could not be verified, value and source are null.
 #
 # Per observer:
-#   operator: {value: ..., source: ...}
-#   upstream: {value: ..., source: ...}
-#   hosting:  {value: ..., source: ...}
+#   operator: {value: ..., source: ..., read: ..., evidence: ...}
+#   upstream: {value: ..., source: ..., read: ..., evidence: ...}
+#   hosting:  {value: ..., source: ..., read: ..., evidence: ...}
 #   domain:   {value: ..., derived_from: [operator|upstream|hosting]}
+# `evidence` is the documented wording the value rests on; `note` says what the
+# source does not establish.
+#
+# Observer keys are the names the data use: the Base Sepolia RPC observers are
+# base_rpc0..base_rpc3 (experiments/paper2/profiles.py names them base_ + the
+# column prefix of results/paper2/raw/base_observers.csv; the endpoints are in
+# results/paper2/raw/base_observers_rpcs.csv and preregistration/paper2.yaml).
+#
+# Not documented, therefore null: hosting provider of every RPC and of Stripe;
+# every card-network, issuer, bank, wallet, lender and facilitator observer.
 
 observers:
   issuer_authorization_record:
@@ -28,25 +37,40 @@ observers:
     hosting: {value: null, source: null}
     domain: {value: null, derived_from: null}
   platform_transfer_record:
-    operator: {value: null, source: null}
+    operator:
+      value: Stripe
+      source: https://docs.stripe.com/api/transfers/object.md
+      read: 2026-12-04
+      evidence: "The Transfer object (Stripe API reference: id tr_..., object transfer, reversals, destination)"
+      note: "The transfer record is a Stripe API object. In Paper 2's test-mode setup the PSP is Stripe."
     upstream: {value: null, source: null}
     hosting: {value: null, source: null}
-    domain: {value: null, derived_from: null}
+    domain: {value: stripe, derived_from: [operator]}
   psp_transfer_webhook:
-    operator: {value: null, source: null}
+    operator:
+      value: Stripe
+      source: https://docs.stripe.com/webhooks.md
+      read: 2026-12-04
+      evidence: "Stripe sends webhook events from a set list of IP addresses."
+      note: "Events are delivered by Stripe. In Paper 2's test-mode setup the PSP is Stripe."
     upstream: {value: null, source: null}
     hosting: {value: null, source: null}
-    domain: {value: null, derived_from: null}
+    domain: {value: stripe, derived_from: [operator]}
   bank_credit_confirmation:
     operator: {value: null, source: null}
     upstream: {value: null, source: null}
     hosting: {value: null, source: null}
     domain: {value: null, derived_from: null}
   psp_charge_webhook:
-    operator: {value: null, source: null}
+    operator:
+      value: Stripe
+      source: https://docs.stripe.com/webhooks.md
+      read: 2026-12-04
+      evidence: "Stripe sends webhook events from a set list of IP addresses."
+      note: "Events are delivered by Stripe. In Paper 2's test-mode setup the PSP is Stripe."
     upstream: {value: null, source: null}
     hosting: {value: null, source: null}
-    domain: {value: null, derived_from: null}
+    domain: {value: stripe, derived_from: [operator]}
   wallet_merchant_record:
     operator: {value: null, source: null}
     upstream: {value: null, source: null}
@@ -72,3 +96,67 @@ observers:
     upstream: {value: null, source: null}
     hosting: {value: null, source: null}
     domain: {value: null, derived_from: null}
+  base_rpc0:    # https://sepolia.base.org
+    operator:
+      value: Base
+      source: https://docs.base.org/get-started/connect-to-base.md
+      read: 2026-12-04
+      evidence: "RPC endpoint | https://mainnet.base.org | https://sepolia.base.org (Base documentation, public endpoints: free, rate limited, best effort)"
+      note: "The page lists the endpoint as Base's own; it does not name a legal entity."
+    upstream:
+      value: Base sequencer (block producer for Base Sepolia)
+      source: https://docs.base.org/base-chain/specs/protocol/overview.md
+      read: 2026-12-04
+      evidence: "The sequencer fills the role of block producer on Base. Base currently operates with a single active sequencer."
+      also_read: "https://status.base.org/api/v2/components.json, read 2026-12-04: component 'Testnet / Block production', 'Transaction sequencing and production of latest blocks'"
+      note: "The overview page does not distinguish the testnet; the Base status page lists block production as a component of the testnet."
+    hosting: {value: null, source: null, note: "No hosting provider is documented."}
+    domain: {value: base-sepolia-sequencer, derived_from: [upstream]}
+  base_rpc1:    # https://base-sepolia-rpc.publicnode.com
+    operator:
+      value: Allnodes Inc. (PublicNode)
+      source: https://publicnode.com/terms
+      read: 2026-12-04
+      evidence: "the publicnode.com website and the RPC, WebSocket and gRPC endpoints listed on it (together, the Service) operated by Allnodes Inc"
+      note: "Terms of service of PublicNode."
+    upstream:
+      value: Base sequencer (block producer for Base Sepolia)
+      source: https://docs.base.org/base-chain/specs/protocol/overview.md
+      read: 2026-12-04
+      evidence: "The sequencer fills the role of block producer on Base. Base currently operates with a single active sequencer."
+      also_read: "https://status.base.org/api/v2/components.json, read 2026-12-04: component 'Testnet / Block production', 'Transaction sequencing and production of latest blocks'"
+      note: "The overview page does not distinguish the testnet; the Base status page lists block production as a component of the testnet."
+    hosting: {value: null, source: null, note: "The PublicNode homepage advertises Allnodes bare-metal hosting but does not state where PublicNode itself runs."}
+    domain: {value: base-sepolia-sequencer, derived_from: [upstream]}
+  base_rpc2:    # https://base-sepolia.drpc.org
+    operator:
+      value: dRPC
+      source: https://drpc.org
+      read: 2026-12-04
+      evidence: "Site footer: (c) 2026 dRPC; the site presents dRPC as the RPC provider (NodeCloud) and lists Base"
+      note: "No terms page was read; the operator is taken from the provider's own site."
+    upstream:
+      value: Base sequencer (block producer for Base Sepolia)
+      source: https://docs.base.org/base-chain/specs/protocol/overview.md
+      read: 2026-12-04
+      evidence: "The sequencer fills the role of block producer on Base. Base currently operates with a single active sequencer."
+      also_read: "https://status.base.org/api/v2/components.json, read 2026-12-04: component 'Testnet / Block production', 'Transaction sequencing and production of latest blocks'"
+      note: "The overview page does not distinguish the testnet; the Base status page lists block production as a component of the testnet."
+    hosting: {value: null, source: null, note: "dRPC states its service is backed by 60+ RPC providers; no single hosting provider is documented."}
+    domain: {value: base-sepolia-sequencer, derived_from: [upstream]}
+  base_rpc3:    # https://base-sepolia.gateway.tenderly.co
+    operator:
+      value: Tenderly
+      source: https://docs.tenderly.co/node
+      read: 2026-12-04
+      evidence: "Tenderly Node RPC: Access 65+ EVM networks over JSON-RPC (gateway endpoints such as mainnet.gateway.tenderly.co)"
+      note: "https://status.tenderly.co/api/v2/components.json (read 2026-12-04) lists a Base Sepolia group with a Node RPC component."
+    upstream:
+      value: Base sequencer (block producer for Base Sepolia)
+      source: https://docs.base.org/base-chain/specs/protocol/overview.md
+      read: 2026-12-04
+      evidence: "The sequencer fills the role of block producer on Base. Base currently operates with a single active sequencer."
+      also_read: "https://status.base.org/api/v2/components.json, read 2026-12-04: component 'Testnet / Block production', 'Transaction sequencing and production of latest blocks'"
+      note: "The overview page does not distinguish the testnet; the Base status page lists block production as a component of the testnet."
+    hosting: {value: null, source: null, note: "Tenderly documents multi-regional infrastructure (EU and US) but names no hosting provider."}
+    domain: {value: base-sepolia-sequencer, derived_from: [upstream]}
