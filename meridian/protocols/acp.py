@@ -5,24 +5,34 @@ The seller declares the extension in capabilities.extensions and adds
 delegate_payment, the credential provider verifies the route and mints an
 allowance whose merchant_id is exactly the verified payee p (Shared Payment
 Tokens are already merchant-scoped; MERIDIAN decides which scope to mint).
+
+A second extension, ``reversibility`` (Paper 2), adds the binding of a
+``meridian-r/2`` certificate (rws.certificate.binding) to the checkout session.
+``reversibility_check`` is run by the credential provider before it mints an
+allowance and refuses when the certificate does not verify or its route value
+is below the user's policy.
 """
 
 from __future__ import annotations
 
 import copy
 import datetime as dt
-from typing import List, Optional, Tuple
+from typing import Callable, List, Mapping, Optional, Tuple
 
 from ..core.decision import ALLOW, DENY, STEP_UP, Decision, Payment
+from ..core.keys import PublicKey
 from ..core.policy import Policy, TrustStore
 from ..core.routes import RouteBundle, verify_route
+from ..core.status import StatusSnapshot
+from ..rws import certificate as RC
 from .ap2 import route_digest
 
 EXTENSION_NAME = "meridian.receiving_authority@2026-10-01"
+REVERSIBILITY_EXTENSION_NAME = "meridian.reversibility@2026-12-04"
 
 
 def checkout_session(session_id: str, payment: Payment, seller_name: str, psp: str, bundle: Optional[RouteBundle],
-                     marketplace_seller: Optional[str] = None) -> dict:
+                     marketplace_seller: Optional[str] = None, reversibility: Optional[dict] = None) -> dict:
     s = {
         "id": session_id,
         "status": "ready_for_payment",
@@ -43,6 +53,10 @@ def checkout_session(session_id: str, payment: Payment, seller_name: str, psp: s
             "route_digest": route_digest(bundle),
             "binding_digest": bundle.rap.binding.digest,
         }
+    if reversibility is not None:
+        s["capabilities"]["extensions"].append({"name": REVERSIBILITY_EXTENSION_NAME,
+                                                "extends": ["$.CheckoutSession.reversibility"]})
+        s["reversibility"] = reversibility
     return s
 
 
@@ -72,6 +86,24 @@ def mint_delegated_payment(session: dict, payment: Payment, bundle: Optional[Rou
     return d, allowance(payment, session["id"], payment.payee)
 
 
+def reversibility_check(session: dict, issuers: Mapping[str, PublicKey], route_hash: str, now: int,
+                        policy: RC.ReversibilityPolicy, snapshot: Optional[StatusSnapshot] = None,
+                        commitment_hash: Optional[str] = None,
+                        resolve: Optional[Callable[[str], Mapping]] = None) -> Decision:
+    """Credential-provider gate for the Paper 2 extension, run before ``mint_delegated_payment``. No
+    ``reversibility`` field: STEP-UP. A certificate that does not verify or has a route value below
+    ``policy.min_route_value``: DENY, with the reasons of ``certificate.check_binding``. ACP has no checkout
+    digest to bind the certificate to, so the binding is the route (``route_hash``) only."""
+    binding = session.get("reversibility")
+    if binding is None:
+        return Decision(STEP_UP, reasons=["acp-no-reversibility"], stage="acp/reversibility")
+    v = RC.check_binding(binding, issuers, route_hash, now, policy, commitment_hash=commitment_hash,
+                         snapshot=snapshot, resolve=resolve)
+    if not v.ok:
+        return Decision(DENY, reasons=["acp-reversibility:" + r for r in v.reasons], stage="acp/reversibility")
+    return Decision(ALLOW, reasons=["warning:" + w for w in v.warnings], stage="acp/reversibility")
+
+
 def mutations(session: dict) -> List[tuple]:
     out = []
     if "receiving_authority" in session:
@@ -83,6 +115,13 @@ def mutations(session: dict) -> List[tuple]:
         m = copy.deepcopy(session)
         del m["receiving_authority"]
         out.append(("receiving_authority.removed", m))
+    if "reversibility" in session:
+        m = copy.deepcopy(session)
+        m["reversibility"]["certificate_hash"] = "0" * 64
+        out.append(("reversibility.certificate_hash", m))
+        m = copy.deepcopy(session)
+        del m["reversibility"]
+        out.append(("reversibility.removed", m))
     m = copy.deepcopy(session)
     m["totals"][0]["amount"] += 100
     out.append(("totals.amount", m))

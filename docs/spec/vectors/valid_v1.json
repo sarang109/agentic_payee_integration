@@ -1,0 +1,79 @@
+{
+  "description": "A meridian-r/1 certificate still verifies; v2 options are ignored.",
+  "expected": {
+    "ok": true,
+    "reasons": [],
+    "warnings": []
+  },
+  "id": "valid_v1",
+  "input": {
+    "certificate": {
+      "body": {
+        "adversary": "hop-fixed/adaptive-suppression",
+        "checkout": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "confidence": "0.975000",
+        "correlation": "robust",
+        "datasets": {},
+        "environment": "test-mode",
+        "exp": 1800003600,
+        "hold_ms": 7200000,
+        "hops": [
+          {
+            "action": "void",
+            "controlled": true,
+            "dst": "proc:pspone/acct_1",
+            "evidence": {
+              "delta": "0.025",
+              "failures": 0,
+              "method": "cp_end_to_end",
+              "n": 299
+            },
+            "f": 0,
+            "i": 0,
+            "observers": [
+              {
+                "domain": "card",
+                "name": "issuer_authorization_record"
+              }
+            ],
+            "src": "payer",
+            "value": "0.987738",
+            "window_ms": 7200000
+          }
+        ],
+        "iat": 1800000000,
+        "mode": "PLAN",
+        "pid": "pay_vector_v1",
+        "route": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "route_value": "0.987738",
+        "signer": "k_4898570a2581873baa43",
+        "v": "meridian-r/1"
+      },
+      "sig": "HV1s4kSYQuyghUnrWK10ooSr5_l0YqjtzFKcFSqTr0cnsXvSdjh4DhKJj1RdUaQVGPTNX7MUor4MH1p1DTzQAA"
+    },
+    "issuers": {
+      "k_43522ad58bf14dd3583f": {
+        "alg": "Ed25519",
+        "x": "KgTDxAJUMEcJBItTjilarI_z_wSkaE0Tpxrgv10FtZs"
+      },
+      "k_4898570a2581873baa43": {
+        "alg": "Ed25519",
+        "x": "Z51WXgiclOvtGb2MlNJ-DV6bMmBpTsJ8hTfDU7kzbXg"
+      }
+    },
+    "now": 1800000500,
+    "options": {
+      "allow_status_unchecked": false,
+      "environments": null,
+      "max_snapshot_age_s": 3600
+    },
+    "route_hash": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+    "snapshot": null
+  },
+  "keys": {
+    "issuer_seed_label": "meridian-r2-vectors/issuer",
+    "status_seed_label": "meridian-r2-vectors/status"
+  },
+  "schema_valid": false,
+  "spec": "meridian-r/1"
+}

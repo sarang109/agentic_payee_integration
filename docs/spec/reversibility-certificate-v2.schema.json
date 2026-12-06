@@ -1,0 +1,184 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://meridian.example/spec/reversibility-certificate-v2.schema.json",
+  "title": "MERIDIAN-R reversibility certificate v2 (meridian-r/2)",
+  "description": "Signed envelope and body. The schema checks shape only. Cross-field rules (hop index equals position, evidence.f equals hop f, pooling and homogeneity rules, value recomputation) are in the verification algorithm of reversibility-certificate-v2.md, not here. The $id is a placeholder identifier, not a hosting location.",
+  "type": "object",
+  "required": ["body", "sig"],
+  "additionalProperties": false,
+  "properties": {
+    "body": {"$ref": "#/$defs/body"},
+    "sig": {"type": "string", "pattern": "^[A-Za-z0-9_-]+$", "description": "base64url, no padding, Ed25519 (or ES256) signature over the canonical encoding of body."}
+  },
+  "$defs": {
+    "hex64": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1},
+    "uint": {"type": "integer", "minimum": 0},
+    "count": {"type": "integer", "minimum": 0, "maximum": 1000000000000},
+    "positiveCount": {"type": "integer", "minimum": 1, "maximum": 1000000000000},
+    "prob6": {"type": "string", "pattern": "^(0\\.[0-9]{6}|1\\.000000)$", "description": "Probability in [0, 1] as a decimal string with exactly six places, rounded down."},
+    "decimal": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,29})(\\.[0-9]{1,30})?$", "description": "Non-negative decimal string: no sign, exponent, space, NaN or infinity."},
+    "delta": {"type": "string", "pattern": "^0\\.(?=[0-9]{1,30}$)[0-9]*[1-9][0-9]*$", "description": "Decimal string strictly between 0 and 1."},
+    "unitInterval": {"type": "string", "pattern": "^(0(\\.[0-9]{1,30})?|1(\\.0{1,30})?)$"},
+    "body": {
+      "type": "object",
+      "required": ["v", "pid", "checkout", "route", "hops", "route_value", "adversary", "correlation", "confidence", "environment", "atlas_version", "datasets", "mode", "hold_ms", "iat", "exp", "signer", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "v": {"const": "meridian-r/2"},
+        "pid": {"$ref": "#/$defs/text"},
+        "checkout": {"$ref": "#/$defs/text"},
+        "route": {
+          "type": "object",
+          "required": ["manifest_hash"],
+          "additionalProperties": false,
+          "properties": {
+            "manifest_hash": {"$ref": "#/$defs/hex64"},
+            "commitment_hash": {"$ref": "#/$defs/hex64"}
+          }
+        },
+        "hops": {"type": "array", "items": {"$ref": "#/$defs/hop"}},
+        "route_value": {"$ref": "#/$defs/prob6"},
+        "adversary": {"$ref": "#/$defs/text"},
+        "correlation": {"enum": ["independent", "domain", "copula", "robust"]},
+        "confidence": {"$ref": "#/$defs/prob6"},
+        "environment": {"enum": ["test-mode", "testnet", "production"]},
+        "atlas_version": {"$ref": "#/$defs/text"},
+        "datasets": {"type": "object", "additionalProperties": {"$ref": "#/$defs/hex64"}},
+        "mode": {"$ref": "#/$defs/text"},
+        "hold_ms": {"oneOf": [{"$ref": "#/$defs/uint"}, {"type": "null"}]},
+        "iat": {"$ref": "#/$defs/uint"},
+        "exp": {"$ref": "#/$defs/uint"},
+        "signer": {"$ref": "#/$defs/text"},
+        "status": {
+          "type": "object",
+          "required": ["list", "idx"],
+          "additionalProperties": false,
+          "properties": {
+            "list": {"$ref": "#/$defs/text"},
+            "idx": {"$ref": "#/$defs/uint"}
+          }
+        },
+        "ext": {"type": "object", "description": "Extension space. Verifiers ignore it. Strings, integers, booleans, null, arrays and objects only; never floats."}
+      }
+    },
+    "hop": {
+      "type": "object",
+      "required": ["i", "src", "dst", "action", "fallback", "window_ms", "finality_horizon_ms", "hold_ms", "observers", "f", "controlled", "value", "evidence"],
+      "additionalProperties": false,
+      "properties": {
+        "i": {"$ref": "#/$defs/uint"},
+        "src": {"$ref": "#/$defs/text"},
+        "dst": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "fallback": {"oneOf": [{"$ref": "#/$defs/text"}, {"type": "null"}]},
+        "window_ms": {"oneOf": [{"$ref": "#/$defs/uint"}, {"type": "null"}]},
+        "finality_horizon_ms": {"oneOf": [{"$ref": "#/$defs/uint"}, {"type": "null"}]},
+        "hold_ms": {"oneOf": [{"$ref": "#/$defs/uint"}, {"type": "null"}]},
+        "observers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "domain"],
+            "additionalProperties": false,
+            "properties": {"name": {"$ref": "#/$defs/text"}, "domain": {"$ref": "#/$defs/text"}}
+          }
+        },
+        "f": {"type": "integer", "minimum": 0, "maximum": 16},
+        "controlled": {"type": "boolean"},
+        "value": {"$ref": "#/$defs/prob6"},
+        "evidence": {
+          "oneOf": [
+            {"type": "object", "maxProperties": 0, "description": "Allowed only for a hop that is not controlled or has fewer than f + 1 observers."},
+            {"$ref": "#/$defs/cp_end_to_end"},
+            {"$ref": "#/$defs/cp_two_factor"},
+            {"$ref": "#/$defs/lp_box"},
+            {"$ref": "#/$defs/cs_anytime"}
+          ]
+        }
+      }
+    },
+    "pooledFrom": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/hex64"}, "description": "SHA-256 of each dataset whose counts were pooled into this evidence; each must also appear among body.datasets."},
+    "pooledFlag": {"type": "boolean", "description": "false states that the counts come from a single source (pooled_from has at most one entry); absent means true."},
+    "homogeneity": {
+      "type": "object",
+      "required": ["test", "p", "alpha"],
+      "additionalProperties": false,
+      "properties": {
+        "test": {"$ref": "#/$defs/text"},
+        "p": {"$ref": "#/$defs/unitInterval"},
+        "alpha": {"$ref": "#/$defs/delta"}
+      }
+    },
+    "cp_end_to_end": {
+      "type": "object",
+      "required": ["method", "n", "failures", "delta"],
+      "additionalProperties": false,
+      "properties": {
+        "method": {"const": "cp_end_to_end"},
+        "n": {"$ref": "#/$defs/positiveCount"},
+        "failures": {"$ref": "#/$defs/count"},
+        "delta": {"$ref": "#/$defs/delta"},
+        "dataset": {"$ref": "#/$defs/hex64"},
+        "pooled_from": {"$ref": "#/$defs/pooledFrom"},
+        "pooled": {"$ref": "#/$defs/pooledFlag"},
+        "homogeneity": {"$ref": "#/$defs/homogeneity"}
+      }
+    },
+    "cp_two_factor": {
+      "type": "object",
+      "required": ["method", "n", "k_T", "m", "k_S", "delta1", "delta2"],
+      "additionalProperties": false,
+      "properties": {
+        "method": {"const": "cp_two_factor"},
+        "n": {"$ref": "#/$defs/positiveCount"},
+        "k_T": {"$ref": "#/$defs/count"},
+        "m": {"$ref": "#/$defs/positiveCount"},
+        "k_S": {"$ref": "#/$defs/count"},
+        "delta1": {"$ref": "#/$defs/delta"},
+        "delta2": {"$ref": "#/$defs/delta"},
+        "dataset": {"$ref": "#/$defs/hex64"},
+        "pooled_from": {"$ref": "#/$defs/pooledFrom"},
+        "pooled": {"$ref": "#/$defs/pooledFlag"},
+        "homogeneity": {"$ref": "#/$defs/homogeneity"}
+      }
+    },
+    "lp_box": {
+      "type": "object",
+      "required": ["method", "n", "f", "delta", "single", "pairs"],
+      "additionalProperties": false,
+      "dependentRequired": {"m": ["k_S", "delta_s"], "k_S": ["m", "delta_s"], "delta_s": ["m", "k_S"]},
+      "properties": {
+        "method": {"const": "lp_box"},
+        "n": {"$ref": "#/$defs/positiveCount"},
+        "f": {"type": "integer", "minimum": 0, "maximum": 15},
+        "delta": {"$ref": "#/$defs/delta"},
+        "single": {"type": "array", "minItems": 1, "maxItems": 16, "items": {"$ref": "#/$defs/count"}},
+        "pairs": {"type": "object", "propertyNames": {"pattern": "^(0|[1-9][0-9]*),(0|[1-9][0-9]*)$"}, "additionalProperties": {"$ref": "#/$defs/count"}},
+        "m": {"$ref": "#/$defs/positiveCount"},
+        "k_S": {"$ref": "#/$defs/count"},
+        "delta_s": {"$ref": "#/$defs/delta"},
+        "dataset": {"$ref": "#/$defs/hex64"},
+        "pooled_from": {"$ref": "#/$defs/pooledFrom"},
+        "pooled": {"$ref": "#/$defs/pooledFlag"},
+        "homogeneity": {"$ref": "#/$defs/homogeneity"}
+      }
+    },
+    "cs_anytime": {
+      "type": "object",
+      "required": ["method", "successes", "n", "delta", "alpha"],
+      "additionalProperties": false,
+      "properties": {
+        "method": {"const": "cs_anytime"},
+        "successes": {"$ref": "#/$defs/count"},
+        "n": {"$ref": "#/$defs/positiveCount"},
+        "delta": {"$ref": "#/$defs/delta"},
+        "alpha": {"allOf": [{"$ref": "#/$defs/decimal"}, {"not": {"pattern": "^0(\\.0+)?$"}}], "description": "Beta(alpha, 1) mixing prior parameter, registered before data, strictly positive."},
+        "dataset": {"$ref": "#/$defs/hex64"},
+        "pooled_from": {"$ref": "#/$defs/pooledFrom"},
+        "pooled": {"$ref": "#/$defs/pooledFlag"},
+        "homogeneity": {"$ref": "#/$defs/homogeneity"}
+      }
+    }
+  }
+}

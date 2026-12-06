@@ -6,6 +6,12 @@ data) with eth-account. Settlement runs on ``LocalChain``, an in-process
 ledger with ERC-20 balances, EIP-3009 nonce tracking, 2 s blocks and an
 escrow contract. A public testnet can replace it by implementing the same
 ``settle`` interface; the experiments record which backend was used.
+
+``extra.reversibility`` (Paper 2) carries the binding of a ``meridian-r/2``
+certificate (rws.certificate.binding), beside ``extra.meridian``.
+``reversibility_decision`` is the agent-side helper: it refuses a requirement
+whose certificate does not verify, and refuses an irreversible requirement
+(no certificate, or a route value below the policy) above an amount.
 """
 
 from __future__ import annotations
@@ -14,10 +20,15 @@ import base64
 import json
 import os
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
 from eth_account import Account
 from eth_account.messages import encode_typed_data
+
+from ..core.decision import ALLOW, DENY, Decision
+from ..core.keys import PublicKey
+from ..core.status import StatusSnapshot
+from ..rws import certificate as RC
 
 NETWORK = "eip155:84532"  # Base Sepolia identifier, used for the typed-data domain
 CHAIN_ID = 84532
@@ -40,13 +51,41 @@ def domain(asset: str = USDC) -> dict:
 
 
 def payment_requirements(pay_to: str, amount: int, resource: str, meridian: Optional[dict] = None,
-                         timeout: int = 60) -> dict:
+                         timeout: int = 60, reversibility: Optional[dict] = None) -> dict:
     extra = {"name": "USDC", "version": "2"}
     if meridian is not None:
         extra["meridian"] = meridian
+    if reversibility is not None:
+        extra["reversibility"] = reversibility
     return {"scheme": "exact", "network": NETWORK, "maxAmountRequired": str(amount), "resource": resource,
             "description": "agent purchase", "mimeType": "application/json", "payTo": pay_to,
             "maxTimeoutSeconds": timeout, "asset": USDC, "extra": extra}
+
+
+def reversibility_decision(req: dict, issuers: Mapping[str, PublicKey], route_hash: str, now: int,
+                           policy: RC.ReversibilityPolicy, max_irreversible_amount: int,
+                           snapshot: Optional[StatusSnapshot] = None, commitment_hash: Optional[str] = None,
+                           resolve: Optional[Callable[[str], Mapping]] = None) -> Decision:
+    """Agent-side check of ``extra.reversibility``, run before ``sign_payment``. ``max_irreversible_amount``
+    is in the asset's atomic units, like ``maxAmountRequired``. A present certificate that does not verify
+    is refused whatever the amount (it is a false claim). A requirement without a certificate, or whose
+    verified route value is below ``policy.min_route_value``, is irreversible: allowed up to
+    ``max_irreversible_amount``, refused above it."""
+    amount = int(req["maxAmountRequired"])
+    binding = req.get("extra", {}).get("reversibility")
+    reasons: List[str] = []
+    if binding is None:
+        reasons = ["x402-no-reversibility"]
+    else:
+        v = RC.check_binding(binding, issuers, route_hash, now, policy, commitment_hash=commitment_hash,
+                             snapshot=snapshot, resolve=resolve)
+        if set(v.reasons) - {"route-value-below-policy"}:
+            return Decision(DENY, reasons=["x402-reversibility:" + r for r in v.reasons], stage="x402/reversibility")
+        if v.reasons:
+            reasons = ["x402-reversibility:route-value-below-policy"]
+    if reasons and amount > max_irreversible_amount:
+        return Decision(DENY, reasons=reasons + ["x402-irreversible-above-limit"], stage="x402/reversibility")
+    return Decision(ALLOW, reasons=reasons, stage="x402/reversibility")
 
 
 def sign_payment(payer: "Account", req: dict, now: int, to: Optional[str] = None) -> str:

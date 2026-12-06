@@ -27,7 +27,11 @@ dependencies = [
 embeddings = ["sentence-transformers>=3.0"]
 agents = ["agentdojo==0.1.35"]
 datasets = ["kaggle>=2.0"]
-dev = ["pytest>=8", "hypothesis>=6"]
+dev = ["pytest>=8", "hypothesis>=6", "jsonschema>=4"]
+mcp = ["mcp>=1.21.2"]
+
+[project.scripts]
+meridian-r = "meridian.rws.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["meridian*", "payeebench*", "experiments*"]

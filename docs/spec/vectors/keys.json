@@ -1,0 +1,24 @@
+{
+  "issuer": {
+    "alg": "Ed25519",
+    "derivation": "KeyPair.from_seed(seed_label.encode())",
+    "kid": "k_4898570a2581873baa43",
+    "role": "certificate signer",
+    "seed_label": "meridian-r2-vectors/issuer",
+    "x": "Z51WXgiclOvtGb2MlNJ-DV6bMmBpTsJ8hTfDU7kzbXg"
+  },
+  "note": "Test keys only. The seed labels are public; never use them for anything that matters.",
+  "status": {
+    "alg": "Ed25519",
+    "derivation": "KeyPair.from_seed(seed_label.encode())",
+    "kid": "k_43522ad58bf14dd3583f",
+    "role": "status list signer",
+    "seed_label": "meridian-r2-vectors/status",
+    "x": "KgTDxAJUMEcJBItTjilarI_z_wSkaE0Tpxrgv10FtZs"
+  },
+  "times": {
+    "issued_at": 1800000000,
+    "now": 1800000500,
+    "snapshot_at": 1800000400
+  }
+}
