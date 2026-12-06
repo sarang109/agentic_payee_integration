@@ -1,0 +1,7 @@
+t_s,n,observers,p_on_time,silent_joint,observed,ci_exact_low,ci_exact_high,independence,diff_boot_low,diff_boot_high,method,verdict,supported
+0.5,500,2,0.0000;0.0000,500,1.0,0.9926493899480923,1.0,1.0,0.0,0.0,exact,rejected,False
+1.0,500,2,0.5920;0.0380,197,0.394,0.35090726162963204,0.4383537803630052,0.392496,-0.006807999999999981,0.009599999999999997,exact,rejected,False
+2.0,500,2,1.0000;0.2780,0,0.0,0.0,0.007350610051907784,0.0,0.0,0.0,exact,rejected,False
+5.0,500,2,1.0000;1.0000,0,0.0,0.0,0.007350610051907784,0.0,0.0,0.0,exact,rejected,False
+10.0,500,2,1.0000;1.0000,0,0.0,0.0,0.007350610051907784,0.0,0.0,0.0,exact,rejected,False
+30.0,500,2,1.0000;1.0000,0,0.0,0.0,0.007350610051907784,0.0,0.0,0.0,exact,rejected,False

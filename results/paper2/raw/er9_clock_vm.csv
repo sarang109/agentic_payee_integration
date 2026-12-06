@@ -1,0 +1,3 @@
+host,time_utc,server,samples_asked,samples_ok,offset_s,uncertainty_s,rtt_median_s,rtt_min_s,spread_s
+vm,2026-12-05T15:22:42Z,time.cloudflare.com,8,8,-0.0019208530000000001,0.0146034425,0.0130014945,0.012606944,0.029206885
+vm,2026-12-05T15:31:07Z,time.cloudflare.com,8,8,-0.0006114275000000001,0.010821047,0.013153722,0.011978067,0.021642094

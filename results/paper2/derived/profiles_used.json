@@ -119,6 +119,48 @@
       "source": "results/paper2/raw/stripe_route.csv",
       "statistic": "empirical latency"
     },
+    "reversal_evidence.pooled": {
+      "alpha": 0.05,
+      "certificate_used": "unpooled",
+      "cp_lower": 0.9961910530546066,
+      "delta": 0.05,
+      "homogeneity_p": 3.640497187429432e-06,
+      "homogeneity_test": "fisher_exact_two_sided+ks_2samp",
+      "homogeneous": false,
+      "label": "exploratory (Amendment 2)",
+      "n": 785,
+      "pooling": "not pooled: heterogeneous",
+      "provenance": "measured",
+      "sha256": [
+        "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+        "7e6eb571212e3942b1e85ab46af8580fbf4894cbe2a22dcfac2d1c31a2a571ec"
+      ],
+      "source": [
+        "results/paper2/raw/stripe_route.csv",
+        "results/paper2/raw/stripe_transfer_reversal.csv"
+      ],
+      "successes": 785
+    },
+    "reversal_evidence.route-only": {
+      "cp_lower": 0.9418449208830277,
+      "delta": 0.05,
+      "label": "exploratory (Amendment 2)",
+      "n": 50,
+      "provenance": "measured",
+      "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
+      "source": "results/paper2/raw/stripe_route.csv",
+      "successes": 50
+    },
+    "reversal_evidence.transfer-reversal-only": {
+      "cp_lower": 0.9959324686838167,
+      "delta": 0.05,
+      "label": "exploratory (Amendment 2)",
+      "n": 735,
+      "provenance": "measured",
+      "sha256": "7e6eb571212e3942b1e85ab46af8580fbf4894cbe2a22dcfac2d1c31a2a571ec",
+      "source": "results/paper2/raw/stripe_transfer_reversal.csv",
+      "successes": 735
+    },
     "reversal_success": {
       "cp_lower": 0.9418449208830277,
       "delta": 0.05,

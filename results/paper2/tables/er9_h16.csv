@@ -1,0 +1,2 @@
+t_s,n,observers,silent_joint,observed,ci_exact_low,ci_exact_high,independence,diff_boot_low,diff_boot_high,method,verdict
+1.0,500,2,197,0.394,0.35090726162963204,0.4383537803630052,0.392496,-0.006807999999999981,0.009599999999999997,exact,rejected

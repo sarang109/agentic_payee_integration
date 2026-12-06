@@ -12,6 +12,7 @@
       "independent": 1.0,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -28,6 +29,7 @@
       "independent": 1.0,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -44,6 +46,7 @@
       "independent": 1.0,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -60,6 +63,7 @@
       "independent": 1.0,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -76,6 +80,7 @@
       "independent": 0.99,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 0.99,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -92,6 +97,7 @@
       "independent": 0.99,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 0.99,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -108,6 +114,7 @@
       "independent": 0.9799980594059405,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 0.9799986415841584,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -124,6 +131,7 @@
       "independent": 0.0,
       "mode": "POST",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -140,6 +148,7 @@
       "independent": 0.999,
       "mode": "ESCROW",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 0.999,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -156,6 +165,7 @@
       "independent": 0.0,
       "mode": "ESCROW",
       "observers": "assumed",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -172,6 +182,7 @@
       "independent": 0.999,
       "mode": "ESCROW",
       "observers": "measured",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.999,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -188,6 +199,7 @@
       "independent": 0.999,
       "mode": "ESCROW",
       "observers": "measured",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.999,
       "scenario": "measured (Base Sepolia RPCs)"

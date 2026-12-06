@@ -1,13 +1,13 @@
-rail,mode,f,N,scenario,observers,independent,domain,copula,robust,N_min_independent,N_min_domain,N_min_copula,N_min_robust
-card,POST,0,2,measured (Base Sepolia RPCs),assumed,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
-card,POST,1,2,measured (Base Sepolia RPCs),assumed,1.0,1.0,1.0,1.0,2.0,2.0,2.0,2.0
-psp_token,POST,0,2,measured (Base Sepolia RPCs),assumed,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0
-psp_token,POST,1,2,measured (Base Sepolia RPCs),assumed,1.0,1.0,1.0,1.0,2.0,2.0,2.0,2.0
-wallet,POST,0,2,measured (Base Sepolia RPCs),assumed,0.99,0.99,0.99,0.99,1.0,1.0,1.0,1.0
-wallet,POST,1,2,measured (Base Sepolia RPCs),assumed,0.99,0.99,0.99,0.99,2.0,2.0,2.0,2.0
-bnpl,POST,0,1,measured (Base Sepolia RPCs),assumed,0.9799980594059405,0.9799980594059405,0.9799986415841584,0.9799986415841584,,,,
-bnpl,POST,1,1,measured (Base Sepolia RPCs),assumed,0.0,0.0,0.0,0.0,,,,
-a2a_instant,ESCROW,0,1,measured (Base Sepolia RPCs),assumed,0.999,0.999,0.999,0.999,1.0,1.0,1.0,1.0
-a2a_instant,ESCROW,1,1,measured (Base Sepolia RPCs),assumed,0.0,0.0,0.0,0.0,2.0,2.0,2.0,2.0
-stablecoin,ESCROW,0,5,measured (Base Sepolia RPCs),measured,0.999,0.999,0.999,0.999,1.0,1.0,1.0,1.0
-stablecoin,ESCROW,1,5,measured (Base Sepolia RPCs),measured,0.999,0.999,0.999,0.999,2.0,2.0,2.0,2.0
+rail,mode,f,N,scenario,observers,observers_provenance,independent,domain,copula,robust,N_min_independent,N_min_domain,N_min_copula,N_min_robust,model_spread
+card,POST,0,2,"independent model, assumed observers",assumed,assumed,1.0,,,,1.0,,,,
+card,POST,1,2,"independent model, assumed observers",assumed,assumed,1.0,,,,2.0,,,,
+psp_token,POST,0,2,"independent model, assumed observers",assumed,assumed,1.0,,,,1.0,,,,
+psp_token,POST,1,2,"independent model, assumed observers",assumed,assumed,1.0,,,,2.0,,,,
+wallet,POST,0,2,"independent model, assumed observers",assumed,assumed,0.99,,,,1.0,,,,
+wallet,POST,1,2,"independent model, assumed observers",assumed,assumed,0.99,,,,2.0,,,,
+bnpl,POST,0,1,"independent model, assumed observers",assumed,assumed,0.9799980594059405,,,,,,,,
+bnpl,POST,1,1,"independent model, assumed observers",assumed,assumed,0.0,,,,,,,,
+a2a_instant,ESCROW,0,1,"independent model, assumed observers",assumed,assumed,0.999,,,,1.0,,,,
+a2a_instant,ESCROW,1,1,"independent model, assumed observers",assumed,assumed,0.0,,,,2.0,,,,
+stablecoin,ESCROW,0,5,measured (Base Sepolia RPCs),measured,measured,0.999,0.999,0.999,0.999,1.0,1.0,1.0,1.0,0.0
+stablecoin,ESCROW,1,5,measured (Base Sepolia RPCs),measured,measured,0.999,0.999,0.999,0.999,2.0,2.0,2.0,2.0,0.0

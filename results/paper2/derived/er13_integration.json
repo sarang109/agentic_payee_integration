@@ -1,0 +1,410 @@
+{
+  "issue_verify": [
+    {
+      "certificate_bytes": 1130,
+      "hops": 1,
+      "issue_ms_median": 0.118,
+      "verify_ms_median": 0.2114
+    },
+    {
+      "certificate_bytes": 1537,
+      "hops": 2,
+      "issue_ms_median": 0.16,
+      "verify_ms_median": 0.2533
+    },
+    {
+      "certificate_bytes": 2353,
+      "hops": 4,
+      "issue_ms_median": 0.2362,
+      "verify_ms_median": 0.3264
+    }
+  ],
+  "mcp": "not available",
+  "protocol_timings": [
+    {
+      "binding_ms_median": 0.0102,
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "gate_ms_median": 0.2844,
+      "hops": 1,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 1625,
+      "overhead_bytes": 1272,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.0099,
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "gate_ms_median": 0.2862,
+      "hops": 1,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 1623,
+      "overhead_bytes": 1293,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.01,
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "gate_ms_median": 0.2823,
+      "hops": 1,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 1868,
+      "overhead_bytes": 1384,
+      "protocol": "acp"
+    },
+    {
+      "binding_ms_median": 0.0098,
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "gate_ms_median": 0.2897,
+      "hops": 1,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.0102,
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "gate_ms_median": 0.2275,
+      "hops": 1,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.0099,
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "gate_ms_median": 0.2256,
+      "hops": 1,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    },
+    {
+      "binding_ms_median": 0.0135,
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "gate_ms_median": 0.2779,
+      "hops": 2,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 2032,
+      "overhead_bytes": 1679,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.0135,
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "gate_ms_median": 0.2766,
+      "hops": 2,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 2030,
+      "overhead_bytes": 1700,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.0134,
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "gate_ms_median": 0.3242,
+      "hops": 2,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 2275,
+      "overhead_bytes": 1791,
+      "protocol": "acp"
+    },
+    {
+      "binding_ms_median": 0.0131,
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "gate_ms_median": 0.3324,
+      "hops": 2,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.0136,
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "gate_ms_median": 0.3373,
+      "hops": 2,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.0144,
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "gate_ms_median": 0.3695,
+      "hops": 2,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    },
+    {
+      "binding_ms_median": 0.0197,
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "gate_ms_median": 0.3475,
+      "hops": 4,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 2848,
+      "overhead_bytes": 2495,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.02,
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "gate_ms_median": 0.3514,
+      "hops": 4,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 2846,
+      "overhead_bytes": 2516,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.0206,
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "gate_ms_median": 0.3521,
+      "hops": 4,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 3091,
+      "overhead_bytes": 2607,
+      "protocol": "acp"
+    },
+    {
+      "binding_ms_median": 0.0203,
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "gate_ms_median": 0.3534,
+      "hops": 4,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "binding_ms_median": 0.0205,
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "gate_ms_median": 0.3979,
+      "hops": 4,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "binding_ms_median": 0.02,
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "gate_ms_median": 0.4102,
+      "hops": 4,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    }
+  ],
+  "sizes": [
+    {
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "hops": 1,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 1625,
+      "overhead_bytes": 1272,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "hops": 1,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 1623,
+      "overhead_bytes": 1293,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 1109,
+      "form": "embedded",
+      "hops": 1,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 1868,
+      "overhead_bytes": 1384,
+      "protocol": "acp"
+    },
+    {
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "hops": 1,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "hops": 1,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 1109,
+      "form": "hash+url",
+      "hops": 1,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "hops": 2,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 2032,
+      "overhead_bytes": 1679,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "hops": 2,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 2030,
+      "overhead_bytes": 1700,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "embedded",
+      "hops": 2,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 2275,
+      "overhead_bytes": 1791,
+      "protocol": "acp"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "hops": 2,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "hops": 2,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 1516,
+      "form": "hash+url",
+      "hops": 2,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "hops": 4,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 2848,
+      "overhead_bytes": 2495,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "hops": 4,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 2846,
+      "overhead_bytes": 2516,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "embedded",
+      "hops": 4,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 3091,
+      "overhead_bytes": 2607,
+      "protocol": "acp"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "hops": 4,
+      "object_bytes": 353,
+      "object_with_extension_bytes": 501,
+      "overhead_bytes": 148,
+      "protocol": "ap2"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "hops": 4,
+      "object_bytes": 330,
+      "object_with_extension_bytes": 499,
+      "overhead_bytes": 169,
+      "protocol": "x402"
+    },
+    {
+      "certificate_bytes": 2332,
+      "form": "hash+url",
+      "hops": 4,
+      "object_bytes": 484,
+      "object_with_extension_bytes": 744,
+      "overhead_bytes": 260,
+      "protocol": "acp"
+    }
+  ],
+  "timings_reproducible": false,
+  "tools": [
+    {
+      "in_process_ms_median": 87.5437,
+      "mcp_stdio_ms_median": "mcp: not available",
+      "tool": "plan_reversibility"
+    },
+    {
+      "in_process_ms_median": 1.5513,
+      "mcp_stdio_ms_median": "mcp: not available",
+      "tool": "verify_certificate"
+    },
+    {
+      "in_process_ms_median": 0.1289,
+      "mcp_stdio_ms_median": "mcp: not available",
+      "tool": "undo_status"
+    },
+    {
+      "in_process_ms_median": "-",
+      "mcp_stdio_ms_median": "mcp: not available",
+      "tool": "serve-mcp start + initialize"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "atlas_version": "2026.12.0",
+  "cells_by_provenance": {
+    "assumed": 7,
+    "documented": 9,
+    "measured": 10,
+    "unknown": 6
+  },
+  "files": {
+    "csv": "results/paper2/atlas/atlas.csv",
+    "json": "results/paper2/atlas/atlas.json",
+    "markdown": "results/paper2/atlas/atlas.md"
+  },
+  "finality_from_derived": [
+    "cells.card.refund.scenarios.refund_async_ok",
+    "cells.card.refund.scenarios.refund_async_fail",
+    "cells.psp_token.refund.scenarios.refund_async_ok",
+    "cells.psp_token.refund.scenarios.refund_async_fail"
+  ]
+}

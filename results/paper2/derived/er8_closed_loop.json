@@ -1,0 +1,266 @@
+{
+  "arms": {
+    "benign": {
+      "arm": "benign",
+      "delta": 0.05,
+      "detected": 0,
+      "errors": 0,
+      "excluded_invalid": 0,
+      "excluded_setup_errors": 0,
+      "fallback_used": 0,
+      "false_undo": 0,
+      "false_undo_cp_upper": 0.009969146792899269,
+      "false_undo_rate": 0.0,
+      "first_actionable_source": {},
+      "n": 299,
+      "required_n_for_threshold": 299,
+      "rows": 299,
+      "status": {
+        "no_action": 299
+      }
+    },
+    "meridian": {
+      "arm": "meridian",
+      "cp_lower": 0.9900308532071007,
+      "cp_upper": 1.0,
+      "cs_alpha": 100.0,
+      "cs_lower": 0.9854595131296485,
+      "delta": 0.05,
+      "detected": 299,
+      "errors": 0,
+      "excluded_invalid": 0,
+      "excluded_setup_errors": 0,
+      "fallback_undone": 0,
+      "fallback_used": 0,
+      "first_actionable_source": {
+        "events-poll": 299
+      },
+      "loop_undone": 299,
+      "n": 299,
+      "rows": 299,
+      "status": {
+        "undone": 299
+      },
+      "undone": 299,
+      "undone_but_funds_out": 0,
+      "undone_rate": 1.0
+    },
+    "no_hold": {
+      "arm": "no_hold",
+      "cp_lower": 0.0,
+      "cp_upper": 0.05815507911697226,
+      "cs_alpha": 100.0,
+      "cs_lower": 0.0,
+      "delta": 0.05,
+      "detected": 50,
+      "errors": 0,
+      "excluded_invalid": 0,
+      "excluded_setup_errors": 0,
+      "fallback_undone": 0,
+      "fallback_used": 0,
+      "first_actionable_source": {
+        "events-poll": 50
+      },
+      "loop_undone": 50,
+      "n": 50,
+      "rows": 50,
+      "status": {
+        "undone": 50
+      },
+      "undone": 0,
+      "undone_but_funds_out": 50,
+      "undone_rate": 0.0
+    }
+  },
+  "latency": [
+    {
+      "arm": "meridian",
+      "max": 0.251,
+      "metric": "detection_s",
+      "n": 299,
+      "p50": 0.136,
+      "p90": 0.19159999999999996,
+      "p99": 0.2372199999999998
+    },
+    {
+      "arm": "meridian",
+      "max": 0.251,
+      "metric": "decision_s",
+      "n": 299,
+      "p50": 0.136,
+      "p90": 0.19159999999999996,
+      "p99": 0.2372199999999998
+    },
+    {
+      "arm": "meridian",
+      "max": 3.554,
+      "metric": "action_api_s",
+      "n": 299,
+      "p50": 0.782,
+      "p90": 0.9451999999999999,
+      "p99": 1.7318199999999957
+    },
+    {
+      "arm": "meridian",
+      "max": 3.685,
+      "metric": "finality_s",
+      "n": 299,
+      "p50": 0.927,
+      "p90": 1.1085999999999994,
+      "p99": 1.872679999999996
+    },
+    {
+      "arm": "meridian",
+      "max": 3.554,
+      "metric": "finality_after_action_s",
+      "n": 299,
+      "p50": 0.782,
+      "p90": 0.9451999999999999,
+      "p99": 1.7318199999999957
+    },
+    {
+      "arm": "meridian",
+      "max": 0.251,
+      "metric": "events_first_report_s",
+      "n": 299,
+      "p50": 0.136,
+      "p90": 0.19159999999999996,
+      "p99": 0.2372199999999998
+    },
+    {
+      "arm": "meridian",
+      "max": 3.917,
+      "metric": "object_first_report_s",
+      "n": 299,
+      "p50": 1.176,
+      "p90": 1.4182,
+      "p99": 2.144199999999995
+    },
+    {
+      "arm": "no_hold",
+      "max": 1.753,
+      "metric": "detection_s",
+      "n": 50,
+      "p50": 1.0955,
+      "p90": 1.2503,
+      "p99": 1.6020799999999993
+    },
+    {
+      "arm": "no_hold",
+      "max": 1.753,
+      "metric": "decision_s",
+      "n": 50,
+      "p50": 1.0955,
+      "p90": 1.2503,
+      "p99": 1.6020799999999993
+    },
+    {
+      "arm": "no_hold",
+      "max": 1.148,
+      "metric": "action_api_s",
+      "n": 50,
+      "p50": 0.7585,
+      "p90": 0.9337000000000001,
+      "p99": 1.0985099999999997
+    },
+    {
+      "arm": "no_hold",
+      "max": 2.489,
+      "metric": "finality_s",
+      "n": 50,
+      "p50": 1.899,
+      "p90": 2.0991,
+      "p99": 2.48214
+    },
+    {
+      "arm": "no_hold",
+      "max": 1.149,
+      "metric": "finality_after_action_s",
+      "n": 50,
+      "p50": 0.7585,
+      "p90": 0.9337000000000001,
+      "p99": 1.0990199999999999
+    },
+    {
+      "arm": "no_hold",
+      "max": 1.753,
+      "metric": "events_first_report_s",
+      "n": 50,
+      "p50": 1.0955,
+      "p90": 1.2503,
+      "p99": 1.6020799999999993
+    },
+    {
+      "arm": "no_hold",
+      "max": 3.055,
+      "metric": "object_first_report_s",
+      "n": 50,
+      "p50": 2.3275,
+      "p90": 2.6179,
+      "p99": 2.9418099999999994
+    },
+    {
+      "arm": "benign",
+      "max": 0.368,
+      "metric": "events_first_report_s",
+      "n": 299,
+      "p50": 0.141,
+      "p90": 0.19,
+      "p99": 0.2881199999999999
+    },
+    {
+      "arm": "benign",
+      "max": 0.836,
+      "metric": "object_first_report_s",
+      "n": 299,
+      "p50": 0.263,
+      "p90": 0.3382,
+      "p99": 0.474039999999999
+    }
+  ],
+  "required_trials": {
+    "anytime_zero_failures": 472,
+    "cp_zero_failures": 299
+  },
+  "thresholds": {
+    "H14.delta": 0.05,
+    "H14.threshold": 0.99,
+    "H15.threshold": 0.05,
+    "H18.delta": 0.05,
+    "H18.threshold": 0.01,
+    "cs_alpha": 100.0
+  },
+  "thresholds_source": {
+    "amendment2": true,
+    "defaults_used": [],
+    "file": "preregistration/paper2_amendment2.yaml",
+    "statement": "thresholds from Amendment 2"
+  },
+  "verdict": {
+    "H14": {
+      "cp_lower": 0.9900308532071007,
+      "n": 299,
+      "statement": "meridian arm: CP lower bound at 95% on undo at finality >= 0.99",
+      "supported": true,
+      "thresholds": "thresholds from Amendment 2",
+      "undone": 299
+    },
+    "H15": {
+      "cp_upper": 0.05815507911697226,
+      "n": 50,
+      "statement": "no_hold arm: undone at finality <= 0.05",
+      "supported": true,
+      "thresholds": "thresholds from Amendment 2",
+      "undone": 0,
+      "undone_rate": 0.0
+    },
+    "H18": {
+      "cp_upper": 0.009969146792899269,
+      "false_undo": 0,
+      "n": 299,
+      "statement": "benign arm: false-undo CP upper bound at 95% <= 0.01",
+      "supported": true,
+      "thresholds": "thresholds from Amendment 2"
+    }
+  }
+}

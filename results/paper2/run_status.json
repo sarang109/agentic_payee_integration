@@ -11,7 +11,7 @@
         "payout_cancel"
       ]
     },
-    "seconds": 0.5
+    "seconds": 1.3
   },
   "er2_route": {
     "state": "ok",
@@ -28,7 +28,7 @@
         "statistic": "empirical latency"
       }
     },
-    "seconds": 0.1
+    "seconds": 0.4
   },
   "er3_correlation": {
     "state": "ok",
@@ -39,12 +39,13 @@
       "pairs_excluding_0": 0,
       "pairs": 6
     },
-    "seconds": 2.8
+    "seconds": 3.2
   },
   "er4_models": {
     "state": "ok",
     "result": {
       "rows": 12,
+      "main_rows": 12,
       "scenarios": [
         "measured (Base Sepolia RPCs)"
       ]
@@ -63,7 +64,7 @@
       "H13_catch_tolerance": 0.001,
       "H13_tolerance_settled": true
     },
-    "seconds": 0.6
+    "seconds": 0.8
   },
   "er6_adversary": {
     "state": "ok",
@@ -82,8 +83,78 @@
   "e6_rails_v2": {
     "state": "ok",
     "result": {
-      "rows": 44
+      "rows": 44,
+      "main_rows": 44
     },
-    "seconds": 5.7
+    "seconds": 5.6
+  },
+  "er8_closed_loop": {
+    "state": "ok",
+    "result": {
+      "H14": true,
+      "H15": true,
+      "H18": true,
+      "thresholds": "thresholds from Amendment 2"
+    },
+    "seconds": 0.0
+  },
+  "er9_card_observers": {
+    "state": "ok",
+    "result": {
+      "t_s": 1.0,
+      "t_source": "amendment 2",
+      "n": 500,
+      "observers": [
+        "events",
+        "objects"
+      ],
+      "H16": "rejected",
+      "observed": 0.394,
+      "independence": 0.392496
+    },
+    "seconds": 1.6
+  },
+  "er10_escrow": {
+    "state": "skipped",
+    "reason": "missing measured input: results/paper2/raw/escrow_closed_loop.csv",
+    "seconds": 0.0
+  },
+  "er11_anytime": {
+    "state": "ok",
+    "result": {
+      "h17_margin": 1,
+      "h17_window": 2000,
+      "h17_revoke_within": 636,
+      "max_cs_miscoverage": 0.0255,
+      "h17_confirmed": false
+    },
+    "seconds": 12.0
+  },
+  "er12_atlas": {
+    "state": "ok",
+    "result": {
+      "atlas_version": "2026.12.0",
+      "cells": {
+        "measured": 10,
+        "documented": 9,
+        "assumed": 7,
+        "unknown": 6
+      },
+      "finality_from_derived": [
+        "cells.card.refund.scenarios.refund_async_ok",
+        "cells.card.refund.scenarios.refund_async_fail",
+        "cells.psp_token.refund.scenarios.refund_async_ok",
+        "cells.psp_token.refund.scenarios.refund_async_fail"
+      ]
+    },
+    "seconds": 0.1
+  },
+  "er13_integration": {
+    "state": "ok",
+    "result": {
+      "rows": 18,
+      "mcp": "not available"
+    },
+    "seconds": 3.7
   }
 }

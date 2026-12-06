@@ -3,6 +3,7 @@
     "final_states": {
       "cancel-refused": 10
     },
+    "finality_horizon_s": null,
     "latency": {},
     "n": 10,
     "settle": {},
@@ -12,6 +13,8 @@
     "final_states": {
       "succeeded": 300
     },
+    "finality_horizon_s": null,
+    "finality_timeouts": 0,
     "latency": {
       "max": 1.8235695420007687,
       "p50": 1.0565257919988653,
@@ -19,6 +22,11 @@
       "p99": 1.3405493165831284
     },
     "n": 300,
+    "provisional_success_then_failed": {
+      "count": 0,
+      "provisional_successes": 300,
+      "rate": 0.0
+    },
     "settle": {
       "max": 1.1282327090011677,
       "p50": 0.257842104001611,
@@ -31,6 +39,12 @@
     "final_states": {
       "failed": 50
     },
+    "finality_horizon_s": {
+      "max": 139.88355469703674,
+      "p50": 130.99225533008575,
+      "p90": 136.0437177658081
+    },
+    "finality_timeouts": 0,
     "latency": {
       "max": NaN,
       "p50": NaN,
@@ -38,6 +52,11 @@
       "p99": NaN
     },
     "n": 50,
+    "provisional_success_then_failed": {
+      "count": 50,
+      "provisional_successes": 50,
+      "rate": 1.0
+    },
     "settle": {
       "max": NaN,
       "p50": NaN,
@@ -50,6 +69,12 @@
     "final_states": {
       "succeeded": 50
     },
+    "finality_horizon_s": {
+      "max": 130.62026190757751,
+      "p50": 124.53557693958282,
+      "p90": 127.46017103195189
+    },
+    "finality_timeouts": 0,
     "latency": {
       "max": 1.277023750000808,
       "p50": 1.0643513334998715,
@@ -57,6 +82,11 @@
       "p99": 1.2685623280802973
     },
     "n": 50,
+    "provisional_success_then_failed": {
+      "count": 0,
+      "provisional_successes": 0,
+      "rate": null
+    },
     "settle": {
       "max": 130.62026190757751,
       "p50": 124.53557693958282,
@@ -67,6 +97,7 @@
   },
   "transfer_reversal": {
     "final_states": {},
+    "finality_horizon_s": null,
     "latency": {
       "max": 13.822041083003567,
       "p50": 0.9288022909968277,
@@ -81,6 +112,7 @@
     "final_states": {
       "canceled": 735
     },
+    "finality_horizon_s": null,
     "latency": {
       "max": 0.8909996250004042,
       "p50": 0.4086686250011553,

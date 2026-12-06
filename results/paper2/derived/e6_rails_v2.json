@@ -8,6 +8,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -20,6 +21,7 @@
       "f": 0,
       "independent": 0.0,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -32,6 +34,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -44,6 +47,7 @@
       "f": 0,
       "independent": 8.536663366331965e-05,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 0.0004500000000001725,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -56,6 +60,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -68,6 +73,7 @@
       "f": 1,
       "independent": 0.0,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -80,6 +86,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "card",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -92,6 +99,7 @@
       "f": 1,
       "independent": 0.0006499999999998174,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "card",
       "robust": 0.0006099999999997774,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -104,6 +112,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -116,6 +125,7 @@
       "f": 0,
       "independent": 0.0,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -128,6 +138,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -140,6 +151,7 @@
       "f": 0,
       "independent": 0.00013316680693098437,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 0.000600000000000489,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -152,6 +164,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -164,6 +177,7 @@
       "f": 1,
       "independent": 0.0,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 0.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -176,6 +190,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "psp_token",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -188,6 +203,7 @@
       "f": 1,
       "independent": 0.0006999999999997009,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "psp_token",
       "robust": 0.0006799999999999029,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -200,6 +216,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "wallet",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -212,6 +229,7 @@
       "f": 0,
       "independent": 0.010000000000000009,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 0.010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -224,6 +242,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "wallet",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -236,6 +255,7 @@
       "f": 0,
       "independent": 0.0006999999999997009,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 0.00047999999999959186,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -248,6 +268,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "wallet",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -260,6 +281,7 @@
       "f": 1,
       "independent": 0.010000000000000009,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 0.010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -272,6 +294,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "wallet",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -284,6 +307,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "wallet",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -296,6 +320,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -308,6 +333,7 @@
       "f": 0,
       "independent": 0.020001940594059464,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 0.020001358415841608,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -320,6 +346,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -332,6 +359,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -344,6 +372,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -356,6 +385,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "POST",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -368,6 +398,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "no hold",
+      "observers_provenance": "structural",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -380,6 +411,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "payout hold",
+      "observers_provenance": "assumed",
       "rail": "bnpl",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -392,6 +424,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "a2a_instant",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -404,6 +437,7 @@
       "f": 0,
       "independent": 0.0010000000000000009,
       "mode": "ESCROW 600 s",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 0.0010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -416,6 +450,7 @@
       "f": 0,
       "independent": 0.0010534118811881266,
       "mode": "ESCROW T4",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 0.0010328384158415638,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -428,6 +463,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "a2a_instant",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -440,6 +476,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "ESCROW 600 s",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -452,6 +489,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "ESCROW T4",
+      "observers_provenance": "assumed",
       "rail": "a2a_instant",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -464,6 +502,7 @@
       "f": 0,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "stablecoin",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -476,6 +515,7 @@
       "f": 0,
       "independent": 0.0010000000000000009,
       "mode": "ESCROW 600 s",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.0010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -488,6 +528,7 @@
       "f": 0,
       "independent": 0.0010000000000000009,
       "mode": "ESCROW T4",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.0010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -500,6 +541,7 @@
       "f": 1,
       "independent": 1.0,
       "mode": "PRE",
+      "observers_provenance": "structural",
       "rail": "stablecoin",
       "robust": 1.0,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -512,6 +554,7 @@
       "f": 1,
       "independent": 0.0010000000000000009,
       "mode": "ESCROW 600 s",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.0010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"
@@ -524,6 +567,7 @@
       "f": 1,
       "independent": 0.0010000000000000009,
       "mode": "ESCROW T4",
+      "observers_provenance": "measured",
       "rail": "stablecoin",
       "robust": 0.0010000000000000009,
       "scenario": "measured (Base Sepolia RPCs)"

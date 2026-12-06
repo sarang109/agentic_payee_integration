@@ -1,0 +1,26 @@
+### E-R11: revocation on stationary and drifting streams (T6)
+
+| window   |   margin |   stationary_false_revocation |   stationary_issued |   issue_n_median |   standing_at_drop |   revoke_p50 |   revoke_p90 |   revoke_within_p95 |   not_revoked_in_horizon | registered   |
+|:---------|---------:|------------------------------:|--------------------:|-----------------:|-------------------:|-------------:|-------------:|--------------------:|-------------------------:|:-------------|
+| full     |        0 |                        0.2045 |                   1 |            472   |             1      |         1433 |         2084 |                2304 |                        0 | False        |
+| full     |        1 |                        0.024  |                   1 |            717   |             1      |         1433 |         2084 |                2304 |                        0 | False        |
+| full     |        2 |                        0.0025 |                   1 |           1117   |             1      |         1433 |         2084 |                2304 |                        0 | False        |
+| full     |        3 |                        0.0005 |                   1 |           1297   |             1      |         1433 |         2084 |                2304 |                        0 | False        |
+| 1000     |        0 |                        0.8155 |                   1 |            472   |             0.917  |           88 |          229 |                 271 |                        0 | False        |
+| 1000     |        1 |                        0.7665 |                   1 |            717   |             0.8695 |           92 |          232 |                 275 |                        0 | False        |
+| 1000     |        2 |                        0.72   |                   1 |           1254.5 |             0.788  |           94 |          234 |                 276 |                        0 | False        |
+| 1000     |        3 |                        0      |                   0 |            nan   |             0      |          nan |          nan |                 nan |                      nan | False        |
+| 1500     |        0 |                        0.2775 |                   1 |            472   |             0.995  |          215 |          394 |                 458 |                        0 | False        |
+| 1500     |        1 |                        0.1135 |                   1 |            717   |             0.9925 |          216 |          394 |                 458 |                        0 | False        |
+| 1500     |        2 |                        0.092  |                   1 |           1117   |             0.9885 |          216 |          394 |                 459 |                        0 | False        |
+| 1500     |        3 |                        0.088  |                   1 |           1297   |             0.9825 |          216 |          394 |                 459 |                        0 | False        |
+| 2000     |        0 |                        0.2065 |                   1 |            472   |             1      |          342 |          566 |                 636 |                        0 | False        |
+| 2000     |        1 |                        0.027  |                   1 |            717   |             1      |          342 |          566 |                 636 |                        0 | True         |
+| 2000     |        2 |                        0.006  |                   1 |           1117   |             1      |          342 |          566 |                 636 |                        0 | False        |
+| 2000     |        3 |                        0.0035 |                   1 |           1297   |             0.999  |          342 |          566 |                 637 |                        0 | False        |
+| 3000     |        0 |                        0.2045 |                   1 |            472   |             1      |          609 |          890 |                 971 |                        0 | False        |
+| 3000     |        1 |                        0.024  |                   1 |            717   |             1      |          609 |          890 |                 971 |                        0 | False        |
+| 3000     |        2 |                        0.0025 |                   1 |           1117   |             1      |          609 |          890 |                 971 |                        0 | False        |
+| 3000     |        3 |                        0.0005 |                   1 |           1297   |             1      |          609 |          890 |                 971 |                        0 | False        |
+
+Target 0.99, delta 0.05, Beta(100, 1) mixture; 2000 paths per row. Stationary: p = 0.999, 10000 outcomes. Drift: p = 0.999 for 4000 outcomes, then 0.98; revocation times count post-drift outcomes among paths with a certificate standing at the drop, censored after 6000. Full-history times depend on the drift point. Eligible: issued on >= 0.95 of stationary paths and false revocation <= 0.05. Registered row: smallest eligible full-history margin, then smallest eligible window at it.

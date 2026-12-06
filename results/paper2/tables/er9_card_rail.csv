@@ -1,0 +1,5 @@
+rail,mode,f,observers,N,independent,copula,robust,empirical
+card,POST,0,assumed (config/rails.yaml),2,1.0,,,
+card,POST,1,assumed (config/rails.yaml),2,1.0,,,
+card,POST,0,measured (E-R9),2,1.0,1.0,1.0,1.0
+card,POST,1,measured (E-R9),2,1.0,1.0,1.0,1.0

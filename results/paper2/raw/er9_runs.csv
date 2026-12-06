@@ -1,0 +1,3 @@
+run,role,host,polls,errors,seen,expected,stopped,poll_interval_s,idle_s,timeout_s,started_ns,ended_ns,time_utc,environment
+er9-main-1,objects,laptop,271,0,500,500,all,0.5,180.0,7200.0,1796484195770396000,1796484624551063000,2026-12-05T15:30:24Z,test-mode
+er9-main-1,events,vm,883,0,500,500,all,0.5,180.0,7200.0,1796484180391068168,1796484621581128502,2026-12-05T15:30:21Z,test-mode

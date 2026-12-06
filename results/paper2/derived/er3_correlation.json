@@ -53,6 +53,62 @@
       1.0
     ]
   ],
+  "log_delay_pairs": [
+    {
+      "ci95_high": 0.7761601464776903,
+      "ci95_low": 0.6715075199980788,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc0-rpc1",
+      "pearson_log_delay": 0.7247316921294537,
+      "status": "exploratory (Amendment 2)"
+    },
+    {
+      "ci95_high": 0.36720911851610777,
+      "ci95_low": 0.19637041176286563,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc0-rpc2",
+      "pearson_log_delay": 0.2831122195683745,
+      "status": "exploratory (Amendment 2)"
+    },
+    {
+      "ci95_high": 0.8063793242877513,
+      "ci95_low": 0.6827012084217164,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc0-rpc3",
+      "pearson_log_delay": 0.7463050596369237,
+      "status": "exploratory (Amendment 2)"
+    },
+    {
+      "ci95_high": 0.4320284998115024,
+      "ci95_low": 0.2739345844226025,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc1-rpc2",
+      "pearson_log_delay": 0.35566090340360706,
+      "status": "exploratory (Amendment 2)"
+    },
+    {
+      "ci95_high": 0.6939181280084527,
+      "ci95_low": 0.5907421529813287,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc1-rpc3",
+      "pearson_log_delay": 0.6417896774739611,
+      "status": "exploratory (Amendment 2)"
+    },
+    {
+      "ci95_high": 0.38106076189704874,
+      "ci95_low": 0.2011902127794739,
+      "excludes_0": true,
+      "n_both": 500,
+      "pair": "rpc2-rpc3",
+      "pearson_log_delay": 0.2894768299183499,
+      "status": "exploratory (Amendment 2)"
+    }
+  ],
   "mean_offdiag_corr": 0.5251653383640299,
   "monitor": {
     "all_rpc_down_rounds": 0,
