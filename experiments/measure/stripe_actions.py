@@ -1,4 +1,4 @@
-"""Stripe test mode: post-authorization actions (measurement plan 7.1, E-R1).
+"""Stripe test mode: post-authorization actions (E-R1).
 
     python -m experiments.measure.stripe_actions --action void --n 735 [--pilot]
 

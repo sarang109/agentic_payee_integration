@@ -1,4 +1,4 @@
-"""Stripe test mode: card -> platform -> connected account -> payout (measurement plan 7.2, E-R2).
+"""Stripe test mode: card -> platform -> connected account -> payout (E-R2).
 
     python -m experiments.measure.stripe_route --n 50 [--pilot]
 

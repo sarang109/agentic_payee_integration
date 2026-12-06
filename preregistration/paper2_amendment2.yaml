@@ -1,0 +1,148 @@
+# Amendment 2 to the Paper 2 registration (preregistration/paper2.yaml).
+#
+# Written and locked before any E-R8 or E-R9 data that it covers were collected and before the exploratory analyses
+# below were run on the real results folder. paper2.yaml, Amendment 1 and their locks are unchanged and stay in force.
+# This file only adds; it never changes a registered hypothesis, threshold or analysis (H10-H13 stand as registered).
+
+amendment: 2
+date: 2026-12-04
+amends: preregistration/paper2.yaml
+amends_sha256: f32d192adc01758e720423c8f19f91d7cc3222a77ddb33b4b5f7e49b21066f53
+builds_on: preregistration/paper2_amendment1.yaml   # host change for the long-running parts; unchanged
+
+reason: >
+  After the first collection the work was extended from certified bounds to a deployable reversibility layer
+  (blueprint revision 2). That needs (a) a closed-loop demonstration on a real sandbox route, (b) measured card-rail
+  observers, (c) anytime-valid certification, and (d) analyses of the data already collected that were not registered.
+  This amendment fixes the protocol, hypotheses H14-H18 and the labels of the new analyses before they are run.
+
+what_was_known_before_writing:
+  exploratory_analyses: >
+    The analyses of section A below were developed by looking at the collected data (their code was tested against
+    temporary copies of the results). Some of their outputs were seen while developing them: the pooled-evidence
+    homogeneity check fails on the archived data (latency differs between the route experiment and the stand-alone
+    reversals); the log-delay correlations between Base RPCs are positive; the planning holds for the custodian hop
+    are of the order of 100 s (f = 0) and 500 s (f = 1). They are therefore labelled exploratory in every output.
+  pilots: >
+    On 2026-12-04 the E-R8 harness was piloted on Stripe test mode (3 meridian, 4 no_hold and 6 benign trials, plus 2
+    trials with the refund fallback switched on, which never needed it) and the E-R9 harness with 30 payments. Pilot data are written to results/paper2/pilot, are
+    never reported, and were used only to confirm API behaviour and to apply the threshold rule of H16 below.
+  anytime_parameters: >
+    The parameters of E-R11 were fixed by a design rule from simulation, without reference to any measured outcome
+    (docs/paper2/t6_numbers.md).
+
+corrections_to_the_blueprint:
+  t6_validity_direction: >
+    Blueprint revision 2 states T6 for outcomes whose conditional means are at least p. That direction is wrong: if
+    every outcome is a success the bound tends to 1 and exceeds p. The correct statement, proved in docs/paper2/proofs.md
+    (T6 and T6.1), is for conditional means at most p. All certificates and the specification use the corrected form.
+  h17_false_revocation: >
+    T6 bounds over-statement, not revocation while the true rate is at least the certified value. H17 therefore
+    registers an issue margin: a certificate is issued only when the counted outcomes would still certify the value
+    with 'margin' of their successes turned into failures.
+
+analysis:
+  cs_alpha: 100                       # Beta(alpha, 1) mixing prior of the anytime-valid bounds; prior mean equals the 0.99 target
+  delta: 0.05
+  pooling:
+    rule: >
+      Outcomes of the same action from different contexts are pooled only if both the exact two-sided Fisher test on
+      the success counts and the two-sample Kolmogorov-Smirnov test on the latencies give p >= 0.05. Otherwise the
+      unpooled certificate is reported and the pooled one is flagged 'not pooled: heterogeneous'. Pooling is an
+      exchangeability assumption even when the check passes.
+    alpha: 0.05
+
+exploratory_analyses:   # every one is labelled 'exploratory (Amendment 2)' in its output; none changes a registered verdict
+  A1_A2: pooled and unpooled certified custodian-hold rows (er2_route_certified), including a labelled hypothetical n = 299 planning row
+  A3: observers_provenance column; one main row per rail and mode, full sensitivity grids in tables/supplement (presentation only)
+  A4: documented industry payout delays as the baseline for the escrow window (Stripe documentation, read 2026-12-04), and a friction sweep phi in {0.005, 0.02, 0.1} per hour (er5_escrow_friction, er5_escrow_documented)
+  A5: bootstrap 95% intervals (10,000 resamples) for the pairwise log-delay correlation (er3_logdelay_pairs); the H10 verdict stays exactly as registered (rejected)
+  A7: finality-horizon columns in er1_actions (first report versus final state), the Atlas source for finality
+  documented_facts: Atlas cells with provenance 'documented' are rules read from sources on the dates recorded in config/atlas.yaml; they are never reported as measured
+
+hypotheses:
+  H14:
+    statement: >
+      Arm meridian of E-R8: the one-sided 95% Clopper-Pearson lower bound on the probability that a diverted payment is
+      undone at finality (the diversion is detected by real observers, the transfer is reversed, and the money is back
+      under the platform's control) is at least 0.99.
+    threshold: 0.99
+    delta: 0.05
+    n: 299            # zero failures at n = 299 certify 0.99 at 95%; evaluated on exactly the first 299 valid trials, no extension
+    kill_rule: Not supported if the lower bound is below 0.99. A failure is reported with its cause (latency, success or finality).
+  H15:
+    statement: >
+      Arm no_hold of E-R8 (automatic payouts, the attacker withdraws immediately): undo at finality is at most 0.05.
+    threshold: 0.05
+    n: 50
+    kill_rule: Not supported if the observed rate exceeds 0.05. A trial whose payout was refused never ran the onward hop; it is excluded and counted.
+  H16:
+    statement: >
+      E-R9: at f = 0 the observed frequency that fewer than f + 1 card-rail observers are on time exceeds the
+      independence prediction, with a 95% interval that excludes it.
+    parameters:
+      t_s: 1.0                          # rule below
+      ci: exact                         # exact Clopper-Pearson interval for the observed frequency
+      resamples: 10000                  # for the bootstrap difference reported alongside
+      max_clock_uncertainty_s: 0.05     # a host whose clock offset is uncertain by more is refused
+    threshold_rule: >
+      t_s is the smallest value in the grid {0.5, 1, 2, 5, 10, 30} seconds at which, in the 30-payment pilot, the
+      independence-predicted probability that no observer is on time lies between 0.05 and 0.5. The pilot gave 0.171 at
+      1 s and 1.0 at 0.5 s, 0 at 2 s and above, so t_s = 1.0 s.
+    kill_rule: Rejected if the 95% interval includes the independence value. Reported either way, with the threshold sweep as exploratory.
+  H17:
+    statement: >
+      E-R11: with the registered issue margin, the anytime-valid certificate's false-revocation rate on stationary
+      streams is at most delta, and after a drop from 0.999 to 0.98 it is revoked within n_post_drift outcomes.
+    parameters:
+      value: 0.99
+      alpha: 100
+      margin: 1
+      window: 2000
+      n_post_drift: 636
+      stationary_p: 0.999
+      drifted_p: 0.98
+      stationary_length: 10000
+      drift_point: 4000
+      paths: 2000
+      seed_offset: 21                   # a fresh seed (SEED + 21), not the one the number was computed with
+    kill_rule: >
+      Not supported if the two-sided 95% Clopper-Pearson interval for the fraction of paths revoked within
+      n_post_drift outcomes lies entirely below 0.95, or if the interval for the stationary false-revocation rate lies
+      entirely above 0.05. The windowed monitor's validity is pointwise in time (a heuristic with measured behaviour).
+  H18:
+    statement: >
+      Arm benign of E-R8: the false undo actions on benign payments have a one-sided 95% Clopper-Pearson upper bound
+      of at most 0.01.
+    threshold: 0.01
+    delta: 0.05
+    n: 299            # zero false actions at n = 299 give an upper bound of 0.00998
+    kill_rule: Not supported if the upper bound exceeds 0.01.
+
+protocol:
+  stripe_closed_loop:    # E-R8, test keys and test mode only, no live money
+    route: card payer -> platform -> connected account A -> intended destination
+    diversion: the platform transfers to connected account B, which is not in the manifest (arms meridian and no_hold)
+    arms:
+      meridian: {n: 299, payouts: manual on A and B}
+      no_hold: {n: 50, payouts: the attacker (B) is paid out immediately after the diversion}
+      benign: {n: 299, transfers: to the committed account A only}
+    observers: Events API poller on transfer.created plus an object poller on the transfer; the first report whose destination differs from the manifest is the actionable report
+    undo: transfer reversal with idempotency key, tracked to finality; the refund fallback is off in the registered arms (with it switched on, 2 pilot trials never needed it, so the fallback path itself was not exercised against the real API)
+    poll_s: 1.0
+    timeout_s: 120
+    linger_s: 10
+    workers: {meridian: 4, no_hold: 1, benign: 4}
+    exclusions: trials that failed before any transfer (setup errors) and no_hold trials whose payout was refused are excluded, counted and reported; no optional stopping and no extension beyond n
+    undone_at_finality: the loop reports undone AND the transfer is fully reversed AND no payout of it left the platform
+  card_observers:        # E-R9
+    payments: 500
+    observers: Events API poller (host vm) and object poller (host laptop); the webhook role is not used (a public endpoint is not assumed)
+    hosts: a Google Compute Engine VM (us-central1) and the author's laptop, clocks measured against NTP before and after the run
+    producer: {workers: 2, pause_s: 1.0}
+    poll_s: 0.5
+    delay_origin: request    # the producer's request time, conservative by up to one API round trip
+  er10_escrow:
+    status: not run
+    reason: the wallet's test ETH (about 0.00006) is far below the estimated need (about 0.003 ETH at the 0.01 gwei floor for 299 deployments). Stablecoin stays an Atlas row. The harness, the contract and the cost estimate exist and are tested; a later amendment registers E-R10 if it is funded.
+  er12_er13: no hypotheses; the Atlas and the integration costs are descriptive

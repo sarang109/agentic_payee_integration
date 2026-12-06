@@ -7,9 +7,12 @@
     python -m experiments.measure.collect status        # progress of every input file
     python -m experiments.measure.collect run-base      # foreground, resumable (systemd on the collection VM)
     python -m experiments.measure.collect run-monitor   # foreground, resumable, keeps the original end time
+    python -m experiments.measure.collect closed-loop   # E-R8: the three Stripe arms (Amendment 2)
+    python -m experiments.measure.collect observers     # E-R9: print the per-host commands (Amendment 2)
 
-Every count, URL, interval and timeout comes from preregistration/paper2.yaml,
-which must be locked (the harnesses refuse otherwise). Credentials are read
+Every count, URL, interval and timeout comes from preregistration/paper2.yaml and
+its amendments (E-R8 and E-R9 from paper2_amendment2.yaml), which must be locked
+(the harnesses refuse otherwise). Credentials are read
 from the environment (STRIPE_SECRET_KEY, MERIDIAN_X402_KEY_FILE), never from
 the repository. Logs go to results/paper2/logs.
 """
@@ -44,6 +47,58 @@ def _run(args: List[str], log: str) -> int:
         fh.write(f"$ {' '.join(args)}\n")
         fh.flush()
         return subprocess.call([sys.executable, "-m", *args], stdout=fh, stderr=subprocess.STDOUT, cwd=ROOT)
+
+
+def amendment(k: int) -> Dict:
+    """A locked amendment's content; refuses while the registration or any amendment is unlocked."""
+    require_registration(pilot=False)
+    with open(os.path.join(ROOT, "preregistration", f"paper2_amendment{k}.yaml")) as fh:
+        return yaml.safe_load(fh)
+
+
+def closed_loop(account_a: str | None = None, account_b: str | None = None) -> int:
+    """E-R8: the three arms in the registered order, with the registered n and workers, on one pair of connected
+    accounts (created once when not given). Resumable: rerun to continue; finished arms are skipped."""
+    cl = amendment(2)["protocol"]["stripe_closed_loop"]
+    if not (account_a and account_b):
+        from ..stripe_connect import Stripe, connected_account
+
+        st, tag = Stripe(os.environ["STRIPE_SECRET_KEY"]), "meridian-er8"
+        account_a = account_a or connected_account(st, f"{tag}-a")["id"]
+        account_b = account_b or connected_account(st, f"{tag}-b")["id"]
+    rc: Dict[str, int] = {}
+    for arm in ("meridian", "no_hold", "benign"):
+        out = os.path.join(P2_RAW, f"stripe_closed_loop_{arm}.csv")
+        n = int(cl["arms"][arm]["n"])
+        done = max(0, sum(1 for _ in open(out)) - 1) if os.path.exists(out) else 0
+        if done >= n:
+            rc[arm] = 0
+            continue
+        args = ["experiments.measure.stripe_closed_loop", "--arm", arm, "--n", str(n), "--workers",
+                str(cl["workers"][arm]), "--account-a", account_a, "--account-b", account_b]
+        rc[arm] = _run(args + (["--resume"] if done else []), "closed_loop.log")
+        if rc[arm]:
+            break
+    print("exit codes:", rc)
+    return max(rc.values(), default=0)
+
+
+def observers_plan() -> int:
+    """E-R9 needs two hosts, so this prints the registered commands for each host instead of running them."""
+    co = amendment(2)["protocol"]["card_observers"]
+    n = int(co["payments"])
+    run_id = "er9-main-1"
+    hosts = {"vm": "clock, then: observe --role events", "laptop": "clock, then: observe --role objects; produce"}
+    print(f"E-R9, {n} payments, run id {run_id} (choose it once). Start the observers before the producer.")
+    for h, what in hosts.items():
+        print(f"  host {h}: {what}")
+    m = "python -m experiments.measure.stripe_observers"
+    print(f"  {m} clock --host-label vm            # on the VM, before and after the run")
+    print(f"  {m} clock --host-label laptop        # on the laptop, before and after the run")
+    print(f"  {m} observe --role events  --run-id {run_id} --host-label vm     --n {n}   # on the VM")
+    print(f"  {m} observe --role objects --run-id {run_id} --host-label laptop --n {n}   # on the laptop")
+    print(f"  {m} produce --host-label laptop --n {n} --run-id {run_id} --workers {co['producer']['workers']}")
+    return 0
 
 
 def stripe(account: str | None = None) -> int:
@@ -169,7 +224,8 @@ def main(argv=None) -> int:
     cmd = argv[0] if argv else "status"
     fns = {"stripe": stripe, "background": background, "statuspage": statuspage, "estimate": estimate,
            "status": status, "run-base": lambda: run_foreground("base"),
-           "run-monitor": lambda: run_foreground("monitor")}
+           "run-monitor": lambda: run_foreground("monitor"), "closed-loop": closed_loop,
+           "observers": observers_plan}
     if cmd not in fns:
         print(__doc__)
         return 2

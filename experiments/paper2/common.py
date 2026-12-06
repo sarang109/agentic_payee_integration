@@ -15,6 +15,7 @@ P2 = os.path.join(RESULTS, "paper2")
 RAW = os.path.join(P2, "raw")          # measurements (inputs); written only by experiments/measure
 DERIVED = os.path.join(P2, "derived")  # JSON written by the runners
 TABLES = os.path.join(P2, "tables")
+SUPPLEMENT = "supplement"              # subfolder of tables/ for full grids and exploratory detail
 FIGURES = os.path.join(P2, "figures")
 SEED = int(os.environ.get("MERIDIAN_P2_SEED", "20261012"))
 QUICK = os.environ.get("MERIDIAN_QUICK", "0") == "1"
@@ -49,16 +50,19 @@ def write_json(name: str, obj: Any) -> str:
 
 
 def write_table(name: str, df: pd.DataFrame, title: str, note: Optional[str] = None, index: bool = False,
-                floatfmt: str = ".6g") -> str:
+                floatfmt: str = ".6g", supplement: bool = False) -> str:
+    """Write ``name.md`` and ``name.csv`` under tables/, or under tables/supplement/ when ``supplement``."""
     ensure_dirs()
-    path = os.path.join(TABLES, f"{name}.md")
+    folder = os.path.join(TABLES, SUPPLEMENT) if supplement else TABLES
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, f"{name}.md")
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(f"### {title}\n\n")
         fh.write(df.to_markdown(index=index, floatfmt=floatfmt))
         fh.write("\n")
         if note:
             fh.write(f"\n{note}\n")
-    df.to_csv(os.path.join(TABLES, f"{name}.csv"), index=index)
+    df.to_csv(os.path.join(folder, f"{name}.csv"), index=index)
     return path
 
 
@@ -72,18 +76,22 @@ def file_sha256(path: str) -> str:
         return hashlib.sha256(fh.read()).hexdigest()
 
 
+def walk_files(folder: str) -> List[str]:
+    """Every file under ``folder``, subfolders included, in a stable order."""
+    out: List[str] = []
+    for root, dirs, files in os.walk(folder):
+        dirs.sort()
+        out += [os.path.join(root, fn) for fn in sorted(files)]
+    return out
+
+
 def manifest(status: Dict[str, Any]) -> str:
     """SHA-256 of every input measurement and every output, with the run
     environment (commit, versions, seed) and each runner's status."""
     entries: List[Dict[str, Any]] = []
     for folder in (RAW, DERIVED, TABLES, FIGURES):
-        if not os.path.isdir(folder):
-            continue
-        for fn in sorted(os.listdir(folder)):
-            p = os.path.join(folder, fn)
-            if os.path.isfile(p):
-                entries.append({"path": os.path.relpath(p, ROOT), "sha256": file_sha256(p),
-                                "bytes": os.path.getsize(p)})
+        for p in walk_files(folder):
+            entries.append({"path": os.path.relpath(p, ROOT), "sha256": file_sha256(p), "bytes": os.path.getsize(p)})
     out = os.path.join(P2, "MANIFEST.sha256.json")
     env = environment()
     env["seed_p2"] = SEED

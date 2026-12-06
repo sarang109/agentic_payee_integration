@@ -204,6 +204,39 @@ def correlation_scenarios() -> List[Dict]:
              "corr": er3.get("log_delay_corr"), "corr_observers": er3.get("observers")}]
 
 
+STRUCTURAL = "structural"  # observers_provenance of a row that uses no observers (PRE, no payout hold)
+
+
+def main_rows(rows: List[Dict], key_cols: Sequence[str], value_cols: Sequence[str], scen: List[Dict],
+              independent_cols: Sequence[str]) -> List[Dict]:
+    """One row per ``key_cols`` group from a model x scenario grid, for the main table.
+
+    Where the group's observers are measured: the row of the measured scenario (all models). Otherwise the
+    inputs are assumed (or the row uses no observers), the correlation models add no information beyond the
+    assumption, so only the independent-model point value is kept and the other ``value_cols`` are blank.
+    ``model_spread`` (largest minus smallest of the four model values; blank where they were not all computed)
+    shows how far the models separate, so identical columns read as an agreement, not as a repeated column."""
+    measured = {s["label"] for s in scen if s["provenance"] == "measured"}
+    groups: Dict[tuple, List[Dict]] = {}
+    for r in rows:
+        groups.setdefault(tuple(r[k] for k in key_cols), []).append(r)
+    out = []
+    for g in groups.values():
+        prov = g[0]["observers_provenance"]
+        if prov == "measured":
+            pick = dict(next((r for r in g if r["scenario"] in measured), g[0]))
+            vals = [pick[m] for m in MODELS]
+            pick["model_spread"] = max(vals) - min(vals)
+            out.append(pick)
+            continue
+        r = dict(g[0])
+        r.update({c: None for c in value_cols if c not in independent_cols})
+        r["model_spread"] = None
+        r["scenario"] = "independent model, assumed observers" if prov == "assumed" else "n/a, no observers used"
+        out.append(r)
+    return out
+
+
 def corr_for(mi: ModeInput, sc: Dict) -> np.ndarray:
     """Correlation matrix for a mode: the measured matrix among measured RPC
     observers (others uncorrelated with them), else equicorrelation rho."""

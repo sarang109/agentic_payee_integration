@@ -131,11 +131,17 @@ def p2_amendments() -> List[Dict[str, object]]:
         k = os.path.basename(path)[len("paper2_amendment"):-len(".yaml")]
         lock_path = os.path.join(PREREG, f"LOCK_P2_A{k}")
         h, lock = sha256_file(path), _read_lock(lock_path)
-        with open(path) as fh:
-            base = (yaml.safe_load(fh) or {}).get("amends_sha256")
+        try:
+            with open(path) as fh:
+                base = (yaml.safe_load(fh) or {}).get("amends_sha256")
+            malformed = False
+        except yaml.YAMLError:
+            base, malformed = None, True
         a = {"k": k, "path": path, "lock_path": lock_path, "sha256": h, "locked": lock is not None,
-             "ok": lock == h and os.path.exists(P2) and base == sha256_file(P2), "reason": ""}
-        if lock is None:
+             "ok": not malformed and lock == h and os.path.exists(P2) and base == sha256_file(P2), "reason": ""}
+        if malformed:
+            a["reason"] = f"{os.path.basename(path)} is not valid YAML"
+        elif lock is None:
             a["reason"] = f"{os.path.basename(path)} is not locked"
         elif lock != h:
             a["reason"] = f"{os.path.basename(path)} changed after it was locked"
@@ -143,6 +149,15 @@ def p2_amendments() -> List[Dict[str, object]]:
             a["reason"] = f"{os.path.basename(path)} does not record the SHA-256 of paper2.yaml"
         out.append(a)
     return out
+
+
+def unsettled(x) -> bool:
+    """True while any value in a registration is still the placeholder `confirm`."""
+    if isinstance(x, dict):
+        return any(unsettled(v) for v in x.values())
+    if isinstance(x, list):
+        return any(unsettled(v) for v in x)
+    return x == "confirm"
 
 
 def lock_p2_amendment(k: str) -> int:
@@ -155,9 +170,13 @@ def lock_p2_amendment(k: str) -> int:
         print(f"{os.path.basename(lock_path)} already exists; a further change needs a new amendment.")
         return 1
     with open(path) as fh:
-        if (yaml.safe_load(fh) or {}).get("amends_sha256") != sha256_file(P2):
-            print("amends_sha256 does not match preregistration/paper2.yaml; refusing to lock.")
-            return 1
+        amendment = yaml.safe_load(fh) or {}
+    if amendment.get("amends_sha256") != sha256_file(P2):
+        print("amends_sha256 does not match preregistration/paper2.yaml; refusing to lock.")
+        return 1
+    if unsettled(amendment) or amendment.get("date") is None:
+        print("the amendment still has values marked `confirm` or no date; settle them first.")
+        return 1
     h = sha256_file(path)
     with open(lock_path, "w") as fh:
         fh.write(h + "\n")
@@ -171,13 +190,6 @@ def lock_p2() -> int:
         return 1
     with open(P2) as fh:
         reg = yaml.safe_load(fh) or {}
-
-    def unsettled(x) -> bool:
-        if isinstance(x, dict):
-            return any(unsettled(v) for v in x.values())
-        if isinstance(x, list):
-            return any(unsettled(v) for v in x)
-        return x == "confirm"
 
     if unsettled(reg) or reg.get("registered") is None:
         print("paper2.yaml still has values marked `confirm` or no registration date; settle them first.")

@@ -1,4 +1,4 @@
-"""Status-page incident histories to outage intervals (Paper 2 measurement plan 7.4, E-R3).
+"""Status-page incident histories to outage intervals (Paper 2, E-R3).
 
     python -m experiments.measure.statuspage fetch --page stripe=https://status.stripe.com ...
     python -m experiments.measure.statuspage estimate --since 2026-01-01

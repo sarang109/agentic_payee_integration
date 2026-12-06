@@ -1,4 +1,4 @@
-"""Base Sepolia: receipt delays at several independent RPC observers (measurement plan 7.3, E-R3).
+"""Base Sepolia: receipt delays at several independent RPC observers (E-R3).
 
     MERIDIAN_BASE_RPCS="https://sepolia.base.org,https://...,https://...,https://..." \\
     MERIDIAN_X402_KEY_FILE=path/to/test.key \\

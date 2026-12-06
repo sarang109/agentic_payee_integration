@@ -11,6 +11,11 @@ lateness 1{d > t_late} with a percentile-bootstrap 95% CI (H10); on-time
 statistics at t_late (p_i, p_ij, joint silence) with the T2 LP against
 independence; joint downtime of the RPC endpoints in the monitor with a
 Clopper-Pearson upper bound; and the status-page estimates.
+
+Exploratory (Amendment 2): the Pearson correlation of log-delays for every
+pair over the transfers both observers saw, with a percentile-bootstrap 95% CI
+(same resample count, its own generator seeded with SEED). It is a secondary
+result in its own table and does not enter the H10 verdict.
 """
 
 from __future__ import annotations
@@ -30,6 +35,7 @@ from .common import QUICK, RAW, SEED, figure_path, quantiles, reg_value, registr
     write_table
 
 T_LATE_PROVISIONAL = 4.0
+EXPLORATORY = "exploratory (Amendment 2)"
 
 
 def lateness_phi(late: np.ndarray, i: int, j: int) -> float:
@@ -49,6 +55,29 @@ def bootstrap_ci(late: np.ndarray, i: int, j: int, n_boot: int, rng) -> tuple:
     if not vals:
         return float("nan"), float("nan")
     return float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
+
+
+def log_delay_ci(d: np.ndarray, i: int, j: int, n_boot: int, rng, chunk: int = 500) -> dict:
+    """Pearson correlation of log-delays of observers i and j over the transfers both saw, with a
+    percentile-bootstrap 95% CI (resampling those transfers)."""
+    seen = np.isfinite(d[:, i]) & np.isfinite(d[:, j]) & (d[:, i] > 0) & (d[:, j] > 0)
+    x, y = np.log(d[seen, i]), np.log(d[seen, j])
+    n = len(x)
+    out = {"n_both": int(n), "pearson_log_delay": float("nan"), "ci95_low": float("nan"), "ci95_high": float("nan")}
+    if n < 3 or x.std() == 0 or y.std() == 0:
+        return out
+    out["pearson_log_delay"] = float(np.corrcoef(x, y)[0, 1])
+    vals = []
+    for start in range(0, n_boot, chunk):
+        idx = rng.integers(0, n, (min(chunk, n_boot - start), n))
+        xs, ys = x[idx] - x[idx].mean(axis=1, keepdims=True), y[idx] - y[idx].mean(axis=1, keepdims=True)
+        den = np.sqrt((xs ** 2).sum(axis=1) * (ys ** 2).sum(axis=1))
+        ok = den > 0
+        vals.append((xs * ys).sum(axis=1)[ok] / den[ok])
+    vals = np.concatenate(vals)
+    if len(vals):
+        out["ci95_low"], out["ci95_high"] = float(np.quantile(vals, 0.025)), float(np.quantile(vals, 0.975))
+    return out
 
 
 def monitor_coverage(m: pd.DataFrame) -> dict:
@@ -125,14 +154,29 @@ def run() -> dict:
     h10 = {"H10_rejected": bool(len(pairs) and not pairs_df["excludes_0"].any()),
            "pairs_excluding_0": int(pairs_df["excludes_0"].sum()) if len(pairs) else 0, "pairs": len(pairs)}
 
+    rng = np.random.default_rng(SEED)
+    ld = []
+    for i, j in itertools.combinations(range(N), 2):
+        r = log_delay_ci(d, i, j, n_boot, rng)
+        ld.append({"pair": f"{names[i]}-{names[j]}", **r,
+                   "excludes_0": bool(np.isfinite(r["ci95_low"]) and r["ci95_low"] > 0),
+                   "status": EXPLORATORY})
+    ld_df = pd.DataFrame(ld)
+    write_table("er3_logdelay_pairs", ld_df, "E-R3 (exploratory): log-delay correlation per pair",
+                note=f"{EXPLORATORY}. Pearson correlation of log-delays over transfers both observers saw; "
+                     f"percentile bootstrap over those transfers, {n_boot} resamples, seed {SEED}. A secondary "
+                     "result: it is not part of the H10 verdict, which is the lateness correlation above.")
+
     st = on_time_stats(d, t_late)
     rows = []
     for f in range(min(N, 3)):
         rows.append({"f": f, "observed_quorum": st.quorum[f],
                      "independent": B.poisson_binomial_tail(st.p, f + 1),
                      "robust_LP_pairwise": B.robust_quorum(N, f, B.pairwise_data(st.p, st.P)).value})
-    write_table("er3_quorum", pd.DataFrame(rows), f"E-R3: on-time quorum at t = {t_late} s: observed, independence, T2 LP",
+    write_table("er3_quorum", pd.DataFrame(rows),
+                f"E-R3: on-time quorum at t = {t_late} s: observed, independence, T2 LP",
                 note=f"Joint silence (no RPC on time) observed in {st.joint_silence:.4%} of {st.n} transfers.")
+    out["log_delay_pairs"] = ld
     out.update({"p": st.p, "P": st.P.tolist(), "joint_silence": st.joint_silence, "quorum": st.quorum, **h10})
 
     mon = os.path.join(RAW, "monitor.csv")

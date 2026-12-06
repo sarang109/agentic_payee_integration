@@ -1,4 +1,4 @@
-"""Paper 2 measurement harnesses (measurement plan, Paper 2 Section 9).
+"""Paper 2 measurement harnesses.
 
 Test keys and test networks only, no live money; public endpoints are
 measured passively or at a low rate. Every harness refuses to collect data

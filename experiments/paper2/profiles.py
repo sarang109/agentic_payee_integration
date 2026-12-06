@@ -11,6 +11,14 @@ with its measurement when the measurement exists in results/paper2/raw:
                                         (E-R3), replacing the assumed chain
                                         receipt latency
 
+The registered custodian-hop reversal evidence is the route file alone
+(``Profiles.reversal``, ``Profiles.reversal_success``). Labelled
+``exploratory (Amendment 2)``, ``Profiles.reversal_evidence`` also carries the
+route-only, transfer-reversal-only and pooled evidence with the Clopper-Pearson
+lower bound, the empirical latency sampler and the pre-specified homogeneity
+check of each (Proposition E iii); pooled evidence is used only when the check
+passes.
+
 Every field is tagged measured / assumed with n, source file and its SHA-256,
 and the result is written to results/paper2/derived/profiles_used.json so each
 table names the inputs it used.
@@ -21,19 +29,40 @@ from __future__ import annotations
 import copy
 import os
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import pandas as pd
 
 from meridian.core.decision import G4
-from meridian.rws.certify import cp_lower
+from meridian.rws.certify import Pooled, cp_lower, pool
 from meridian.rws.rails import ObserverSpec, RailProfile, load_profiles
 from meridian.rws.window import Sampler, empirical, lognormal
 
 from .common import RAW, file_sha256, write_json
 
 ASSUMED_REVERSAL = {"median": 1.5, "sigma": 0.5, "success": 0.995}  # used only until E-R1/E-R2 data exist
+EXPLORATORY = "exploratory (Amendment 2)"
+HOMOGENEITY_ALPHA = 0.05  # pre-specified level of the pooling check
+ROUTE_ONLY, TRANSFER_ONLY, POOLED = "route-only", "transfer-reversal-only", "pooled"
+NOT_POOLED = "not pooled: heterogeneous"
+
+
+@dataclass
+class ReversalEvidence:
+    """One body of custodian-hop reversal evidence: counts, bound, latencies and (pooled only) the pooling check."""
+    name: str                          # ROUTE_ONLY | TRANSFER_ONLY | POOLED
+    successes: int
+    n: int
+    cp_lower: float                    # one-sided Clopper-Pearson lower bound at ``delta``
+    delta: float
+    latency: Sampler                   # empirical latency of the successful reversals
+    sources: Tuple[str, ...]           # raw files
+    certificate_used: str              # "pooled" or "unpooled": the one that may be certified
+    pooling: str = ""                  # pooled evidence: "pooled" or NOT_POOLED
+    homogeneity: Optional[Pooled] = None
+    alpha: float = HOMOGENEITY_ALPHA
+    label: str = EXPLORATORY
 
 
 @dataclass
@@ -43,6 +72,7 @@ class Profiles:
     reversal_success: float
     provenance: Dict[str, Dict] = field(default_factory=dict)
     base_delays: Optional[pd.DataFrame] = None  # per-RPC receipt delays (rows = transfers), if measured
+    reversal_evidence: Dict[str, ReversalEvidence] = field(default_factory=dict)  # exploratory, by name
 
     def measured(self, key: str) -> bool:
         return self.provenance.get(key, {}).get("provenance") == "measured"
@@ -83,16 +113,18 @@ def load(write: bool = True, delta: float = 0.05) -> Profiles:
                 prov[f"{rail}.void_success"] = _source("stripe_void.csv", n, successes=k,
                                                        cp_lower=cp_lower(k, n, delta), delta=delta)
 
-    rev_file, rev_df = None, None
+    route_df = transfer_df = None
     p = os.path.join(RAW, "stripe_route.csv")
     if os.path.exists(p):
         d = pd.read_csv(p)
         d = d[d.get("arm", pd.Series(dtype=str)) == "manual_hold"]
         if len(d):
-            rev_file, rev_df = "stripe_route.csv", d.assign(ok=d["reversal"].astype(str) == "ok",
-                                                            latency_s=d.get("reversal_latency_s"))
-    if rev_df is None and os.path.exists(os.path.join(RAW, "stripe_transfer_reversal.csv")):
-        rev_file, rev_df = "stripe_transfer_reversal.csv", pd.read_csv(os.path.join(RAW, "stripe_transfer_reversal.csv"))
+            route_df = d.assign(ok=d["reversal"].astype(str) == "ok", latency_s=d.get("reversal_latency_s"))
+    p = os.path.join(RAW, "stripe_transfer_reversal.csv")
+    if os.path.exists(p):
+        transfer_df = pd.read_csv(p)
+    rev_file, rev_df = ("stripe_route.csv", route_df) if route_df is not None else \
+        ("stripe_transfer_reversal.csv", transfer_df)
     if rev_df is not None:
         ok = _ok(rev_df)
         lat = rev_df.loc[ok, "latency_s"].astype(float).dropna().to_numpy()
@@ -101,6 +133,8 @@ def load(write: bool = True, delta: float = 0.05) -> Profiles:
             prov["reversal"] = _source(rev_file, len(lat), statistic="empirical latency")
             prov["reversal_success"] = _source(rev_file, len(rev_df), successes=int(ok.sum()),
                                                cp_lower=cp_lower(int(ok.sum()), len(rev_df), delta), delta=delta)
+    evidence = _reversal_evidence({ROUTE_ONLY: ("stripe_route.csv", route_df),
+                                   TRANSFER_ONLY: ("stripe_transfer_reversal.csv", transfer_df)}, delta, prov)
 
     base = None
     p = os.path.join(RAW, "base_observers.csv")
@@ -119,9 +153,45 @@ def load(write: bool = True, delta: float = 0.05) -> Profiles:
             prov["stablecoin.observers"] = _source("base_observers.csv", len(base), observers=list(base.columns),
                                                    note="facilitator record stays assumed")
 
-    out = Profiles(rails, rev, rev_s, prov, base)
+    out = Profiles(rails, rev, rev_s, prov, base, evidence)
     if write:
         write_json("profiles_used", {"provenance": prov})
+    return out
+
+
+def _reversal_evidence(frames: Dict[str, Tuple[str, Optional[pd.DataFrame]]], delta: float,
+                       prov: Dict[str, Dict]) -> Dict[str, ReversalEvidence]:
+    """Exploratory evidence bodies from the route and transfer-reversal files (those present), plus the pooled one
+    when both are. Adds ``reversal_evidence.*`` entries to ``prov``; the registered keys are not touched."""
+    out: Dict[str, ReversalEvidence] = {}
+    counts: Dict[str, Tuple[int, int]] = {}
+    lats: Dict[str, np.ndarray] = {}
+    for name, (fn, df) in frames.items():
+        if df is None:
+            continue
+        ok = _ok(df)
+        k, n = int(ok.sum()), len(df)
+        lat = df.loc[ok, "latency_s"].astype(float).dropna().to_numpy()
+        if not len(lat):
+            continue
+        counts[name], lats[name] = (k, n), lat
+        out[name] = ReversalEvidence(name, k, n, cp_lower(k, n, delta), delta, empirical(lat), (fn,), "unpooled")
+        prov[f"reversal_evidence.{name}"] = _source(fn, n, successes=k, cp_lower=cp_lower(k, n, delta), delta=delta,
+                                                    label=EXPLORATORY)
+    if len(out) == 2:
+        h = pool(counts, lats, HOMOGENEITY_ALPHA)
+        k, n = h.successes, h.n
+        pooling = "pooled" if h.homogeneous else NOT_POOLED
+        files = tuple(f for f, _ in frames.values())
+        out[POOLED] = ReversalEvidence(POOLED, k, n, cp_lower(k, n, delta), delta,
+                                       empirical(np.concatenate(list(lats.values()))), files,
+                                       "pooled" if h.homogeneous else "unpooled", pooling, h)
+        prov[f"reversal_evidence.{POOLED}"] = {
+            "provenance": "measured", "label": EXPLORATORY, "n": n, "successes": k, "cp_lower": out[POOLED].cp_lower,
+            "delta": delta, "source": [f"results/paper2/raw/{f}" for f in files],
+            "sha256": [file_sha256(os.path.join(RAW, f)) for f in files], "pooling": pooling,
+            "certificate_used": out[POOLED].certificate_used, "homogeneity_p": h.homogeneity_p,
+            "homogeneous": h.homogeneous, "homogeneity_test": h.test, "alpha": HOMOGENEITY_ALPHA}
     return out
 
 

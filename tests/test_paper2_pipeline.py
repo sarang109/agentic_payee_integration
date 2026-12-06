@@ -15,6 +15,7 @@ from experiments.measure import base_observers as BO
 from experiments.measure import stripe_actions as SA
 from experiments.measure import stripe_route as SR
 from experiments.paper2 import common as P2C
+from experiments.paper2 import run as P2RUN
 from experiments.paper2 import (e6_rails_v2, engine, er1_actions, er2_route, er3_correlation, er4_models,
                                 er5_escrow, er6_adversary, er7_certificate, profiles)
 
@@ -231,6 +232,15 @@ def test_base_watch_and_er3(p2dirs, monkeypatch):
     M.append_rows(os.path.join(p2dirs.raw, "base_observers.csv"), rows)
     res = er3_correlation.run()
     assert not res["H10_rejected"] and res["pairs_excluding_0"] == 6
+    # the exploratory log-delay table is separate, labelled, and does not enter the verdict
+    ld = pd.read_csv(p2dirs.tables / "er3_logdelay_pairs.csv")
+    assert len(ld) == 6 and (ld["status"] == er3_correlation.EXPLORATORY).all()
+    assert ((ld["ci95_low"] <= ld["pearson_log_delay"]) & (ld["pearson_log_delay"] <= ld["ci95_high"])).all()
+    assert (ld["n_both"] > 300).all() and (ld["pearson_log_delay"] > 0.5).all()
+    reg_cols = ["pair", "phi_lateness", "ci95_low", "ci95_high", "excludes_0"]
+    assert list(pd.read_csv(p2dirs.tables / "er3_lateness_pairs.csv").columns) == reg_cols
+    j = json.load(open(p2dirs.derived / "er3_correlation.json"))
+    assert len(j["log_delay_pairs"]) == 6 and j["H10_rejected"] is False
     q = pd.read_csv(p2dirs.tables / "er3_quorum.csv")
     assert (q["robust_LP_pairwise"] <= q["observed_quorum"] + 1e-9).all()
     assert (q["robust_LP_pairwise"] <= q["independent"] + 1e-9).all()
@@ -244,6 +254,18 @@ def test_base_watch_and_er3(p2dirs, monkeypatch):
     t = pd.read_csv(p2dirs.tables / "er4_models.csv")
     st = t[t["rail"] == "stablecoin"]
     assert (st["N"] == 5).all() and (st["robust"] <= st["copula"] + 1e-9).all()
+    # main table: one row per rail, mode and f; measured observers keep every model, assumed ones only the
+    # independent value; the registered columns are all still there and the full grid is in the supplement
+    assert len(t) == 12 and not t.duplicated(["rail", "mode", "f"]).any()
+    assert (st["observers_provenance"] == "measured").all() and st[list(engine.MODELS)].notna().all().all()
+    card = t[t["rail"] == "card"]
+    assert (card["observers_provenance"] == "assumed").all() and card[["domain", "copula", "robust"]].isna().all().all()
+    grid = pd.read_csv(p2dirs.tables / "supplement" / "er4_models_grid.csv")
+    assert {"observers", "observers_provenance", "independent", "domain", "copula", "robust", "N_min_robust",
+            "scenario"} <= set(grid.columns)
+    assert grid[["independent", "domain", "copula", "robust"]].notna().all().all()
+    assert (p2dirs.tables / "supplement" / "er4_models_grid.md").exists()
+    assert not (p2dirs.tables / "er4_models_grid.csv").exists()
     assert er6_adversary.run()["rows"] > 0
 
 
@@ -258,11 +280,24 @@ def test_model_runners_without_measurements(p2dirs):
     v = er5_escrow.run()
     assert set(v["H13_per_profile"]) == {"a2a_instant/f=0", "stablecoin/f=0", "stablecoin/f=1"}
     assert er7_certificate.run()["rows"] == 12
-    assert e6_rails_v2.run()["rows"] > 0
+    res = e6_rails_v2.run()
+    assert res["rows"] > res["main_rows"] > 0  # two assumed scenarios: the grid is twice the main table
+    models = ["independent", "domain", "copula", "robust"]
+    grid = pd.read_csv(p2dirs.tables / "supplement" / "e6_rails_v2_grid.csv")
+    assert (grid.loc[grid["mode"].isin(["PRE", "no hold"]), models] == 1.0).all().all()
+    assert res["rows"] == len(grid) and set(grid["scenario"]) == {s["label"] for s in engine.ASSUMED_SCENARIOS}
     t = pd.read_csv(p2dirs.tables / "e6_rails_v2.csv")
-    assert (t.loc[t["mode"].isin(["PRE", "no hold"]), ["independent", "domain", "copula", "robust"]] == 1.0).all().all()
+    assert not t.duplicated(["rail", "class", "mode", "f", "detail"]).any() and len(t) == res["main_rows"]
+    assert set(t["observers_provenance"]) == {"assumed", "structural"}
+    assert (t.loc[t["mode"].isin(["PRE", "no hold"]), "independent"] == 1.0).all()
+    assert t.loc[t["observers_provenance"] == "assumed", ["domain", "copula", "robust"]].isna().all().all()
+    assert set(models + ["rail", "class", "mode", "f", "scenario", "detail"]) <= set(t.columns)
     hold = t[(t["mode"] == "payout hold") & (t["rail"] == "card")]
     assert (hold["independent"] < 0.02).all()
+    er4_models.run()
+    g4 = pd.read_csv(p2dirs.tables / "supplement" / "er4_models_grid.csv")
+    main4 = pd.read_csv(p2dirs.tables / "er4_models.csv")
+    assert (g4["observers_provenance"] == "assumed").all() and len(g4) == 2 * len(main4)
 
 
 def test_engine_models_order_and_robust_is_lowest():
@@ -378,4 +413,197 @@ def test_collect_dispatches_every_documented_command(monkeypatch):
     for line in collect.__doc__.splitlines():
         if "collect " in line:
             cmd = line.split("collect ")[1].split()[0]
-            assert cmd in ("stripe", "background", "statuspage", "estimate", "status", "run-base", "run-monitor")
+            assert cmd in ("stripe", "background", "statuspage", "estimate", "status", "run-base", "run-monitor",
+                           "closed-loop", "observers")
+
+
+def _async_rows(name, first, final, settles):
+    return [{"action": name, "trial": i, "first_state": first, "final_state": fin, "settle_s": st,
+             "ok": fin == "succeeded", "latency_s": 1.0 + i / 100, "settle_method": "poll-refund-list-5.0s"}
+            for i, (fin, st) in enumerate(settles) if fin is not None]
+
+
+def test_finality_horizon_and_provisional_success_from_async_files(p2dirs):
+    ok_rows = _async_rows("refund_async_ok", "pending", "succeeded", [("succeeded", 100.0 + 10 * i) for i in range(10)])
+    fail_rows = _async_rows("refund_async_fail", "succeeded", "failed", [("failed", 120.0 + i) for i in range(9)])
+    fail_rows.append({"action": "refund_async_fail", "trial": 9, "first_state": "succeeded",
+                      "final_state": "timeout:succeeded", "settle_s": 900.0, "ok": False, "latency_s": 1.1,
+                      "settle_method": "poll-refund-list-5.0s"})
+    M.append_rows(os.path.join(p2dirs.raw, "stripe_refund_async_ok.csv"), ok_rows)
+    M.append_rows(os.path.join(p2dirs.raw, "stripe_refund_async_fail.csv"), fail_rows)
+    _run_action("void", 5, FakeStripe(), p2dirs.raw)
+    er1_actions.run()
+    t = pd.read_csv(p2dirs.tables / "er1_actions.csv").set_index("action")
+    # registered columns are still there
+    assert {"n", "successes", "rate", "cp_lower_95", "latency_p50_s", "settle_p50_s", "settle_p90_s", "final_states",
+            "reported_then_failed"} <= set(t.columns)
+    ok = t.loc["refund_async_ok"]
+    assert ok["finality_horizon_p50_s"] == pytest.approx(145.0) and ok["finality_horizon_max_s"] == pytest.approx(190.0)
+    assert ok["finality_horizon_p90_s"] == pytest.approx(np.quantile(100.0 + 10 * np.arange(10), 0.9))
+    assert ok["finality_horizon_s"].startswith("p50 145.0 / p90 181.0 / max 190.0")
+    assert ok["provisional_success_then_failed"] == 0 and pd.isna(ok["provisional_success_then_failed_rate"])
+    fail = t.loc["refund_async_fail"]
+    # the timed-out refund never reached finality: counted apart, not in the quantiles
+    assert fail["finality_horizon_max_s"] == pytest.approx(128.0) and fail["finality_timeouts"] == 1
+    assert fail["provisional_success_then_failed"] == 9
+    assert fail["provisional_success_then_failed_rate"] == pytest.approx(0.9)
+    assert pd.isna(t.loc["void", "finality_horizon_s"])
+    j = json.load(open(p2dirs.derived / "er1_actions.json"))
+    assert j["refund_async_ok"]["finality_horizon_s"] == {"p50": pytest.approx(145.0), "p90": pytest.approx(181.0),
+                                                          "max": 190.0}
+    assert j["refund_async_fail"]["provisional_success_then_failed"] == {"count": 9, "rate": pytest.approx(0.9),
+                                                                         "provisional_successes": 10}
+    assert j["void"]["finality_horizon_s"] is None
+    # keys read by other code are all kept
+    assert {"n", "successes", "latency", "settle", "final_states"} <= set(j["refund_async_ok"])
+
+
+def test_finality_from_the_harness_rows(p2dirs):
+    st = FakeStripe()
+    for name, pm in SA.BATCH.items():
+        rows = SA.refund_batch(st, pm, _args(n=5))
+        M.append_rows(os.path.join(p2dirs.raw, f"stripe_{name}.csv"), [{"action": name, **r} for r in rows])
+    er1_actions.run()
+    j = json.load(open(p2dirs.derived / "er1_actions.json"))
+    for name in ("refund_async_ok", "refund_async_fail"):
+        h = j[name]["finality_horizon_s"]
+        assert set(h) == {"p50", "p90", "max"} and h["p50"] <= h["p90"] <= h["max"]
+    assert j["refund_async_fail"]["provisional_success_then_failed"]["count"] == 5
+
+
+def test_er5_exploratory_baselines_leave_h13_untouched(p2dirs):
+    v = er5_escrow.run()
+    assert v["H13_supported"] and set(v["H13_per_profile"]) == {"a2a_instant/f=0", "stablecoin/f=0", "stablecoin/f=1"}
+    reg = pd.read_csv(p2dirs.tables / "er5_escrow.csv")
+    assert len(reg) == 12 and set(reg["kappa"]) == {0.2, 2.0, 20.0, 200.0}  # amounts x 0.002, registered rows only
+    fr = pd.read_csv(p2dirs.tables / "er5_escrow_friction.csv")
+    assert set(fr["phi_per_hour"]) == {0.005, 0.02, 0.1} and (fr["status"] == er5_escrow.EXPLORATORY).all()
+    base = fr[fr["phi_per_hour"] == 0.02].reset_index(drop=True)
+    # at the registered friction the sweep reproduces the registered table
+    assert np.allclose(base["w_star_s"], reg["w_star_s"]) and np.allclose(base["cost_600"], reg["cost_600"])
+    doc = pd.read_csv(p2dirs.tables / "er5_escrow_documented.csv")
+    assert (doc["status"] == er5_escrow.EXPLORATORY).all() and set(doc["phi_per_hour"]) == {0.02}
+    assert set(doc["delay_s"]) == {1800.0, 172_800.0, 259_200.0, 604_800.0, 1_209_600.0, 2_678_400.0}
+    assert (doc["cost_saving"] > 0).all() and (doc["cost_baseline"] > doc["cost_w_star"]).all()
+    assert all(d["source"].startswith("https://docs.stripe.com/") for d in er5_escrow.DOCUMENTED)
+    assert er5_escrow.READ_ON in open(p2dirs.tables / "er5_escrow_documented.md").read()
+    full = pd.read_csv(p2dirs.tables / "supplement" / "er5_escrow_documented_phi.csv")
+    assert set(full["phi_per_hour"]) == {0.005, 0.02, 0.1} and len(full) == 3 * len(doc)
+    # higher friction shortens the T4 window
+    one = fr[(fr["rail"] == "stablecoin") & (fr["f"] == 0) & (fr["amount"] == 100.0)]
+    w = one.set_index("phi_per_hour")["w_star_s"]
+    assert w[0.1] <= w[0.02] <= w[0.005] and w[0.1] < w[0.005]
+
+
+def test_write_table_supplement_and_manifest_hash_subfolders(p2dirs, monkeypatch, tmp_path):
+    out = tmp_path / "p2"
+    monkeypatch.setattr(P2C, "P2", str(out))
+    monkeypatch.setattr(P2C, "RAW", str(p2dirs.raw))
+    (p2dirs.raw / "sub" / "deeper").mkdir(parents=True)
+    (p2dirs.raw / "top.csv").write_text("a\n1\n")
+    (p2dirs.raw / "sub" / "deeper" / "x.json").write_text("{}")
+    out.mkdir()
+    df = pd.DataFrame({"a": [1, 2]})
+    main = P2C.write_table("t_main", df, "main")
+    supp = P2C.write_table("t_supp", df, "supplement", supplement=True)
+    assert os.path.dirname(main) == str(p2dirs.tables) and os.path.dirname(supp) == str(p2dirs.tables / "supplement")
+    assert (p2dirs.tables / "supplement" / "t_supp.csv").exists() and not (p2dirs.tables / "t_supp.csv").exists()
+    P2C.write_json("j", {"k": 1})
+    path = P2C.manifest({"step": {"state": "ok"}})
+    files = {os.path.basename(os.path.dirname(e["path"])) + "/" + os.path.basename(e["path"]): e["sha256"]
+             for e in json.load(open(path))["files"]}
+    assert files["supplement/t_supp.md"] == P2C.file_sha256(supp)
+    assert files["supplement/t_supp.csv"] == P2C.file_sha256(str(p2dirs.tables / "supplement" / "t_supp.csv"))
+    assert files["deeper/x.json"] == P2C.file_sha256(str(p2dirs.raw / "sub" / "deeper" / "x.json"))
+    assert {"raw/top.csv", "tables/t_main.md", "derived/j.json"} <= set(files)
+
+
+def test_report_lists_supplement_by_name_and_clean_removes_subfolders(p2dirs, monkeypatch, tmp_path):
+    out = tmp_path / "p2"
+    out.mkdir()
+    for name, val in (("P2", str(out)), ("TABLES", str(p2dirs.tables)), ("FIGURES", str(p2dirs.figures)),
+                      ("DERIVED", str(p2dirs.derived))):
+        monkeypatch.setattr(P2RUN, name, val)
+    P2C.write_table("e_main", pd.DataFrame({"a": [1]}), "main table title")
+    P2C.write_table("e_grid", pd.DataFrame({"zzz_col": [7]}), "grid title", supplement=True)
+    text = open(P2RUN.report({"er1_actions": {"state": "ok", "result": {}}})).read()
+    assert "main table title" in text and "`e_grid`" in text and "zzz_col" not in text
+    P2RUN.clean_outputs()
+    assert not os.path.exists(p2dirs.tables / "e_main.md")
+    assert not os.path.exists(p2dirs.tables / "supplement" / "e_grid.md")
+
+
+def test_er2_certified_rows_are_exploratory_and_leave_the_registered_output_unchanged(p2dirs):
+    st = FakeStripe()
+    rows = [{"trial": i, **SR.trial(st, "acct_test", arm)} for i in range(10) for arm in ("no_hold", "manual_hold")]
+    M.append_rows(os.path.join(p2dirs.raw, "stripe_route.csv"), rows)
+    registered = ("er2_route_measured.csv", "er2_route_measured.md", "er2_route_hold.csv", "er2_route_hold.md")
+
+    def snapshot():
+        reg = {fn: (p2dirs.tables / fn).read_bytes() for fn in registered}
+        return reg, json.load(open(p2dirs.derived / "er2_route.json"))
+
+    verdict = er2_route.run()
+    before, doc_before = snapshot()
+    assert set(doc_before) == {"measured", "verdict", "exploratory_certified"}
+    assert verdict == doc_before["verdict"]  # the registered verdict is returned and stored unchanged
+    only_route = pd.read_csv(p2dirs.tables / "er2_route_certified.csv")
+    assert set(only_route["evidence"]) == {"route-only", "hypothetical 299"}
+    assert (only_route.loc[only_route["evidence"] == "route-only", ["plan", "reason"]]
+            == ["REJECT", "evidence-limited"]).all().all()  # n = 10 cannot certify 0.99
+
+    _run_action("transfer_reversal", 40, st, p2dirs.raw)  # a second source must not move the registered rows
+    assert er2_route.run() == verdict
+    after, doc_after = snapshot()
+    assert after == before
+    assert doc_after["measured"] == doc_before["measured"] and doc_after["verdict"] == doc_before["verdict"]
+    t = pd.read_csv(p2dirs.tables / "er2_route_certified.csv")
+    assert set(t["evidence"]) == {"route-only", "transfer-reversal-only", "pooled", "hypothetical 299"}
+    assert (t["label"] == "exploratory (Amendment 2)").all()
+    assert doc_after["exploratory_certified"]["label"] == "exploratory (Amendment 2)"
+    assert "exploratory (Amendment 2)" in (p2dirs.tables / "er2_route_certified.md").read_text()
+    used = json.load(open(p2dirs.derived / "profiles_used.json"))["provenance"]
+    assert used["reversal"]["source"].endswith("stripe_route.csv") and used["reversal"]["n"] == 10
+    assert used["reversal_evidence.transfer-reversal-only"]["n"] == 40
+
+
+def test_closed_loop_command_runs_the_registered_arms(monkeypatch, tmp_path):
+    from experiments.measure import collect
+
+    monkeypatch.setattr(collect, "require_registration", lambda pilot: None)
+    monkeypatch.setattr(collect, "P2_RAW", str(tmp_path))
+    calls = []
+    monkeypatch.setattr(collect, "_run", lambda args, log: calls.append(args) or 0)
+    assert collect.closed_loop("acct_A", "acct_B") == 0
+    arms = [c[c.index("--arm") + 1] for c in calls]
+    assert arms == ["meridian", "no_hold", "benign"]
+    n = {c[c.index("--arm") + 1]: int(c[c.index("--n") + 1]) for c in calls}
+    w = {c[c.index("--arm") + 1]: int(c[c.index("--workers") + 1]) for c in calls}
+    assert n == {"meridian": 299, "no_hold": 50, "benign": 299} and w == {"meridian": 4, "no_hold": 1, "benign": 4}
+    assert all("--resume" not in c for c in calls)
+    # a finished arm is skipped and a partly written one is resumed
+    (tmp_path / "stripe_closed_loop_meridian.csv").write_text("trial\n" + "".join(f"{i}\n" for i in range(299)))
+    (tmp_path / "stripe_closed_loop_no_hold.csv").write_text("trial\n0\n1\n")
+    calls.clear()
+    assert collect.closed_loop("acct_A", "acct_B") == 0
+    assert [c[c.index("--arm") + 1] for c in calls] == ["no_hold", "benign"] and "--resume" in calls[0]
+
+
+def test_closed_loop_stops_at_the_first_failing_arm(monkeypatch, tmp_path):
+    from experiments.measure import collect
+
+    monkeypatch.setattr(collect, "require_registration", lambda pilot: None)
+    monkeypatch.setattr(collect, "P2_RAW", str(tmp_path))
+    seen = []
+    monkeypatch.setattr(collect, "_run", lambda args, log: seen.append(args) or 1)
+    assert collect.closed_loop("a", "b") == 1 and len(seen) == 1
+
+
+def test_observers_plan_prints_the_registered_commands(monkeypatch, capsys):
+    from experiments.measure import collect
+
+    monkeypatch.setattr(collect, "require_registration", lambda pilot: None)
+    assert collect.observers_plan() == 0
+    out = capsys.readouterr().out
+    assert "--n 500" in out and "observe --role events" in out and "observe --role objects" in out
+    assert out.index("stripe_observers observe --role events") < out.index("stripe_observers produce")

@@ -1,4 +1,4 @@
-"""Own availability monitor (measurement plan 7.4, E-R3).
+"""Own availability monitor (E-R3).
 
     python -m experiments.measure.monitor --hours 1008 [--pilot]    # six weeks
 

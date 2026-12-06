@@ -21,10 +21,12 @@ import time
 import traceback
 
 from ..common import git_rev
-from .common import DERIVED, P2, QUICK, SEED, TABLES, FIGURES, Skip, ensure_dirs, manifest, registration
+from .common import (DERIVED, FIGURES, P2, QUICK, SEED, SUPPLEMENT, TABLES, Skip, ensure_dirs, manifest, registration,
+                     walk_files)
 
 STEPS = ("er1_actions", "er2_route", "er3_correlation", "er4_models", "er5_escrow", "er6_adversary",
-         "er7_certificate", "e6_rails_v2")
+         "er7_certificate", "e6_rails_v2", "er8_closed_loop", "er9_card_observers", "er10_escrow",
+         "er11_anytime", "er12_atlas", "er13_integration")
 
 
 def report(status: dict) -> str:
@@ -42,6 +44,11 @@ def report(status: dict) -> str:
     for path in sorted(glob.glob(os.path.join(TABLES, "*.md"))):
         with open(path) as fh:
             lines += [fh.read(), ""]
+    supp = sorted(os.path.splitext(os.path.basename(p))[0]
+                  for p in glob.glob(os.path.join(TABLES, SUPPLEMENT, "*.md")))
+    if supp:
+        lines += ["Supplement tables (`results/paper2/tables/supplement/`, not reproduced here): "
+                  + ", ".join(f"`{n}`" for n in supp), ""]
     figs = sorted(os.path.basename(p) for p in glob.glob(os.path.join(FIGURES, "*.png")))
     if figs:
         lines += ["Figures: " + ", ".join(f"`results/paper2/figures/{f}`" for f in figs), ""]
@@ -53,7 +60,7 @@ def report(status: dict) -> str:
 
 def clean_outputs() -> None:
     for folder in (DERIVED, TABLES, FIGURES):
-        for p in glob.glob(os.path.join(folder, "*")):
+        for p in walk_files(folder):
             os.remove(p)
 
 
