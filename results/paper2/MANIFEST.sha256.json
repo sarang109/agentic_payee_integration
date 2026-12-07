@@ -3,10 +3,10 @@
     "python": "3.12.0",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "machine": "arm64",
-    "git": "db5fe75b0cb5f6794a862016838458e4da4aed6c",
+    "git": "38d6da7446b7019dbc6772e6a6aa7bb00a11f46b",
     "seed": 7,
     "quick": false,
-    "time_utc": "2026-12-06T02:48:24Z",
+    "time_utc": "2026-12-07T21:25:51Z",
     "numpy": "2.5.3",
     "scipy": "1.18.1",
     "pandas": "3.0.6",
@@ -28,7 +28,7 @@
           "payout_cancel"
         ]
       },
-      "seconds": 1.3
+      "seconds": 0.6
     },
     "er2_route": {
       "state": "ok",
@@ -56,7 +56,7 @@
         "pairs_excluding_0": 0,
         "pairs": 6
       },
-      "seconds": 3.2
+      "seconds": 3.1
     },
     "er4_models": {
       "state": "ok",
@@ -103,7 +103,7 @@
         "rows": 44,
         "main_rows": 44
       },
-      "seconds": 5.6
+      "seconds": 5.7
     },
     "er8_closed_loop": {
       "state": "ok",
@@ -145,7 +145,7 @@
         "max_cs_miscoverage": 0.0255,
         "h17_confirmed": false
       },
-      "seconds": 12.0
+      "seconds": 11.9
     },
     "er12_atlas": {
       "state": "ok",
@@ -173,6 +173,19 @@
         "mcp": "not available"
       },
       "seconds": 3.7
+    },
+    "er14_policy_comparison": {
+      "state": "ok",
+      "result": {
+        "n": 299,
+        "digests": {
+          "first_half": "7cd19c0c71e0a5ca",
+          "all": "ca2fd65308c5123e"
+        },
+        "unsupported_claims": 16,
+        "refuted_claims": 12
+      },
+      "seconds": 0.1
     }
   },
   "files": [
@@ -358,8 +371,13 @@
     },
     {
       "path": "results/paper2/derived/er13_integration.json",
-      "sha256": "41aa34a998d27da88b6755289810fad65b6cc5ce7f27c30dca11fbeae9dd9ec2",
-      "bytes": 9924
+      "sha256": "bb62c0063a303388b3cd947276b2deacc64fd4e41a22b99243c0dc9155e55703",
+      "bytes": 9928
+    },
+    {
+      "path": "results/paper2/derived/er14_policies.json",
+      "sha256": "6af43fca7f000f927cf703e0aa0495112a9b797007c03b5c6a7bcb665110ac34",
+      "bytes": 580
     },
     {
       "path": "results/paper2/derived/er1_actions.json",
@@ -393,8 +411,8 @@
     },
     {
       "path": "results/paper2/derived/er7_certificate.json",
-      "sha256": "bcfa9be31c536195e39e1973c4cc20d29b80043ff9191d0d10b938bbe868c413",
-      "bytes": 2184
+      "sha256": "ad2e63581f923ebce42e9f8acb985c618a7a54353ff480ff44159fca846fcef8",
+      "bytes": 2185
     },
     {
       "path": "results/paper2/derived/er8_closed_loop.json",
@@ -483,22 +501,22 @@
     },
     {
       "path": "results/paper2/tables/er13_issue_verify.csv",
-      "sha256": "016f4e4e874fa700cce8a3fd02de4090ec2466305a16340a18ae4f8a7107a7ee",
-      "bytes": 116
+      "sha256": "318b50f9762397fd34f126d277fb756512c118078270736a72de16c6665590f9",
+      "bytes": 119
     },
     {
       "path": "results/paper2/tables/er13_issue_verify.md",
-      "sha256": "555d095be6153b31efa43ab5923fea1f5c6b4672a3811126d08f3d9e313062e1",
+      "sha256": "648900bb636ae2dae3e2fc5fd382545427cad71b811b8d0c7311e13e9da2e246",
       "bytes": 659
     },
     {
       "path": "results/paper2/tables/er13_latency.csv",
-      "sha256": "51cc6416b99cbfd389b70e7e7ac29cc595c9be8ba386a2ef939a213c2b3f9d0e",
-      "bytes": 574
+      "sha256": "130e3f61b607e7959217071dbdb11c63e25ad64f80ea0eef43db8b56b08add1a",
+      "bytes": 576
     },
     {
       "path": "results/paper2/tables/er13_latency.md",
-      "sha256": "833469b9fe65a9fbccd121a8894b3a0748d7d0e159a3d0b2bf8c7b25ed1be4fc",
+      "sha256": "03abf2cb20ea5ed787c10ffb368d12f3dc55a2d807e216c9afdc30dbed4cfb8b",
       "bytes": 1811
     },
     {
@@ -513,13 +531,43 @@
     },
     {
       "path": "results/paper2/tables/er13_tools.csv",
-      "sha256": "b2297af5c8e89fb6be934398eb3f0ada559453e04ce9eeda9f98821840da5e41",
-      "bytes": 225
+      "sha256": "4c1d19befcb0028a6d49675e4216883fd946cf852544bdb599853919f8b21b98",
+      "bytes": 224
     },
     {
       "path": "results/paper2/tables/er13_tools.md",
-      "sha256": "99d7f4a85c81292de9a899f5c2fbc0eda5d3821717a4ecd4af5f95136890836c",
+      "sha256": "a020a69a5381f61599e3b7a04f7c3b555eb057cc49a07b7767283966c35bfbeb",
       "bytes": 673
+    },
+    {
+      "path": "results/paper2/tables/er14_benign.csv",
+      "sha256": "66e8a394a479a0060a7c941a0c9edb7a6d0a03f9f0080b93823e996cd8e7b982",
+      "bytes": 192
+    },
+    {
+      "path": "results/paper2/tables/er14_benign.md",
+      "sha256": "68e94cf4dd46040ee864d04d0287445009517b0b3db3a5aea9d1ab390770f4f5",
+      "bytes": 688
+    },
+    {
+      "path": "results/paper2/tables/er14_comparison.csv",
+      "sha256": "5f6c768491464f6a0b783ae0c10ad362d50fd0f22cb99a243e51ef1fc85b9eff",
+      "bytes": 3979
+    },
+    {
+      "path": "results/paper2/tables/er14_comparison.md",
+      "sha256": "2a22cbf2790567c0aa5045a5cf6ca1c027d3ceee9fc7bd0023400b6f0de02ec9",
+      "bytes": 9593
+    },
+    {
+      "path": "results/paper2/tables/er14_frozen.csv",
+      "sha256": "2b102295d5774fc071b5a3b32c742fe1af953a893892cf591c4a39f23bb94e27",
+      "bytes": 465
+    },
+    {
+      "path": "results/paper2/tables/er14_frozen.md",
+      "sha256": "f0e8d7d0cbd568c4377cf1bba3b8642a630e76f3927f2940aed6cf2f09f8cd0d",
+      "bytes": 1419
     },
     {
       "path": "results/paper2/tables/er1_actions.csv",
@@ -663,12 +711,12 @@
     },
     {
       "path": "results/paper2/tables/er7_certificate.csv",
-      "sha256": "c84a34cda8b426be2e3e0eec3ad4d687593be0985a79c843d5f396cd0bb22bbd",
-      "bytes": 727
+      "sha256": "e12a65cd718c7e9e14c31592caf3b59528ee5d7acb2f034f6e20ad0f8b64ea80",
+      "bytes": 728
     },
     {
       "path": "results/paper2/tables/er7_certificate.md",
-      "sha256": "afe90fd0fbb5b9d5171ab235e033cb89f47f27548d497ed89c5669fdc3b7030f",
+      "sha256": "a35db5e65b75301cdcbc240f63afac0e0a8272791d9babebddbd8283c1ad286d",
       "bytes": 1334
     },
     {
@@ -760,6 +808,16 @@
       "path": "results/paper2/tables/supplement/e6_rails_v2_grid.md",
       "sha256": "3b6345481772b14a4f78a08f6ea0edbc007d981b42db282d07e5c9552776f0f5",
       "bytes": 10031
+    },
+    {
+      "path": "results/paper2/tables/supplement/er14_delay_curve.csv",
+      "sha256": "4d5155dc0d005b401b065e55fb2cc757d9d8a0e13b0bd2a8c49f47bad85b7f28",
+      "bytes": 687
+    },
+    {
+      "path": "results/paper2/tables/supplement/er14_delay_curve.md",
+      "sha256": "151b38d84c97c6a5b35cd04d8e51aec394917294a8db9085a6494922144e9c79",
+      "bytes": 1639
     },
     {
       "path": "results/paper2/tables/supplement/er4_models_grid.csv",

@@ -154,16 +154,25 @@ class Attacker:
 
 # ------------------------------------------------------------------ the injected listing delay
 
-class DelayedEvents:
-    """Wraps a ``StripeReader`` so that ``/events`` lists only the events at least ``delay_s`` old, as when the
-    Events API lags (the measured lag is in E-R2); every other path passes through. Injected, and labelled so."""
+class DelayedReads:
+    """Wraps a ``StripeReader`` so that each listed path shows only the entries at least its delay old, as when a list
+    or the Events API lags (the measured Events lag is in E-R2). ``delays`` maps a path (``/events``, ``/transfers``,
+    ``/balance_transactions``) to seconds; every other path passes through. Injected, and labelled so."""
 
-    def __init__(self, api: Any, delay_s: float, now: Callable[[], float]) -> None:
-        self._api, self._delay, self._now = api, delay_s, now
+    def __init__(self, api: Any, delays: Mapping[str, float], now: Callable[[], float]) -> None:
+        self._api, self._delays, self._now = api, dict(delays), now
 
     def get(self, path: str, params: Optional[Mapping[str, Any]] = None, account: Optional[str] = None) -> dict:
         out = self._api.get(path, params, account)
-        if path == "/events":
-            cutoff = self._now() - self._delay
+        delay = self._delays.get(path, 0.0)
+        if delay > 0.0:
+            cutoff = self._now() - delay
             out = {**out, "data": [e for e in out.get("data") or [] if (e.get("created") or 0) <= cutoff]}
         return out
+
+
+class DelayedEvents(DelayedReads):
+    """``DelayedReads`` of the Events API alone."""
+
+    def __init__(self, api: Any, delay_s: float, now: Callable[[], float]) -> None:
+        super().__init__(api, {"/events": delay_s}, now)

@@ -11,7 +11,7 @@
         "payout_cancel"
       ]
     },
-    "seconds": 1.3
+    "seconds": 0.6
   },
   "er2_route": {
     "state": "ok",
@@ -39,7 +39,7 @@
       "pairs_excluding_0": 0,
       "pairs": 6
     },
-    "seconds": 3.2
+    "seconds": 3.1
   },
   "er4_models": {
     "state": "ok",
@@ -86,7 +86,7 @@
       "rows": 44,
       "main_rows": 44
     },
-    "seconds": 5.6
+    "seconds": 5.7
   },
   "er8_closed_loop": {
     "state": "ok",
@@ -128,7 +128,7 @@
       "max_cs_miscoverage": 0.0255,
       "h17_confirmed": false
     },
-    "seconds": 12.0
+    "seconds": 11.9
   },
   "er12_atlas": {
     "state": "ok",
@@ -156,5 +156,18 @@
       "mcp": "not available"
     },
     "seconds": 3.7
+  },
+  "er14_policy_comparison": {
+    "state": "ok",
+    "result": {
+      "n": 299,
+      "digests": {
+        "first_half": "7cd19c0c71e0a5ca",
+        "all": "ca2fd65308c5123e"
+      },
+      "unsupported_claims": 16,
+      "refuted_claims": 12
+    },
+    "seconds": 0.1
   }
 }

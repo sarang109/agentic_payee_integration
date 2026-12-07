@@ -1,0 +1,4 @@
+policy,n,refused,false_actions,mean_hold_s,holding_cost
+fixed,299,0,0,3.0,0.3933333333333333
+empirical,299,0,0,2.102,0.27559555555555554
+meridian-r,299,0,0,7.471132278442383,0.979548454284668

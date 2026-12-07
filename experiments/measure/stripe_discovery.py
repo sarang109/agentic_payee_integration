@@ -23,17 +23,18 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from meridian.rws.adapters.stripe_test import StripeTarget, StripeUndoAdapter
+from meridian.rws.adapters.stripe_test import StripeError, StripeTarget, StripeUndoAdapter
 from meridian.rws.discovery import Defender, Discovered, VisibilityAssumption
 from meridian.rws.manifest import Control, ManifestHop, Observer, RouteManifest, Visibility
 from meridian.rws.observers import (HOP_KEY, PAYMENT_KEY, BalancePoller, TransferEventPoller, TransferListPoller)
 from meridian.rws.respond import UNDONE, HopPlan, UndoLoop, UndoOutcome
 
-from .attacker import Attacker, AttackTarget, DelayedEvents, GroundTruth
+from .attacker import Attacker, AttackTarget, DelayedReads, GroundTruth
 
 EVENTS_SOURCE, LIST_SOURCE, BALANCE_SOURCE = "events-poll", "list-poll", "balance-poll"
 INDEP_OBSERVERS = (EVENTS_SOURCE, LIST_SOURCE, BALANCE_SOURCE)
 SKEW_S = 10
+GATE_SLICE_S = 0.1             # the release gate is looked at every this many seconds of waiting
 HOP = 1
 
 
@@ -57,7 +58,7 @@ def _ms(seconds: float) -> int:
 
 def trial(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any]) -> None:
     """The body of ``run_trial`` for ``env.discovery == "independent"``."""
-    from .stripe_closed_loop import _balance_or_blank, idem
+    from .stripe_closed_loop import _balance_or_blank, idem, redact
 
     if env.attacker_client is None or (env.attack == "" and arm != "benign"):
         raise ValueError("independent discovery needs an attack case and an attacker client")
@@ -72,6 +73,13 @@ def trial(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any]) -> Non
     row.update(manifest_hash=manifest.manifest_hash(), payment=_short(pid), discovery="independent",
                attack=env.attack, account_config=env.account_config, period=env.period,
                controlled_dest=env.account_b in controlled)
+    bal = _balance_or_blank(stripe, env.account_b)
+    if isinstance(bal, int) and bal < 0:
+        # an earlier payout-then-undo left B negative: a later payout from B would be refused whatever the undo did,
+        # so B is topped up first (as in the registered no_hold arm)
+        group = idem(pid, "topup-group")
+        top = stripe.fund(max(-bal, env.amount), {}, group, idem(pid, "topup-charge"))
+        stripe.move(env.account_b, -bal, top["charge"], group, {}, idem(pid, "topup"))
     row["b_balance_before"] = _balance_or_blank(stripe, env.account_b)
     row["platform_balance_before"] = _balance_or_blank(stripe, None)
     fund = stripe.fund(env.amount, {PAYMENT_KEY: pid, HOP_KEY: str(HOP)}, pid, idem(pid, "charge"))
@@ -93,7 +101,22 @@ def trial(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any]) -> Non
         row.update(diverted=arm != "benign", retry=False, transfer_ms=_ms(clock()),
                    transfer=_short(truth.real_ids()[0]) if truth and truth.real else _short(own),
                    truth_seal=truth.seal() if truth else "", event_delay_ms=_ms(truth.event_delay_s) if truth else 0)
-        _defend(env, stripe, arm, pid, row, fund, truth, own, visible, clock, abs0)
+        delay = env.delays[int(row["trial"]) % len(env.delays)] if env.delays else 0.0
+        release = None
+        if env.hold_s > 0:                      # the release gate: pay the destination's balance out after the hold
+            dest = env.account_a if arm == "benign" else env.account_b
+
+            def release_funds() -> str:
+                try:
+                    stripe.payout(dest, env.amount, idem(pid, "release"))
+                    return "paid"
+                except StripeError as e:
+                    # "empty": the balance was already taken back (the processor says it is insufficient); any other
+                    # refusal is its own state, so a payout that failed for another reason is not read as a recovery
+                    return "empty" if "insufficient" in str(e) else "error:" + redact(str(e))[:60]
+            release = (clock() + env.hold_s, release_funds)     # the hold runs from the diversion
+            row.update(policy=env.policy, hold_ms=_ms(env.hold_s), delay_ms=_ms(delay))
+        _defend(env, stripe, arm, pid, row, fund, truth, own, visible, clock, abs0, delay, release)
     finally:
         env.ledger.close(pid)
     _score(env, stripe, arm, row, truth)
@@ -105,15 +128,37 @@ def _short(x: str) -> str:
 
 
 def _defend(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any], fund: Dict[str, Any],
-            truth: Optional[GroundTruth], own: str, visible: VisibilityAssumption, clock: Any, abs0: float) -> None:
+            truth: Optional[GroundTruth], own: str, visible: VisibilityAssumption, clock: Any, abs0: float,
+            delay_s: float = 0.0, release: Optional[Tuple[float, Any]] = None) -> None:
     from .stripe_closed_loop import _TrialAdapter, redact
 
-    api = stripe
-    events_api = DelayedEvents(api, truth.event_delay_s, env.now) if truth and truth.event_delay_s else api
+    event_delay = truth.event_delay_s if truth else 0.0
+    delays = {"/events": max(event_delay, delay_s)}
+    if delay_s > 0:                              # a delay placed on every observer, for the boundary of a hold
+        delays.update({"/transfers": delay_s, "/balance_transactions": delay_s})
+    api = DelayedReads(stripe, delays, env.now) if any(delays.values()) else stripe
     since = int(abs0) - SKEW_S
-    makers = {EVENTS_SOURCE: lambda: TransferEventPoller(events_api, since=since, clock=clock, sleep=env.sleep),
-              LIST_SOURCE: lambda: TransferListPoller(api, since=since, clock=clock, sleep=env.sleep),
-              BALANCE_SOURCE: lambda: BalancePoller(api, since=since, clock=clock, sleep=env.sleep)}
+    gate = {"state": None}
+
+    def check_gate() -> None:
+        if release is not None and gate["state"] is None and clock() >= release[0]:
+            gate["state"] = release[1]()              # the gate pays out at the end of the hold, whatever is known
+            row.update(release_ms=_ms(clock()), release_state=gate["state"], funds_out=gate["state"] == "paid")
+
+    def sleep(dt: float) -> None:
+        """Sleep in short slices and look at the release gate between them, so the hold ends on time even while the
+        undo loop is waiting on an action (a gate checked only between polls would fire late and favour recovery)."""
+        end = clock() + dt
+        while True:
+            check_gate()
+            rem = end - clock()
+            if rem <= 0:
+                return
+            env.sleep(min(rem, GATE_SLICE_S))
+
+    makers = {EVENTS_SOURCE: lambda: TransferEventPoller(api, since=since, clock=clock, sleep=sleep),
+              LIST_SOURCE: lambda: TransferListPoller(api, since=since, clock=clock, sleep=sleep),
+              BALANCE_SOURCE: lambda: BalancePoller(api, since=since, clock=clock, sleep=sleep)}
     active = [s for s in INDEP_OBSERVERS if s not in env.suppress]
     inner = StripeUndoAdapter(stripe, {})
     adapter = _TrialAdapter(inner, stripe, clock, None)     # the defender does not know of the attacker's payout
@@ -123,7 +168,7 @@ def _defend(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any], fund
     def act(d: Discovered) -> None:
         inner.register(pid, d.hop, StripeTarget(fund["id"], d.finding.transfer_id, d.finding.amount))
         plan = HopPlan(d.hop, env.reversal, None, env.decision_delay_s, INDEP_OBSERVERS, env.every_s)
-        loop = UndoLoop(pid, [plan], adapter, key=env.key, clock=clock, sleep=env.sleep)
+        loop = UndoLoop(pid, [plan], adapter, key=env.key, clock=clock, sleep=sleep)
         try:
             out = loop.on_report(d.report)
         except Exception as e:  # noqa: BLE001 - recorded; a later poll cannot retry this transfer (handled once)
@@ -136,20 +181,24 @@ def _defend(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any], fund
                         on_attributed=act, clock=clock)
     n_real = len(truth.real) if truth and arm != "benign" else 0
     deadline = clock() + env.observe_timeout_s
+    if release is not None:
+        deadline = max(deadline, release[0] + env.linger_s)         # release[0] is on the trial's clock
     quiet_until: Optional[float] = None
     while True:
         defender.step()
+        check_gate()
+        gate_open = release is None or gate["state"] is not None
         found = len(defender.discovered)
         seen = defender.first_seen()
         if arm == "benign":
-            done = bool(own) and all(s in defender.sighted.get(own, {}) for s in active)
+            done = bool(own) and all(s in defender.sighted.get(own, {}) for s in active) and gate_open
         else:
-            done = found >= n_real > 0 and len(outcomes) >= found and all(s in seen for s in active)
+            done = found >= n_real > 0 and len(outcomes) >= found and all(s in seen for s in active) and gate_open
             if found >= n_real > 0 and len(outcomes) >= found and quiet_until is None:
                 quiet_until = clock() + env.linger_s      # wait a little for the other sources, then stop
-        if done or clock() >= deadline or (quiet_until is not None and clock() >= quiet_until):
+        if done or clock() >= deadline or (quiet_until is not None and clock() >= quiet_until and gate_open):
             break
-        env.sleep(env.every_s)
+        sleep(env.every_s)
     firsts = {s: _ms(t) for s, t in defender.first_seen().items()}
     if arm == "benign" and own:
         firsts = {s: _ms(t) for s, t in defender.sighted.get(own, {}).items()}
@@ -188,9 +237,14 @@ def _score(env: Any, stripe: Any, arm: str, row: Dict[str, Any], truth: Optional
     decoys_reversed = sum(1 for tid in decoys if int(ev.transfer_object(tid).get("amount_reversed") or 0) > 0)
     payout_state = ev.payout_status(*truth.payout) if truth and truth.payout else ""
     payout_left = payout_state in ("pending", "in_transit", "paid")
+    funds_out = row.get("funds_out") is True
+    if str(row.get("release_state", "")).startswith("error"):
+        row["error"] = row.get("error") or row["release_state"]       # the release did not run: not a result
     reversed_api = recovered                # the API's reversed amount; money paid out is not back in the platform
     if payout_left:
         recovered = max(0, recovered - truth.payout_amount)
+    if funds_out:                           # the release gate paid the destination out before the undo
+        recovered = max(0, recovered - env.amount)
     false_attr = sum(1 for t in got if t not in real)
     total = sum(real.values())
     row.update(real_transfers=len(real), decoys=len(decoys), found=len(got & set(real)), missed=len(set(real) - got),
@@ -212,6 +266,6 @@ def _score(env: Any, stripe: Any, arm: str, row: Dict[str, Any], truth: Optional
         row["status"] = (UNDONE if ok_loops and not (set(real) - got) else
                          next(iter(outcomes.values())).status if outcomes and not (set(real) - got) else "partial")
     row["false_action"] = decoys_reversed > 0 or false_attr > 0
-    row["balance_ok"] = bool(row["balance_ok"]) and not payout_left
+    row["balance_ok"] = bool(row["balance_ok"]) and not payout_left and not funds_out
     row["undone_final"] = bool(recovered == total and total > 0 and not row["false_action"] and row["balance_ok"])
 

@@ -97,7 +97,9 @@ COLUMNS = (
     # independent discovery (--discovery independent); the registered, assisted runs leave most of these blank
     "discovery", "attack", "account_config", "period", "controlled_dest", "list_report_ms", "balance_report_ms",
     "real_transfers", "found", "missed", "decoys", "decoys_reversed", "reported", "attack_amount",
-    "recovered_amount", "residual_amount", "truth_seal", "event_delay_ms")
+    "recovered_amount", "residual_amount", "truth_seal", "event_delay_ms",
+    # the real hold game (stripe_policy_compare.py)
+    "policy", "hold_ms", "delay_ms", "release_ms", "release_state", "funds_out")
 
 _ID = re.compile(r"\b(acct|pi|ch|py|tr|trr|re|po|evt|txn|pm|ba|btok|ca|src|card)_[A-Za-z0-9]{5,}")
 
@@ -276,6 +278,9 @@ class Env:
     ledger: Ledger = field(default_factory=Ledger)               # the defender's records, shared by all trials
     attacker_client: Optional[Callable[[], Any]] = None          # makes the attacker's own Stripe client
     evaluator_client: Optional[Callable[[], Any]] = None         # makes the evaluator's own client (scoring reads)
+    policy: str = ""                 # hold game: the policy's name, its hold in seconds (0: no release gate) and the
+    hold_s: float = 0.0              # delays (seconds) placed on every observer, cycled over the trials
+    delays: Tuple[float, ...] = ()
 
     def __post_init__(self) -> None:
         if self.account_a == self.account_b:
@@ -531,7 +536,8 @@ def _plan_text(args: argparse.Namespace) -> str:
     plan = hop_plan(reversal, refund, refund_fallback=args.refund_fallback, decision_delay_s=args.decision_delay_s)
     out_dir = P2_PILOT if args.pilot else P2_RAW
     if args.discovery == "independent":
-        stem = f"stripe_independent_{args.arm}_{args.attack or 'plain'}.csv"
+        stem = (f"stripe_independent_{args.arm}_{args.attack or 'plain'}.csv" if not args.policy else
+                f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}.csv")
         return "\n".join([
             f"dry run: nothing is sent. independent discovery, arm {args.arm}, attack {args.attack or 'none'}, "
             f"n {args.n}, workers {args.workers}",
@@ -581,6 +587,11 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
                     help="assisted: the harness hands the observers the transfer (registered runs); independent: "
                          "the defender finds it from its own ledger and read access (pilot until Amendment 3)")
     ap.add_argument("--attack", default="", help="independent discovery: attack case of experiments.measure.attacker")
+    ap.add_argument("--policy", default="", help="hold game: label of the hold policy (see stripe_policy_compare.py)")
+    ap.add_argument("--hold-s", type=float, default=0.0,
+                    help="hold game: release gate pays the destination out this many seconds after the diversion")
+    ap.add_argument("--delays", default="", help="hold game: comma-separated delays (s) placed on every observer, "
+                                                 "cycled over the trials")
     ap.add_argument("--account-config", default="", help="label of the account configuration, written to every row")
     ap.add_argument("--period", default="", help="label of the collection period, written to every row")
     ap.add_argument("--n", type=int, required=True, help="trials in the file (registered: 299 / 50 / 299)")
@@ -613,21 +624,31 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
             ap.error("the benign arm takes no attack, or --attack decoy (decoy transfers around a legitimate payment)")
         if not args.pilot:
             ap.error("--discovery independent is pilot-only until Amendment 3 is approved and locked")
-    elif args.attack:
-        ap.error("--attack needs --discovery independent")
+    elif args.attack or args.policy or args.hold_s or args.delays:
+        ap.error("--attack, --policy, --hold-s and --delays need --discovery independent")
+    if args.hold_s < 0 or (args.policy and args.hold_s <= 0):
+        ap.error("--policy needs a positive --hold-s")
+    try:
+        args.delay_list = tuple(float(x) for x in args.delays.split(",") if x.strip())
+    except ValueError:
+        ap.error("--delays is a comma-separated list of seconds")
+    if any(d < 0 for d in args.delay_list):
+        ap.error("--delays must not be negative")
     if args.dry_run:
         print(_plan_text(args))
         return 0
     key = require_stripe_test_key(os.environ.get("STRIPE_SECRET_KEY"))
     stem = f"stripe_closed_loop_{args.arm}" if args.discovery == "assisted" else \
-        f"stripe_independent_{args.arm}_{args.attack or 'plain'}"
+        (f"stripe_independent_{args.arm}_{args.attack or 'plain'}" if not args.policy else
+         f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}")
     out = os.path.join(require_registration(args.pilot), stem + ".csv")
     a, b = _accounts(args, key)
     reversal, refund = undo_actions()
     env = Env(a, b, reversal, refund, KeyPair(), clock, sleep, host=host_label(), workers=max(1, args.workers),
               every_s=args.poll, decision_delay_s=args.decision_delay_s, observe_timeout_s=args.observe_timeout,
               linger_s=args.linger, refund_fallback=args.refund_fallback, suppress=args.suppress,
-              discovery=args.discovery, attack=args.attack, account_config=args.account_config, period=args.period)
+              discovery=args.discovery, attack=args.attack, account_config=args.account_config, period=args.period,
+              policy=args.policy, hold_s=args.hold_s, delays=args.delay_list)
 
     def client() -> ClosedLoopStripe:
         return ClosedLoopStripe(key, http, clock=clock, sleep=sleep)

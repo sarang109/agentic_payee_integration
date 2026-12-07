@@ -1,0 +1,7 @@
+frozen_on,n_dev,policy,digest,hold_s_10.00,hold_s_100.00,hold_s_1000.00,refusal
+first half,149,fixed,7cd19c0c71e0a5ca,3.0,3.0,3.0,
+first half,149,empirical,7cd19c0c71e0a5ca,2.362,2.362,2.362,
+first half,149,meridian-r,7cd19c0c71e0a5ca,,,,evidence-limited
+all trials,299,fixed,ca2fd65308c5123e,3.0,3.0,3.0,
+all trials,299,empirical,ca2fd65308c5123e,2.102,2.102,2.102,
+all trials,299,meridian-r,ca2fd65308c5123e,7.471132278442383,7.471132278442383,7.471132278442383,

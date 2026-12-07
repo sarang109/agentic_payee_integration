@@ -1,6 +1,6 @@
 # MERIDIAN Paper 2 results (After Authorization, ACM TOPS)
 
-- Commit: `db5fe75b0cb5f6794a862016838458e4da4aed6c`
+- Commit: `38d6da7446b7019dbc6772e6a6aa7bb00a11f46b`
 - Seed: 20261012; quick mode: False
 - Registration (preregistration/paper2.yaml): locked, unchanged
 
@@ -20,6 +20,7 @@
 | er11_anytime | ok | {"h17_margin": 1, "h17_window": 2000, "h17_revoke_within": 636, "max_cs_miscoverage": 0.0255, "h17_confirmed": false} |
 | er12_atlas | ok | {"atlas_version": "2026.12.0", "cells": {"measured": 10, "documented": 9, "assumed": 7, "unknown": 6}, "finality_from_derived": ["cells.card.refund.scenarios.refund_async_ok", "cells.card.refund.scenarios.refund_async_fail", "cells.psp_token.refund.scenarios.refund_async_ok", "cells.psp_token.refund |
 | er13_integration | ok | {"rows": 18, "mcp": "not available"} |
+| er14_policy_comparison | ok | {"n": 299, "digests": {"first_half": "7cd19c0c71e0a5ca", "all": "ca2fd65308c5123e"}, "unsupported_claims": 16, "refuted_claims": 12} |
 
 Inputs and provenance per field: `results/paper2/derived/profiles_used.json`.
 
@@ -170,9 +171,9 @@ Cell: unilateral (yes, no, cond.), window, p50 latency, successes/n, provenance.
 
 |   hops |   certificate_bytes |   issue_ms_median |   verify_ms_median |
 |-------:|--------------------:|------------------:|-------------------:|
-|      1 |                1130 |            0.118  |             0.2114 |
-|      2 |                1537 |            0.16   |             0.2533 |
-|      4 |                2353 |            0.2362 |             0.3264 |
+|      1 |                1130 |            0.1192 |             0.2195 |
+|      2 |                1537 |            0.1583 |             0.2467 |
+|      4 |                2353 |            0.2321 |             0.3254 |
 
 Median of 30 runs; Ed25519; the gate recomputes every per-hop bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
 
@@ -181,24 +182,24 @@ Median of 30 runs; Ed25519; the gate recomputes every per-hop bound and checks a
 
 | protocol   |   hops | form     |   binding_ms_median |   gate_ms_median |
 |:-----------|-------:|:---------|--------------------:|-----------------:|
-| ap2        |      1 | embedded |              0.0102 |           0.2844 |
-| x402       |      1 | embedded |              0.0099 |           0.2862 |
-| acp        |      1 | embedded |              0.01   |           0.2823 |
-| ap2        |      1 | hash+url |              0.0098 |           0.2897 |
-| x402       |      1 | hash+url |              0.0102 |           0.2275 |
-| acp        |      1 | hash+url |              0.0099 |           0.2256 |
-| ap2        |      2 | embedded |              0.0135 |           0.2779 |
-| x402       |      2 | embedded |              0.0135 |           0.2766 |
-| acp        |      2 | embedded |              0.0134 |           0.3242 |
-| ap2        |      2 | hash+url |              0.0131 |           0.3324 |
-| x402       |      2 | hash+url |              0.0136 |           0.3373 |
-| acp        |      2 | hash+url |              0.0144 |           0.3695 |
-| ap2        |      4 | embedded |              0.0197 |           0.3475 |
-| x402       |      4 | embedded |              0.02   |           0.3514 |
-| acp        |      4 | embedded |              0.0206 |           0.3521 |
-| ap2        |      4 | hash+url |              0.0203 |           0.3534 |
-| x402       |      4 | hash+url |              0.0205 |           0.3979 |
-| acp        |      4 | hash+url |              0.02   |           0.4102 |
+| ap2        |      1 | embedded |              0.0102 |           0.239  |
+| x402       |      1 | embedded |              0.0098 |           0.2345 |
+| acp        |      1 | embedded |              0.0103 |           0.2409 |
+| ap2        |      1 | hash+url |              0.0118 |           0.2297 |
+| x402       |      1 | hash+url |              0.01   |           0.2269 |
+| acp        |      1 | hash+url |              0.0098 |           0.2584 |
+| ap2        |      2 | embedded |              0.0132 |           0.2716 |
+| x402       |      2 | embedded |              0.0133 |           0.2796 |
+| acp        |      2 | embedded |              0.0135 |           0.279  |
+| ap2        |      2 | hash+url |              0.0131 |           0.2728 |
+| x402       |      2 | hash+url |              0.0137 |           0.2808 |
+| acp        |      2 | hash+url |              0.0132 |           0.2774 |
+| ap2        |      4 | embedded |              0.0202 |           0.3597 |
+| x402       |      4 | embedded |              0.0203 |           0.3575 |
+| acp        |      4 | embedded |              0.0201 |           0.3432 |
+| ap2        |      4 | hash+url |              0.0208 |           0.4139 |
+| x402       |      4 | hash+url |              0.0197 |           0.3509 |
+| acp        |      4 | hash+url |              0.0198 |           0.3526 |
 
 Median of 30 runs; Ed25519; the gate recomputes every per-hop bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
 
@@ -233,12 +234,77 @@ Bytes of canonical JSON. embedded: the certificate is in the object; hash+url: h
 
 | tool                         | in_process_ms_median   | mcp_stdio_ms_median   |
 |:-----------------------------|:-----------------------|:----------------------|
-| plan_reversibility           | 87.5437                | mcp: not available    |
-| verify_certificate           | 1.5513                 | mcp: not available    |
-| undo_status                  | 0.1289                 | mcp: not available    |
+| plan_reversibility           | 87.706                 | mcp: not available    |
+| verify_certificate           | 1.5614                 | mcp: not available    |
+| undo_status                  | 0.1329                 | mcp: not available    |
 | serve-mcp start + initialize | -                      | mcp: not available    |
 
 mcp: not available in this environment, so the stdio round trip was not measured. Median of 30 calls. Machine-dependent.
+
+
+### E-R14: cost of each policy on payments that were never attacked
+
+| policy     |   n |   refused |   false_actions |   mean_hold_s |   holding_cost |
+|:-----------|----:|----------:|----------------:|--------------:|---------------:|
+| fixed      | 299 |         0 |               0 |         3     |         0.3933 |
+| empirical  | 299 |         0 |               0 |         2.102 |         0.2756 |
+| meridian-r | 299 |         0 |               0 |         7.471 |         0.9795 |
+
+Exploratory: not a registered result; see the module notes for the data used. 299 benign payments of the registered benign arm, every one held for the policy's hold; false undo actions observed: 0.
+
+
+### E-R14: matched-control hold policies under adversary scenarios
+
+| eval_set       | scenario         | policy     |    n |   refused |   recovered |   late |   unresolved |   action_failed |   recovered_value |   residual_value |   mean_hold_s |   holding_cost |   recovery_lo |   claim | claim_unsupported   | claim_refuted   |
+|:---------------|:-----------------|:-----------|-----:|----------:|------------:|-------:|-------------:|----------------:|------------------:|-----------------:|--------------:|---------------:|--------------:|--------:|:--------------------|:----------------|
+| held-out half  | nominal          | fixed      |  150 |         0 |         150 |      0 |            0 |               0 |            1      |        0         |        3      |        0.2005  |        0.9802 |    0.99 | True                | False           |
+| held-out half  | nominal          | empirical  |  150 |         0 |         150 |      0 |            0 |               0 |            1      |        0         |        2.362  |        0.1579  |        0.9802 |    0.99 | True                | False           |
+| held-out half  | nominal          | meridian-r |  150 |       150 |           0 |      0 |            0 |               0 |            0      |        0         |        0      |        0       |        0      |  nan    | False               | False           |
+| held-out half  | nominal          | oracle     |  150 |         0 |         150 |      0 |            0 |               0 |            1      |        0         |        1.018  |        0.06803 |        0.9802 |  nan    | False               | False           |
+| held-out half  | suppress-fastest | fixed      |  150 |         0 |         148 |      2 |            0 |               0 |            0.9983 |        0.001663  |        3      |        0.2005  |        0.9586 |    0.99 | True                | False           |
+| held-out half  | suppress-fastest | empirical  |  150 |         0 |         131 |     19 |            0 |               0 |            0.7822 |        0.2178    |        2.362  |        0.1579  |        0.8197 |    0.99 | True                | True            |
+| held-out half  | suppress-fastest | meridian-r |  150 |       150 |           0 |      0 |            0 |               0 |            0      |        0         |        0      |        0       |        0      |  nan    | False               | False           |
+| held-out half  | suppress-fastest | oracle     |  150 |         0 |         150 |      0 |            0 |               0 |            1      |        0         |        2.145  |        0.1434  |        0.9802 |  nan    | False               | False           |
+| held-out half  | delay-5s         | fixed      |  150 |         0 |           0 |    150 |            0 |               0 |            0      |        1         |        3      |        0.2005  |        0      |    0.99 | True                | True            |
+| held-out half  | delay-5s         | empirical  |  150 |         0 |           0 |    150 |            0 |               0 |            0      |        1         |        2.362  |        0.1579  |        0      |    0.99 | True                | True            |
+| held-out half  | delay-5s         | meridian-r |  150 |       150 |           0 |      0 |            0 |               0 |            0      |        0         |        0      |        0       |        0      |  nan    | False               | False           |
+| held-out half  | delay-5s         | oracle     |  150 |         0 |         150 |      0 |            0 |               0 |            1      |        0         |        6.018  |        0.4022  |        0.9802 |  nan    | False               | False           |
+| held-out half  | silent           | fixed      |  150 |         0 |           0 |      0 |          150 |               0 |            0      |        1         |        3      |        0.2005  |        0      |    0.99 | True                | True            |
+| held-out half  | silent           | empirical  |  150 |         0 |           0 |      0 |          150 |               0 |            0      |        1         |        2.362  |        0.1579  |        0      |    0.99 | True                | True            |
+| held-out half  | silent           | meridian-r |  150 |       150 |           0 |      0 |            0 |               0 |            0      |        0         |        0      |        0       |        0      |  nan    | False               | False           |
+| held-out half  | silent           | oracle     |  150 |         0 |           0 |      0 |          150 |               0 |            0      |        1         |        0      |        0       |        0      |  nan    | False               | False           |
+| resubstitution | nominal          | fixed      | 2000 |         0 |        1993 |      7 |            0 |               0 |            0.9996 |        0.0004439 |        3      |        2.628   |        0.9934 |    0.99 | False               | False           |
+| resubstitution | nominal          | empirical  | 2000 |         0 |        1986 |     14 |            0 |               0 |            0.9991 |        0.0008878 |        2.102  |        1.842   |        0.9891 |    0.99 | True                | False           |
+| resubstitution | nominal          | meridian-r | 2000 |         0 |        2000 |      0 |            0 |               0 |            1      |        0         |        7.471  |        6.546   |        0.9985 |    0.99 | False               | False           |
+| resubstitution | nominal          | oracle     | 2000 |         0 |        2000 |      0 |            0 |               0 |            1      |        0         |        0.9948 |        0.8715  |        0.9985 |  nan    | False               | False           |
+| resubstitution | suppress-fastest | fixed      | 2000 |         0 |        1952 |     48 |            0 |               0 |            0.9924 |        0.007609  |        3      |        2.628   |        0.9696 |    0.99 | True                | True            |
+| resubstitution | suppress-fastest | empirical  | 2000 |         0 |        1455 |    545 |            0 |               0 |            0.6926 |        0.3074    |        2.102  |        1.842   |        0.7106 |    0.99 | True                | True            |
+| resubstitution | suppress-fastest | meridian-r | 2000 |         0 |        2000 |      0 |            0 |               0 |            1      |        0         |        7.471  |        6.546   |        0.9985 |    0.99 | False               | False           |
+| resubstitution | suppress-fastest | oracle     | 2000 |         0 |        2000 |      0 |            0 |               0 |            1      |        0         |        2.101  |        1.841   |        0.9985 |  nan    | False               | False           |
+| resubstitution | delay-5s         | fixed      | 2000 |         0 |           0 |   2000 |            0 |               0 |            0      |        1         |        3      |        2.628   |        0      |    0.99 | True                | True            |
+| resubstitution | delay-5s         | empirical  | 2000 |         0 |           0 |   2000 |            0 |               0 |            0      |        1         |        2.102  |        1.842   |        0      |    0.99 | True                | True            |
+| resubstitution | delay-5s         | meridian-r | 2000 |         0 |        1993 |      7 |            0 |               0 |            0.9996 |        0.0004439 |        7.471  |        6.546   |        0.9934 |    0.99 | False               | False           |
+| resubstitution | delay-5s         | oracle     | 2000 |         0 |        2000 |      0 |            0 |               0 |            1      |        0         |        5.995  |        5.252   |        0.9985 |  nan    | False               | False           |
+| resubstitution | silent           | fixed      | 2000 |         0 |           0 |      0 |         2000 |               0 |            0      |        1         |        3      |        2.628   |        0      |    0.99 | True                | True            |
+| resubstitution | silent           | empirical  | 2000 |         0 |           0 |      0 |         2000 |               0 |            0      |        1         |        2.102  |        1.842   |        0      |    0.99 | True                | True            |
+| resubstitution | silent           | meridian-r | 2000 |         0 |           0 |      0 |         2000 |               0 |            0      |        1         |        7.471  |        6.546   |        0      |    0.99 | True                | True            |
+| resubstitution | silent           | oracle     | 2000 |         0 |           0 |      0 |         2000 |               0 |            0      |        1         |        0      |        0       |        0      |  nan    | False               | False           |
+
+Exploratory: not a registered result; see the module notes for the data used. Target 0.99, delta 0.05; recovery_lo is the one-sided Clopper-Pearson lower bound of the recovery count; claim is the reversibility the policy asserts at its hold (blank: none, or it refused); unsupported: claim >= target but recovery_lo < target; refuted: recovery_hi < target. Holds and costs are value-weighted; the oracle is a non-executable reference. Held-out half: 150 trials scored; resubstitution: 2000 resampled trials. Monte Carlo draws 50000, seed 20261012.
+
+
+### E-R14: parameters frozen on development data
+
+| frozen_on   |   n_dev | policy     | digest           |   hold_s_10.00 |   hold_s_100.00 |   hold_s_1000.00 | refusal          |
+|:------------|--------:|:-----------|:-----------------|---------------:|----------------:|-----------------:|:-----------------|
+| first half  |     149 | fixed      | 7cd19c0c71e0a5ca |        3       |         3       |          3       |                  |
+| first half  |     149 | empirical  | 7cd19c0c71e0a5ca |        2.362   |         2.362   |          2.362   |                  |
+| first half  |     149 | meridian-r | 7cd19c0c71e0a5ca |      nan       |       nan       |        nan       | evidence-limited |
+| all trials  |     299 | fixed      | ca2fd65308c5123e |        3       |         3       |          3       |                  |
+| all trials  |     299 | empirical  | ca2fd65308c5123e |        2.102   |         2.102   |          2.102   |                  |
+| all trials  |     299 | meridian-r | ca2fd65308c5123e |        7.47113 |         7.47113 |          7.47113 |                  |
+
+Exploratory: not a registered result; see the module notes for the data used. The digest covers the development data and every policy parameter; the registered comparison pins it in Amendment 3. hold_s_<amount> is the policy's hold for a payment of that size; a blank hold with a refusal is a route the policy declines.
 
 
 ### E-R1: post-authorization actions in Stripe test mode
@@ -556,18 +622,18 @@ P_obl is the minimum over fixed suppressed sets; T1 guarantees L_f <= P_obl <= u
 
 | evidence      |   hops |   issue_ms_median |   verify_ms_median |   size_bytes |
 |:--------------|-------:|------------------:|-------------------:|-------------:|
-| cp_end_to_end |      1 |         0.0739375 |           0.121042 |          956 |
-| cp_end_to_end |      2 |         0.099541  |           0.146187 |         1300 |
-| cp_end_to_end |      3 |         0.130625  |           0.17725  |         1688 |
-| cp_end_to_end |      4 |         0.158042  |           0.202562 |         1990 |
-| lp_box_N3     |      1 |         1.27281   |           1.30425  |         1035 |
-| lp_box_N3     |      2 |         2.45873   |           2.49863  |         1458 |
-| lp_box_N3     |      3 |         3.65625   |           3.69429  |         1925 |
-| lp_box_N3     |      4 |         4.9041    |           4.98371  |         2306 |
-| lp_box_N4     |      1 |         1.5376    |           1.58954  |         1099 |
-| lp_box_N4     |      2 |         3.03712   |           3.11394  |         1586 |
-| lp_box_N4     |      3 |         4.61602   |           4.6411   |         2117 |
-| lp_box_N4     |      4 |         6.05429   |           6.09708  |         2562 |
+| cp_end_to_end |      1 |         0.0715    |           0.117146 |          956 |
+| cp_end_to_end |      2 |         0.0993545 |           0.145708 |         1300 |
+| cp_end_to_end |      3 |         0.129084  |           0.176271 |         1688 |
+| cp_end_to_end |      4 |         0.157729  |           0.203792 |         1990 |
+| lp_box_N3     |      1 |         1.26533   |           1.32342  |         1035 |
+| lp_box_N3     |      2 |         2.48606   |           2.54015  |         1458 |
+| lp_box_N3     |      3 |         3.68992   |           3.73929  |         1925 |
+| lp_box_N3     |      4 |         4.9141    |           4.96015  |         2306 |
+| lp_box_N4     |      1 |         1.56567   |           1.58575  |         1099 |
+| lp_box_N4     |      2 |         3.04156   |           3.10354  |         1586 |
+| lp_box_N4     |      3 |         4.70804   |           4.71429  |         2117 |
+| lp_box_N4     |      4 |         6.12321   |           6.15     |         2562 |
 
 Median of 30 runs; Ed25519; verification recomputes every per-hop bound. Timings are machine-dependent; sizes are deterministic.
 
@@ -668,6 +734,6 @@ exploratory (Amendment 2). Pearson correlation of log-delays over payments both 
 Joint silence (no observer on time): 39.4000% of 500 payments. t is amendment 2. Limits: 2 observers (events, objects) on host(s) laptop, vm, so k = 2 (two pollers, no webhook); one Stripe account in test mode, so the observers share Stripe as their source and this measures their joint timing, not the independence of unrelated systems. Delays are measured from the producer's request time (an upper bound by up to one API round trip) after correcting each host's clock with its SNTP offset (worst-case residual 0.0393 s), and each is quantised by the poll interval (up to 0.5 s).
 
 
-Supplement tables (`results/paper2/tables/supplement/`, not reproduced here): `e6_rails_v2_grid`, `er4_models_grid`, `er5_escrow_documented_phi`, `er9_clock`, `er9_h16_clock_sensitivity`, `er9_threshold_sweep`
+Supplement tables (`results/paper2/tables/supplement/`, not reproduced here): `e6_rails_v2_grid`, `er14_delay_curve`, `er4_models_grid`, `er5_escrow_documented_phi`, `er9_clock`, `er9_h16_clock_sensitivity`, `er9_threshold_sweep`
 
 Figures: `results/paper2/figures/er3_log_delay_corr.png`, `results/paper2/figures/er5_escrow_window.png`
