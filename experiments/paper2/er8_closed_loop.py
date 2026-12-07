@@ -22,6 +22,15 @@ the default thresholds, and the output says which:
     H15  no_hold arm, undone at finality <= 0.05      (hypotheses.H15.threshold)
     H18  benign arm, false-undo CP upper bound <= 0.01 (hypotheses.H18.threshold, hypotheses.H18.delta)
     analysis.cs_alpha                                 mixing parameter of the anytime-valid comparison (default 100)
+
+The registered verdicts above are descriptive for H15: ``undone_rate <= threshold`` (0 of 50 is a rate of 0). A
+confidence statement is stricter, and is reported next to them in ``er8_confidence`` and never in place of them:
+``confidence_supported`` is true when the one-sided Clopper-Pearson upper bound is at most the threshold. For H15 with
+0 of 50 that bound is 5.82%, above 5%, so the registered result stands and the confidence criterion is not met by this
+sample; a zero-failure sample needs 59 trials (``required_trials_for_confidence``), and Amendment 3 proposes a separate
+confirmation. H14 and H18 are confidence criteria already. ``er8_groups`` reports each (account configuration, period)
+group separately, with a conservative combined statement and a heterogeneity diagnostic that is never used to merge
+groups; the registered data predate those columns and form one unlabelled group.
 """
 
 from __future__ import annotations
@@ -33,7 +42,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from meridian.rws.certify import cp_lower, cp_upper, cs_lower, cs_trials_needed, trials_needed
+from meridian.rws.certify import (cp_lower, cp_upper, cs_lower, cs_trials_needed, group_bounds, trials_needed,
+                                  POOLING_ASSUMPTIONS)
 
 from ..common import ROOT
 from .common import quantiles, require_raw, write_json, write_table
@@ -165,15 +175,59 @@ def verdicts(summ: Dict[str, Dict[str, Any]], th: Dict[str, float], source: Dict
                 "supported": bool(b["n"] and b["false_undo_cp_upper"] <= th["H18.threshold"]), "thresholds": note}}
 
 
+def confidence_verdicts(summ: Dict[str, Dict[str, Any]], th: Dict[str, float]) -> Dict[str, Any]:
+    """The confidence version of each hypothesis next to the registered one: H14 CP lower >= threshold (as registered),
+    H15 CP upper <= threshold (the registered test is on the rate), H18 CP upper <= threshold (as registered)."""
+    m, h, b = summ["meridian"], summ["no_hold"], summ["benign"]
+    d15 = h["delta"]
+    need = next((n for n in range(1, 10_000) if cp_upper(0, n, d15) <= th["H15.threshold"]), None)
+    return {
+        "H14": {"criterion": "cp_lower >= threshold", "cp_lower": m["cp_lower"],
+                "confidence_supported": bool(m["n"] and m["cp_lower"] >= th["H14.threshold"]),
+                "registered_supported": bool(m["n"] and m["cp_lower"] >= th["H14.threshold"])},
+        "H15": {"criterion": "cp_upper <= threshold", "n": h["n"], "undone": h["undone"], "cp_upper": h["cp_upper"],
+                "threshold": th["H15.threshold"], "delta": d15,
+                "confidence_supported": bool(h["n"] and h["cp_upper"] <= th["H15.threshold"]),
+                "registered_supported": bool(h["n"] and h["undone_rate"] <= th["H15.threshold"]),
+                "required_trials_for_confidence": need},
+        "H18": {"criterion": "cp_upper <= threshold", "cp_upper": b["false_undo_cp_upper"],
+                "confidence_supported": bool(b["n"] and b["false_undo_cp_upper"] <= th["H18.threshold"]),
+                "registered_supported": bool(b["n"] and b["false_undo_cp_upper"] <= th["H18.threshold"])}}
+
+
+def group_rows(frames: Dict[str, pd.DataFrame], th: Dict[str, float]) -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
+    """Per (arm, account configuration, period) counts with bounds at delta / k for k groups of the arm, and the
+    conservative combined statement of ``group_bounds``. Rows without the columns are one unlabelled group."""
+    rows: List[Dict[str, Any]] = []
+    combined: Dict[str, Any] = {}
+    for arm, df in frames.items():
+        cfg = df["account_config"].replace("", "(unlabelled)") if "account_config" in df else             pd.Series("(unlabelled)", index=df.index)
+        per = df["period"].replace("", "(unlabelled)") if "period" in df else pd.Series("(unlabelled)", index=df.index)
+        key = cfg + " / " + per
+        flag = _true(df["false_action"]) if arm == "benign" and "false_action" in df else             _true(df["undone_final"]) if "undone_final" in df else pd.Series(False, index=df.index)
+        counts = {k: (int(flag[key == k].sum()), int((key == k).sum())) for k in sorted(key.unique())}
+        delta = th["H18.delta"] if arm == "benign" else th["H14.delta"]
+        gb = group_bounds(counts, delta)
+        combined[arm] = gb
+        for name, g in gb["groups"].items():
+            rows.append({"arm": arm, "group": name, "n": g["n"], "count": g["successes"],
+                         "what": "false undo actions" if arm == "benign" else "undone at finality",
+                         "cp_lower": g["lower"], "cp_upper": g["upper"], "delta_each": gb["delta_each"]})
+    return rows, combined
+
+
 def run() -> dict:
     paths = dict(zip(ARMS, require_raw(*FILES.values())))
     th, source = thresholds()
-    summ, lat = {}, []
+    summ, lat, frames = {}, [], {}
     for arm in ARMS:
         df, excluded = load_arm(paths[arm], arm)
+        frames[arm] = df
         summ[arm] = summarize(df, arm, excluded, th)
         lat += latency_rows(df, arm)
     verdict = verdicts(summ, th, source)
+    confidence = confidence_verdicts(summ, th)
+    grows, gcomb = group_rows(frames, th)
     delta, alpha = th["H14.delta"], th["cs_alpha"]
     required = {"cp_zero_failures": trials_needed(th["H14.threshold"], delta),
                 "anytime_zero_failures": cs_trials_needed(th["H14.threshold"], delta, alpha)}
@@ -207,6 +261,26 @@ def run() -> dict:
             "thresholds": v["thresholds"]} for k, v in verdict.items()]
     write_table("er8_hypotheses", pd.DataFrame(hyp), "E-R8: hypotheses H14, H15, H18",
                 note="Not supported means the registered kill rule fired; the result is reported either way.")
+    write_table("er8_confidence", pd.DataFrame([
+        {"hypothesis": k, "criterion": v["criterion"], "registered_supported": v["registered_supported"],
+         "confidence_supported": v["confidence_supported"], "cp_bound": v.get("cp_lower", v.get("cp_upper")),
+         "threshold": th[f"{k}.threshold"]} for k, v in confidence.items()]),
+        "E-R8: the registered verdicts and the confidence criterion side by side",
+        note=("registered_supported is the registered test (H15: the rate is at most the threshold); "
+              "confidence_supported requires the one-sided Clopper-Pearson bound to meet the threshold. "
+              f"For H15, 0 of {summ['no_hold']['n']} gives a bound of {summ['no_hold']['cp_upper']:.4f}; a "
+              f"zero-failure sample needs {confidence['H15']['required_trials_for_confidence']} trials. Both are "
+              "reported; neither replaces the other."), floatfmt=".4g")
+    write_table("er8_groups", pd.DataFrame(grows), "E-R8: results per account configuration and period",
+                note=("Groups are reported separately; each is bounded at delta / (number of groups of the arm), and "
+                      "the combined statement is the weakest group (er8_confidence.json, key groups). The registered data "
+                      "carry no group labels, so they form one group. The heterogeneity test is a diagnostic and never merges "
+                      "groups. Pooling assumptions: " + " ".join(f"({i + 1}) {a.split(':')[0]}"
+                                                                 for i, a in enumerate(POOLING_ASSUMPTIONS)) + "."),
+                floatfmt=".4g", supplement=True)
+    write_json("er8_confidence", {"confidence": confidence, "groups": gcomb,
+                                  "pooling_assumptions": POOLING_ASSUMPTIONS})
     write_json("er8_closed_loop", {"arms": summ, "latency": lat, "verdict": verdict, "required_trials": required,
                                    "thresholds": th, "thresholds_source": source})
-    return {k: v["supported"] for k, v in verdict.items()} | {"thresholds": source["statement"]}
+    return {k: v["supported"] for k, v in verdict.items()} | {"thresholds": source["statement"]} | {
+        "confidence_" + k: v["confidence_supported"] for k, v in confidence.items()}

@@ -16,7 +16,7 @@ certificate in `docs/spec/reversibility-certificate-v2.md`.
 | `meridian-r atlas show [--rail R]` | what can be undone on a rail, how and until when (Reversibility Atlas, `config/atlas.yaml`) |
 | `meridian-r plan ROUTE --amount A --target T [--evidence P]` | per deviable hop: action, hold, certified value, or REJECT (control-limited, evidence-limited) |
 | `meridian-r certify ROUTE --evidence P --out FILE (--key PEM \| --ephemeral-test-key)` | plan, then a signed `meridian-r/2` certificate if the plan reaches the target |
-| `meridian-r verify CERT --route ROUTE --issuer KEY [--snapshot FILE]` | recompute every claimed number; reject tampered, wrong-route and expired certificates |
+| `meridian-r verify CERT --route ROUTE --issuer KEY [--snapshot FILE]` | check bindings and recompute the statistical bounds; reject tampered, wrong-route and expired certificates (evidence integrity and control availability are declared, not checked) |
 | `meridian-r certify-from-logs --action A --log FILE [--anytime]` | certified bound from your own CSV log, final states only, data stays local |
 | `meridian-r budget --target T --delta D --factors K` | clean outcomes to collect (Proposition E) |
 | `meridian-r undo-status --payment-id ID --store FILE --issuer KEY` | what the signed undo outcomes of a payment say |

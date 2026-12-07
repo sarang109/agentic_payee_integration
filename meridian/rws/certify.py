@@ -45,6 +45,17 @@ from scipy.stats import beta, fisher_exact, ks_2samp
 
 from .bounds import robust_quorum_box
 
+POOLING_ASSUMPTIONS = (
+    "identical-probability: every pooled source has the same per-trial undo probability for the context the "
+    "certificate names, so the pooled count is a sample from one Bernoulli(p) and the bound is a statement about p",
+    "independence-given-context: trials are independent given that context (no state shared between trials, such as "
+    "one account, one day or one rate-limit window, that moves the success probability together)",
+    "sampling-independent-of-outcomes: which trials were run, stopped, excluded or kept does not depend on what they "
+    "returned",
+    "diagnostic-only: the homogeneity tests (Fisher exact, Freeman-Halton, Kolmogorov-Smirnov) can reject the first "
+    "assumption; failing to reject does not establish it or the second, and their power at a few hundred trials per "
+    "source is low",
+)
 POOL_MC_DRAWS = 20_000      # Monte Carlo tables for the homogeneity test with three or more sources
 POOL_MC_SEED = 20261204     # fixed, so a pooling decision is reproducible
 
@@ -179,13 +190,16 @@ def budget(target: float, delta: float, factors: int = 1) -> Budget:
 
 @dataclass(frozen=True)
 class Pooled:
-    """Pooled counts and the homogeneity check behind them (Proposition E iv)."""
+    """Pooled counts and the homogeneity check behind them (Proposition E iv). ``assumptions`` states what a pooled
+    bound rests on; the p-value is a diagnostic of one of them (a rejection is a reason not to pool), not evidence for
+    any of them."""
     successes: int
     n: int
     homogeneity_p: float           # smallest p-value of the tests run (1.0 for a single source)
     homogeneous: bool              # no test rejected at the pre-specified level
     test: str                      # which tests were run
     sources: Dict[str, Tuple[int, int]]
+    assumptions: Tuple[str, ...] = POOLING_ASSUMPTIONS    # what pooling assumes; the tests are diagnostics of the first
 
 
 def _log_table_prob(s: np.ndarray, ns: np.ndarray) -> np.ndarray:
@@ -215,7 +229,9 @@ def pool(sources: Mapping[str, Tuple[int, int]], latencies: Optional[Mapping[str
 
     ``homogeneous`` is False when any p-value is below ``alpha``. Not rejecting
     does not show exchangeability: pooling stays an assumption the certificate
-    records, and the pooled and unpooled certificates are reported together."""
+    records (``Pooled.assumptions`` lists what it is), and the pooled and
+    unpooled certificates are reported together. The tests are diagnostics:
+    they never make pooling valid, they can only argue against it."""
     if not 0 < alpha < 1:
         raise ValueError("alpha must be in (0, 1)")
     if not sources:
@@ -258,6 +274,124 @@ def pool(sources: Mapping[str, Tuple[int, int]], latencies: Optional[Mapping[str
         tests.append("ks_2samp" if len(pairs) == 1 else "ks_2samp_pairwise_bonferroni")
     p = min(p_values)
     return Pooled(total_s, total_n, p, p >= alpha, "+".join(tests), clean)
+
+
+# ------------------------------------------------------------------ selection and confirmation
+
+@dataclass(frozen=True)
+class SamplingPlan:
+    """What was sampled and how a configuration was chosen, fixed before the confirmation data exist. Its identifier
+    (``plan_id``) goes into the evidence context and the certificate (``meridian-r/3``), so a bound names the plan it
+    came from.
+
+    ``candidates`` are the configurations considered (policies, holds, fallbacks, alphas); ``selection`` states the
+    rule that picks one from the development data alone; ``dev`` and ``confirm`` are the SHA-256 digests of the two
+    datasets, which must differ; ``groups`` are the (account configuration, period) cells the confirmation data were
+    collected in and are reported separately; ``delta`` is the confidence level of the confirmation bound."""
+
+    candidates: Tuple[str, ...]
+    selection: str
+    dev: str
+    confirm: str
+    delta: float
+    groups: Tuple[Tuple[str, str], ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.candidates or len(set(self.candidates)) != len(self.candidates):
+            raise ValueError("candidates must be non-empty and distinct")
+        if not self.selection.strip():
+            raise ValueError("the selection rule must be stated")
+        if self.dev == self.confirm:
+            raise ValueError("confirmation data must be a different dataset from the development data")
+        if not 0 < self.delta < 1:
+            raise ValueError("delta must be in (0, 1)")
+
+    def body(self) -> Dict[str, object]:
+        return {"v": "meridian-r/sampling-plan/1", "candidates": sorted(self.candidates), "selection": self.selection,
+                "dev": self.dev, "confirm": self.confirm, "delta": repr(self.delta),
+                "groups": [list(g) for g in sorted(self.groups)]}
+
+    @property
+    def plan_id(self) -> str:
+        from ..core.canon import digest
+        return "sp-" + digest(self.body())[:16]
+
+
+@dataclass(frozen=True)
+class Confirmed:
+    """The bound for the configuration chosen on development data, from independent confirmation data.
+
+    ``lower`` is the one-sided Clopper-Pearson lower bound at ``delta`` for the configuration selected from the
+    development data alone: valid because the confirmation data played no part in the choice. ``simultaneous_lower``
+    is the same bound at ``delta / m`` (Bonferroni over the ``m`` candidates): valid for whichever candidate is
+    named after looking at the confirmation data too. Report the second when the choice was not made before the
+    confirmation data were seen."""
+
+    selected: str
+    successes: int
+    n: int
+    delta: float
+    lower: float
+    upper: float
+    simultaneous_lower: float
+    n_candidates: int
+    dev_rate: float
+
+
+def select_on_dev(dev: Mapping[str, Tuple[int, int]], delta: float = 0.05) -> str:
+    """The candidate with the highest development lower bound (CP at ``delta``); ties go to the first name in sorted
+    order. A fixed rule, so a plan can state it before any data exist."""
+    if not dev:
+        raise ValueError("at least one candidate is needed")
+    for name, (s, n) in dev.items():
+        if int(s) != s or int(n) != n or not 0 <= s <= n or n < 1:
+            raise ValueError(f"candidate {name!r}: need integers 0 <= successes <= n and n >= 1")
+    return max(sorted(dev), key=lambda k: cp_lower(dev[k][0], dev[k][1], delta))
+
+
+def confirm_selected(dev: Mapping[str, Tuple[int, int]], confirm: Mapping[str, Tuple[int, int]], delta: float,
+                     selected: Optional[str] = None, plan: Optional[SamplingPlan] = None) -> Confirmed:
+    """Choose a candidate on ``dev`` (or take ``selected``, which must have been fixed before ``confirm`` existed)
+    and bound its success probability from ``confirm`` alone. Both datasets map candidate -> (successes, n); the
+    candidates must be the same. With a ``plan`` the plan's candidates, delta and dataset digests are checked."""
+    if not 0 < delta < 1:
+        raise ValueError("delta must be in (0, 1)")
+    if set(dev) != set(confirm):
+        raise ValueError("development and confirmation data must cover the same candidates")
+    if plan is not None and (set(plan.candidates) != set(dev) or plan.delta != delta):
+        raise ValueError("the sampling plan does not match the candidates or the confidence level")
+    pick = selected if selected is not None else select_on_dev(dev, delta)
+    if pick not in dev:
+        raise ValueError(f"selected candidate {pick!r} is not among the candidates")
+    s, n = confirm[pick]
+    if int(s) != s or int(n) != n or not 0 <= s <= n or n < 1:
+        raise ValueError("confirmation counts must be integers with 0 <= successes <= n and n >= 1")
+    m = len(dev)
+    ds, dn = dev[pick]
+    return Confirmed(pick, int(s), int(n), delta, cp_lower(s, n, delta), cp_upper(s, n, delta),
+                     cp_lower(s, n, delta / m), m, ds / dn)
+
+
+def group_bounds(groups: Mapping[str, Tuple[int, int]], delta: float) -> Dict[str, object]:
+    """Per-group Clopper-Pearson bounds and a conservative combined statement. Each of the ``k`` groups is bounded at
+    ``delta / k`` (Bonferroni), so the statement that every group's probability is at least the smallest lower bound
+    holds with confidence ``1 - delta``. The combined statement is the weakest group, not a pooled estimate; whether
+    the groups differ is a separate diagnostic (``pool``), reported but never used to merge them."""
+    if not groups:
+        raise ValueError("at least one group is needed")
+    k = len(groups)
+    rows = {}
+    for name in sorted(groups):
+        s, n = groups[name]
+        if int(s) != s or int(n) != n or not 0 <= s <= n or n < 1:
+            raise ValueError(f"group {name!r}: need integers 0 <= successes <= n and n >= 1")
+        rows[name] = {"successes": int(s), "n": int(n), "lower": cp_lower(s, n, delta / k),
+                      "upper": cp_upper(s, n, delta / k)}
+    diag = pool({k_: (int(v[0]), int(v[1])) for k_, v in groups.items()}) if k > 1 else None
+    return {"delta": delta, "delta_each": delta / k, "groups": rows,
+            "min_lower": min(r["lower"] for r in rows.values()), "max_upper": max(r["upper"] for r in rows.values()),
+            "heterogeneity_p": None if diag is None else diag.homogeneity_p,
+            "heterogeneity_test": None if diag is None else diag.test}
 
 
 def with_fallback(p_first: float, p_fallback_given_first_failed: float) -> float:

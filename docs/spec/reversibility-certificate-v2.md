@@ -14,8 +14,10 @@ statements are proved in `docs/paper2/proofs.md` (T5, Proposition E, T6).
 
 Before an agent releases a payment, a certificate states, per hop of the payment route, which action can still
 undo a diversion, until when, after what hold, and with what lower confidence bound on the probability that the
-undo succeeds at finality. A verifier recomputes every claimed number from the recorded evidence, so an issuer
-that signs an inflated number is detected, not trusted. The certificate can be revoked, and a revocation is
+undo succeeds at finality. A verifier checks the bindings and recomputes the statistical bounds from the recorded evidence, so an issuer
+that signs an inflated bound is detected, not trusted. It does not check that the evidence is real, that the
+declared control (hold, payout schedule, observers) is available, or the operational assumptions the bound rests on
+(Sections 10 and 11). The certificate can be revoked, and a revocation is
 checkable offline from a signed snapshot.
 
 A certificate is a statement about a route manifest and about measured undo outcomes. It is not a guarantee that

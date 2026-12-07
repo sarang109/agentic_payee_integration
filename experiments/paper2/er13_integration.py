@@ -8,7 +8,8 @@ fetch is an in-memory lookup, so network time is not included). It reports
   * sizes, in bytes of the canonical JSON: the object without the extension, with it, and the difference
     (deterministic);
   * latencies, medians of repeated runs: issuing the certificate, building the binding, and the receiver's gate
-    (credential-provider check for AP2 and ACP, agent-side decision for x402), which recomputes every bound and
+    (credential-provider check for AP2 and ACP, agent-side decision for x402), which recomputes each statistical
+    bound and
     checks a status snapshot (machine-dependent);
   * the tool round trip: the three MCP tools called in process, and, when the optional ``mcp`` package is importable,
     through a real stdio ``serve-mcp`` process (otherwise ``mcp: not available`` is recorded, nothing is estimated).
@@ -221,7 +222,8 @@ def run() -> dict:
     proto = [r for n in HOPS for r in _protocol_rows(n, reps)]
     iv = _issue_verify_rows(reps)
     tools, mcp_available = _tool_rows(reps)
-    note_t = (f"Median of {reps} runs; Ed25519; the gate recomputes every per-hop bound and checks a status snapshot. "
+    note_t = (f"Median of {reps} runs; Ed25519; the gate recomputes each per-hop statistical bound and checks a "
+              f"status snapshot. "
               "Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory "
               "lookup, so network time is not included.")
     sizes = pd.DataFrame([{k: r[k] for k in ("protocol", "hops", "form", "certificate_bytes", "object_bytes",

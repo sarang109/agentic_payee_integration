@@ -3,10 +3,10 @@
     "python": "3.12.0",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "machine": "arm64",
-    "git": "38d6da7446b7019dbc6772e6a6aa7bb00a11f46b",
+    "git": "bb23ae525c2baa9f6cbabbfe80ea2facf0bd35ae",
     "seed": 7,
     "quick": false,
-    "time_utc": "2026-12-07T21:25:51Z",
+    "time_utc": "2026-12-07T22:01:51Z",
     "numpy": "2.5.3",
     "scipy": "1.18.1",
     "pandas": "3.0.6",
@@ -67,7 +67,7 @@
           "measured (Base Sepolia RPCs)"
         ]
       },
-      "seconds": 6.7
+      "seconds": 6.8
     },
     "er5_escrow": {
       "state": "ok",
@@ -111,7 +111,10 @@
         "H14": true,
         "H15": true,
         "H18": true,
-        "thresholds": "thresholds from Amendment 2"
+        "thresholds": "thresholds from Amendment 2",
+        "confidence_H14": true,
+        "confidence_H15": false,
+        "confidence_H18": true
       },
       "seconds": 0.0
     },
@@ -164,7 +167,7 @@
           "cells.psp_token.refund.scenarios.refund_async_fail"
         ]
       },
-      "seconds": 0.1
+      "seconds": 0.0
     },
     "er13_integration": {
       "state": "ok",
@@ -186,6 +189,23 @@
         "refuted_claims": 12
       },
       "seconds": 0.1
+    },
+    "er15_adversarial_matrix": {
+      "state": "ok",
+      "result": {
+        "seeds": 200,
+        "full_violations": 0,
+        "ablation_violations": {
+          "no_finality_tracking": 400,
+          "no_fallback": 0,
+          "one_observer": 0,
+          "no_compat_checks": 0
+        },
+        "drift_uncovered_without_check": 2000,
+        "drift_uncovered_with_check": 0,
+        "processor_observed": "absent"
+      },
+      "seconds": 4.6
     }
   },
   "files": [
@@ -371,13 +391,18 @@
     },
     {
       "path": "results/paper2/derived/er13_integration.json",
-      "sha256": "bb62c0063a303388b3cd947276b2deacc64fd4e41a22b99243c0dc9155e55703",
-      "bytes": 9928
+      "sha256": "9677361a26e8f684136335b3b1da269b4b9da054bb4ed7ed4a1f73952d473813",
+      "bytes": 9929
     },
     {
       "path": "results/paper2/derived/er14_policies.json",
       "sha256": "6af43fca7f000f927cf703e0aa0495112a9b797007c03b5c6a7bcb665110ac34",
       "bytes": 580
+    },
+    {
+      "path": "results/paper2/derived/er15_adversarial_matrix.json",
+      "sha256": "b9441a3dd7335fde424676c37d503cd5cde959fc842665fe25b42aae98d84ee3",
+      "bytes": 288
     },
     {
       "path": "results/paper2/derived/er1_actions.json",
@@ -411,13 +436,18 @@
     },
     {
       "path": "results/paper2/derived/er7_certificate.json",
-      "sha256": "ad2e63581f923ebce42e9f8acb985c618a7a54353ff480ff44159fca846fcef8",
-      "bytes": 2185
+      "sha256": "61a3c9337ba4a5303e9fe1077f2f07309807a837ecc98c64fd1decbb2d7453de",
+      "bytes": 2188
     },
     {
       "path": "results/paper2/derived/er8_closed_loop.json",
       "sha256": "9beeb08c623b65dae9061468cd6eedd25bac89ffc1e2fb53b23a5def930ad59d",
       "bytes": 5927
+    },
+    {
+      "path": "results/paper2/derived/er8_confidence.json",
+      "sha256": "2736cb76be265d74a37f6b6c8f6da925c2ba1fedbac97925f978afae9192ffbe",
+      "bytes": 2680
     },
     {
       "path": "results/paper2/derived/er9_card_observers.json",
@@ -501,23 +531,23 @@
     },
     {
       "path": "results/paper2/tables/er13_issue_verify.csv",
-      "sha256": "318b50f9762397fd34f126d277fb756512c118078270736a72de16c6665590f9",
+      "sha256": "d5a643f222e43adccdc6f4a4a2b6cbfd3353aaebee1dde0a634258c1ef2983ed",
       "bytes": 119
     },
     {
       "path": "results/paper2/tables/er13_issue_verify.md",
-      "sha256": "648900bb636ae2dae3e2fc5fd382545427cad71b811b8d0c7311e13e9da2e246",
-      "bytes": 659
+      "sha256": "55271e55b04b45506d9bc45a5d84e3ddae277e7672a859c40093ddb499757366",
+      "bytes": 670
     },
     {
       "path": "results/paper2/tables/er13_latency.csv",
-      "sha256": "130e3f61b607e7959217071dbdb11c63e25ad64f80ea0eef43db8b56b08add1a",
+      "sha256": "4b9219e44eac9bdfde440ba40ce04523ecb17711b30551637bf989679bda663e",
       "bytes": 576
     },
     {
       "path": "results/paper2/tables/er13_latency.md",
-      "sha256": "03abf2cb20ea5ed787c10ffb368d12f3dc55a2d807e216c9afdc30dbed4cfb8b",
-      "bytes": 1811
+      "sha256": "5376e18ed0824006ce939566d8864c54e8f6ee139e235e3043d54785aa3bf26a",
+      "bytes": 1822
     },
     {
       "path": "results/paper2/tables/er13_sizes.csv",
@@ -531,12 +561,12 @@
     },
     {
       "path": "results/paper2/tables/er13_tools.csv",
-      "sha256": "4c1d19befcb0028a6d49675e4216883fd946cf852544bdb599853919f8b21b98",
-      "bytes": 224
+      "sha256": "cc9f77b7a4bb3c625c96e30d5e93c46261bc5080006fd716b27a6f212938c8c5",
+      "bytes": 225
     },
     {
       "path": "results/paper2/tables/er13_tools.md",
-      "sha256": "a020a69a5381f61599e3b7a04f7c3b555eb057cc49a07b7767283966c35bfbeb",
+      "sha256": "6813e3bc86712c1fc142cc5da037e64273ccfc0ba7fbf67a21550856538b4436",
       "bytes": 673
     },
     {
@@ -568,6 +598,36 @@
       "path": "results/paper2/tables/er14_frozen.md",
       "sha256": "f0e8d7d0cbd568c4377cf1bba3b8642a630e76f3927f2940aed6cf2f09f8cd0d",
       "bytes": 1419
+    },
+    {
+      "path": "results/paper2/tables/er15_drift.csv",
+      "sha256": "5ce0bced2784edd5725024538705edd4deb145661f9425b7ff7eb7137275f1c9",
+      "bytes": 232
+    },
+    {
+      "path": "results/paper2/tables/er15_drift.md",
+      "sha256": "7d8795cff886e686ea3263721c93b98c460e49c38da38f16eb87dff559be85d3",
+      "bytes": 1070
+    },
+    {
+      "path": "results/paper2/tables/er15_matrix.csv",
+      "sha256": "912fc34d08605524ee2f08dc69c4346e72f9ef0228a1682ea79d22093ef63d94",
+      "bytes": 3626
+    },
+    {
+      "path": "results/paper2/tables/er15_matrix.md",
+      "sha256": "910bda0356ed8d4e41bee0125503fc823728a746125ee16061eb4679a0901fa3",
+      "bytes": 12000
+    },
+    {
+      "path": "results/paper2/tables/er15_properties.csv",
+      "sha256": "e36d228988f9211d66c493ac881aa85841a894a3ffa8ac5efff0adc6126adb43",
+      "bytes": 262
+    },
+    {
+      "path": "results/paper2/tables/er15_properties.md",
+      "sha256": "16203a59fc2ac73b5240b33ba1b077107674f54f232acd932678d7c72e5aa519",
+      "bytes": 1430
     },
     {
       "path": "results/paper2/tables/er1_actions.csv",
@@ -711,13 +771,13 @@
     },
     {
       "path": "results/paper2/tables/er7_certificate.csv",
-      "sha256": "e12a65cd718c7e9e14c31592caf3b59528ee5d7acb2f034f6e20ad0f8b64ea80",
-      "bytes": 728
+      "sha256": "d1e485e4012b7eb1816695abc09dafbce7446ce2410130adc2147ed762dd78dc",
+      "bytes": 731
     },
     {
       "path": "results/paper2/tables/er7_certificate.md",
-      "sha256": "a35db5e65b75301cdcbc240f63afac0e0a8272791d9babebddbd8283c1ad286d",
-      "bytes": 1334
+      "sha256": "ea7a7e2c20d78dc9eb6d4947c5c152cdbf06ad923cae2f24e3de4fdfdb8eb3ae",
+      "bytes": 1345
     },
     {
       "path": "results/paper2/tables/er8_closed_loop.csv",
@@ -728,6 +788,16 @@
       "path": "results/paper2/tables/er8_closed_loop.md",
       "sha256": "4afab22194bbc13f09c037bcfe3450da6e304242df9b4bbeb366d99a1f55630a",
       "bytes": 1389
+    },
+    {
+      "path": "results/paper2/tables/er8_confidence.csv",
+      "sha256": "5ed852802b688e7beea850f1e17d1bdb11746000f6a6cac2596aa442c82090af",
+      "bytes": 266
+    },
+    {
+      "path": "results/paper2/tables/er8_confidence.md",
+      "sha256": "05a66f3bfc0ed0fe56e63f52961d2458c7e7fe450069315945794d56dd9291bb",
+      "bytes": 971
     },
     {
       "path": "results/paper2/tables/er8_hypotheses.csv",
@@ -838,6 +908,16 @@
       "path": "results/paper2/tables/supplement/er5_escrow_documented_phi.md",
       "sha256": "e85ef6f61a9188b8c9926aeba9404d3970aca017c54fe780f1d4db492b8d69a7",
       "bytes": 58243
+    },
+    {
+      "path": "results/paper2/tables/supplement/er8_groups.csv",
+      "sha256": "a4f054d76b1519bc854e8fe0e1e72b8266d1826a16b4ed98867e8a3e559fe6ac",
+      "bytes": 323
+    },
+    {
+      "path": "results/paper2/tables/supplement/er8_groups.md",
+      "sha256": "74312a9e12ca6be33e05bbf60f7dc3e5e01732de4d5264ed066c5ee55b842171",
+      "bytes": 1102
     },
     {
       "path": "results/paper2/tables/supplement/er9_clock.csv",

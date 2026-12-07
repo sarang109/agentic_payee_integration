@@ -5,7 +5,8 @@ Commands (every one except ``serve-mcp`` works offline and needs no optional dep
     atlas show [--rail R]               what can be undone on a rail (the Reversibility Atlas)
     plan ROUTE [--amount A --target T]  per deviable hop: action, hold, certified value, or REJECT
     certify ROUTE --evidence P --out F  plan, then sign a meridian-r/2 certificate if the plan reaches the target
-    verify CERT --route ROUTE --issuer K  recompute every claimed number against the route manifest
+    verify CERT --route ROUTE --issuer K  check bindings, recompute the statistical bounds (evidence and
+                                        control availability are declared, not checked)
     certify-from-logs --action A --log F  certified bound from your own CSV log (final states only; stays local)
     budget --target T --delta D --factors K  clean outcomes to collect (Proposition E)
     undo-status --payment-id P --store F --issuer K  what the signed undo outcomes of a payment say

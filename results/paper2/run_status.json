@@ -50,7 +50,7 @@
         "measured (Base Sepolia RPCs)"
       ]
     },
-    "seconds": 6.7
+    "seconds": 6.8
   },
   "er5_escrow": {
     "state": "ok",
@@ -94,7 +94,10 @@
       "H14": true,
       "H15": true,
       "H18": true,
-      "thresholds": "thresholds from Amendment 2"
+      "thresholds": "thresholds from Amendment 2",
+      "confidence_H14": true,
+      "confidence_H15": false,
+      "confidence_H18": true
     },
     "seconds": 0.0
   },
@@ -147,7 +150,7 @@
         "cells.psp_token.refund.scenarios.refund_async_fail"
       ]
     },
-    "seconds": 0.1
+    "seconds": 0.0
   },
   "er13_integration": {
     "state": "ok",
@@ -169,5 +172,22 @@
       "refuted_claims": 12
     },
     "seconds": 0.1
+  },
+  "er15_adversarial_matrix": {
+    "state": "ok",
+    "result": {
+      "seeds": 200,
+      "full_violations": 0,
+      "ablation_violations": {
+        "no_finality_tracking": 400,
+        "no_fallback": 0,
+        "one_observer": 0,
+        "no_compat_checks": 0
+      },
+      "drift_uncovered_without_check": 2000,
+      "drift_uncovered_with_check": 0,
+      "processor_observed": "absent"
+    },
+    "seconds": 4.6
   }
 }

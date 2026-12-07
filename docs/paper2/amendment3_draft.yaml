@@ -1,0 +1,105 @@
+# DRAFT of Amendment 3 to the Paper 2 registration. NOT LOCKED, NOT IN FORCE.
+#
+# This file is deliberately outside preregistration/: experiments/prereg.py treats every
+# preregistration/paper2_amendment*.yaml as an amendment that must be locked, so an unlocked draft placed there would
+# make the registration report "not locked". To adopt it: review it, settle every value marked `confirm`, copy it to
+# preregistration/paper2_amendment3.yaml, set the date, and lock it (python -m experiments.prereg lock-p2-amendment 3).
+# Nothing in it is run as a registered campaign before that. Pilot data (results/paper2/pilot, never reported) were used
+# only to confirm behaviour of the processor and of the harness.
+
+amendment: 3
+date: confirm
+amends: preregistration/paper2.yaml
+builds_on: preregistration/paper2_amendment2.yaml          # Amendments 1 and 2 and their locks stay in force and unchanged
+
+reason: >
+  A review of the Amendment 2 evidence found it supports a narrower claim than its wording suggests: detection was
+  assisted (the harness handed the observers the transfer), the only control was automatic payouts, certificates were
+  not tied to the configuration of execution, fault handling was tested on fakes, and the H15 verdict is a rate, not a
+  confidence statement. This amendment registers campaigns that test those points. It changes no registered
+  hypothesis, threshold or analysis: H14 to H18 stand and their results are reported as they are.
+
+what_was_known_before_writing:
+  exploratory: >
+    E-R14 (policy comparison on the assisted E-R8 timings, replay evaluator) and E-R15 (the simulated adversarial
+    matrix) were run on the repository's own data and fixtures; they are exploratory and labelled so.
+  pilots: >
+    Independent discovery (the six attack cases and a boundary case), the real hold game and the processor-observed
+    adversarial scenarios were piloted on Stripe test mode in small numbers to confirm API behaviour (for example that
+    a charge funds transfers only up to its amount and that a transfer naming a charge cannot set its own group). Pilot
+    rows are not reported.
+
+confidence_criterion:
+  H15_registered: undone rate <= 0.05 (unchanged; 0 of 50 meets it)
+  H15_confidence: one-sided 95% Clopper-Pearson upper bound <= 0.05 (0 of 50 gives 0.0582 and does not meet it)
+  rule: every hypothesis below is reported with both the descriptive and the confidence criterion; neither replaces the other
+
+hypotheses:
+  H19:
+    statement: >
+      Separate confirmation of the no_hold control: undone at finality is at most 0.05 with the one-sided 95%
+      Clopper-Pearson upper bound.
+    threshold: 0.05
+    delta: 0.05
+    n: 60                    # zero recoveries at n = 60 give an upper bound of 0.0487; n = 59 gives 0.0495
+    kill_rule: Not supported if the upper bound exceeds 0.05. The 50 trials of E-R8 are not pooled with these.
+  H20:
+    statement: >
+      Independent discovery: for each attack case, the diversion is found from the ledger and read access alone and
+      undone at finality, with the one-sided Clopper-Pearson lower bound at or above the threshold in every group.
+    cases: [omit_metadata, wrong_metadata, partial, decoy, delayed_events]
+    boundary_cases_reported_not_tested: [uncontrolled, unlinked]     # outside control, or attributable only when one payment is open
+    threshold: confirm       # 0.99 as in H14 needs 299 clean trials per cell at delta 0.05, 368 at delta/2, 437 at delta/4
+    delta: 0.05              # split across the groups below (Bonferroni)
+    n_per_case_per_group: confirm
+    kill_rule: Not supported for a case if any group's lower bound is below the threshold. Decoys reversed and unattributed reversals are failures of safety and reported separately (must be 0).
+  H21:
+    statement: >
+      Matched-control policies: fixed hold, empirical hold and MERIDIAN-R under the same control, observers, permissions
+      and fault schedule, with parameters frozen on development data. MERIDIAN-R makes no claim its confirmation data
+      do not support, and recovers at least as much as the fixed hold with a hold no longer, or declines the route.
+    policies: [fixed, empirical, meridian-r]          # the oracle is a reference of the replay and is not run
+    frozen_policy_digests: confirm                    # E-R14's freeze() digests, pinned before the confirmation data exist
+    metrics: [recovered_value, residual_exposure, hold_s_and_value_weighted_cost, unnecessary_intervention_on_benign, unresolved, unsupported_claims]
+    n_per_policy_per_delay: confirm
+    kill_rule: >
+      Not supported if MERIDIAN-R states a reversibility at its hold that the confirmation data refute (one-sided
+      bound below the claim), or if it recovers less than the fixed hold with a longer hold. Not required: that
+      MERIDIAN-R wins every metric.
+  H22:
+    statement: >
+      Adversarial execution, processor-observed: in every scenario of stripe_adversarial.py the full configuration keeps
+      the properties (no fabricated detection, no duplicate reversal, a signed undone only when the funds are back, the
+      residual reported exactly, the outcome verifies).
+    scenarios: [suppress_fastest, both_unavailable, duplicate_events, timeout_after_effect, restart_after_request, partial_reversal, first_action_fails, provisional_fails, benign_lookalike]
+    n_per_scenario: confirm  # 59 trials with no violation give a violation-rate upper bound of 0.0495
+    kill_rule: Not supported for a scenario if any trial violates a property. The simulated matrix (E-R15) is reported separately and is not pooled with these rows.
+
+groups:
+  account_configs: confirm   # at least two connected-account pairs, recorded in account_config
+  periods: confirm           # at least two collection days, recorded in period
+  reporting: >
+    Each (account configuration, period) cell is reported separately with its own counts and bounds at delta divided by
+    the number of cells. The combined statement is the weakest cell. A heterogeneity diagnostic is reported and never
+    used to merge cells.
+
+analysis:
+  pooling: >
+    Not used across cells. Where counts of one context are pooled the assumptions are those of certify.POOLING_ASSUMPTIONS
+    (identical probability, independence given the context, sampling independent of outcomes); Fisher, Freeman-Halton and
+    Kolmogorov-Smirnov are diagnostics, not evidence for them.
+  selection: >
+    Holds, fallbacks and alpha are chosen on development data only (the Amendment 2 collection and the pilots) by the
+    stated rule, and bounded on confirmation data collected afterwards with a SamplingPlan (certify.SamplingPlan,
+    certify.confirm_selected). A bound on a configuration named after seeing the confirmation data uses the Bonferroni
+    version over the candidates.
+  anytime_valid: >
+    The anytime-valid bound is not a guarantee of the current or a future probability once conditions change; the
+    rolling window of the revocation monitor is a heuristic. Both statements stay in every output that uses them.
+
+protocol:
+  discovery: independent       # stripe_closed_loop.py --discovery independent --attack CASE
+  hold_game: scaled seconds    # stripe_policy_compare.py; state machines of a test-mode transfer and payout do not depend on duration
+  adversarial: stripe_adversarial.py (processor-observed) next to faults.py / er15 (simulated, separate tables)
+  exclusions: setup errors (no transfer made) are excluded, counted and reported; no optional stopping and no extension beyond n
+  safety: test keys and test-mode accounts only; no live money

@@ -41,6 +41,23 @@ Each item states what the evidence does not show. They are written to be used in
 - **The observers are not independent of each other.** Both are Stripe APIs. The Events API poller reported first in
   all 299 trials (median 0.14 s after the transfer; the object poller 1.2 s), so detection effectively rested on one
   observer. The unit tests cover the case where it is suppressed; the data do not.
+- **H15 is a descriptive criterion.** The registered test is that the rate of undone at finality is at most 0.05;
+  0 of 50 meets it. As a confidence statement it does not: the one-sided Clopper-Pearson upper bound for 0 of 50 is
+  0.0582, above 0.05 (59 clean trials are needed for 0.0495). Both are reported side by side (`er8_confidence`); the
+  registered result is not changed. A separate 60-trial confirmation is proposed in the draft Amendment 3. The
+  contrast with manual payouts also mostly shows what manual payouts are; matched-control policies (E-R14) compare
+  holds that share the same control.
+- **Pooling and selection.** Pooled counts are a bound on one common probability only if the sources share it, the
+  trials are independent given the context and the trials were not selected by their outcomes; the Fisher and
+  Kolmogorov-Smirnov tests are diagnostics that can reject, not evidence that the assumptions hold. The hold,
+  fallback and alpha were chosen on data that are also used to report; a bound on a selected configuration needs
+  independent confirmation data (`certify.confirm_selected`), which the registered runs do not have. The rolling
+  window of the revocation monitor is a heuristic with no guarantee, unlike the anytime-valid bound.
+- **A refund can fail after it looks successful.** Stripe documents that refund failures arrive later, by the
+  `refund.failed` event, and that the money then returns to the balance
+  (<https://docs.stripe.com/refunds>, read 2026-12-07). The loop follows an action to its finality horizon for this
+  reason; a failure later than the measured horizon (139.9 s in test mode) would be missed, and the horizon is part
+  of the evidence context.
 - **Anytime-valid bound.** At n = 299 the anytime-valid bound is 0.985, below the registered 0.99; it is reported
   for comparison and needs 472 clean outcomes to reach 0.99.
 

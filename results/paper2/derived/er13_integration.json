@@ -3,29 +3,29 @@
     {
       "certificate_bytes": 1130,
       "hops": 1,
-      "issue_ms_median": 0.1192,
-      "verify_ms_median": 0.2195
+      "issue_ms_median": 0.1209,
+      "verify_ms_median": 0.3148
     },
     {
       "certificate_bytes": 1537,
       "hops": 2,
-      "issue_ms_median": 0.1583,
-      "verify_ms_median": 0.2467
+      "issue_ms_median": 0.1607,
+      "verify_ms_median": 0.3498
     },
     {
       "certificate_bytes": 2353,
       "hops": 4,
-      "issue_ms_median": 0.2321,
-      "verify_ms_median": 0.3254
+      "issue_ms_median": 0.2343,
+      "verify_ms_median": 0.4237
     }
   ],
   "mcp": "not available",
   "protocol_timings": [
     {
-      "binding_ms_median": 0.0102,
+      "binding_ms_median": 0.0098,
       "certificate_bytes": 1109,
       "form": "embedded",
-      "gate_ms_median": 0.239,
+      "gate_ms_median": 0.2393,
       "hops": 1,
       "object_bytes": 353,
       "object_with_extension_bytes": 1625,
@@ -36,7 +36,7 @@
       "binding_ms_median": 0.0098,
       "certificate_bytes": 1109,
       "form": "embedded",
-      "gate_ms_median": 0.2345,
+      "gate_ms_median": 0.2352,
       "hops": 1,
       "object_bytes": 330,
       "object_with_extension_bytes": 1623,
@@ -44,10 +44,10 @@
       "protocol": "x402"
     },
     {
-      "binding_ms_median": 0.0103,
+      "binding_ms_median": 0.0102,
       "certificate_bytes": 1109,
       "form": "embedded",
-      "gate_ms_median": 0.2409,
+      "gate_ms_median": 0.2341,
       "hops": 1,
       "object_bytes": 484,
       "object_with_extension_bytes": 1868,
@@ -55,10 +55,10 @@
       "protocol": "acp"
     },
     {
-      "binding_ms_median": 0.0118,
+      "binding_ms_median": 0.0098,
       "certificate_bytes": 1109,
       "form": "hash+url",
-      "gate_ms_median": 0.2297,
+      "gate_ms_median": 0.2272,
       "hops": 1,
       "object_bytes": 353,
       "object_with_extension_bytes": 501,
@@ -66,10 +66,10 @@
       "protocol": "ap2"
     },
     {
-      "binding_ms_median": 0.01,
+      "binding_ms_median": 0.0098,
       "certificate_bytes": 1109,
       "form": "hash+url",
-      "gate_ms_median": 0.2269,
+      "gate_ms_median": 0.2315,
       "hops": 1,
       "object_bytes": 330,
       "object_with_extension_bytes": 499,
@@ -80,7 +80,7 @@
       "binding_ms_median": 0.0098,
       "certificate_bytes": 1109,
       "form": "hash+url",
-      "gate_ms_median": 0.2584,
+      "gate_ms_median": 0.3262,
       "hops": 1,
       "object_bytes": 484,
       "object_with_extension_bytes": 744,
@@ -88,10 +88,10 @@
       "protocol": "acp"
     },
     {
-      "binding_ms_median": 0.0132,
+      "binding_ms_median": 0.0135,
       "certificate_bytes": 1516,
       "form": "embedded",
-      "gate_ms_median": 0.2716,
+      "gate_ms_median": 0.3702,
       "hops": 2,
       "object_bytes": 353,
       "object_with_extension_bytes": 2032,
@@ -99,10 +99,10 @@
       "protocol": "ap2"
     },
     {
-      "binding_ms_median": 0.0133,
+      "binding_ms_median": 0.0135,
       "certificate_bytes": 1516,
       "form": "embedded",
-      "gate_ms_median": 0.2796,
+      "gate_ms_median": 0.3683,
       "hops": 2,
       "object_bytes": 330,
       "object_with_extension_bytes": 2030,
@@ -110,10 +110,10 @@
       "protocol": "x402"
     },
     {
-      "binding_ms_median": 0.0135,
+      "binding_ms_median": 0.0134,
       "certificate_bytes": 1516,
       "form": "embedded",
-      "gate_ms_median": 0.279,
+      "gate_ms_median": 0.2747,
       "hops": 2,
       "object_bytes": 484,
       "object_with_extension_bytes": 2275,
@@ -121,10 +121,10 @@
       "protocol": "acp"
     },
     {
-      "binding_ms_median": 0.0131,
+      "binding_ms_median": 0.0135,
       "certificate_bytes": 1516,
       "form": "hash+url",
-      "gate_ms_median": 0.2728,
+      "gate_ms_median": 0.3621,
       "hops": 2,
       "object_bytes": 353,
       "object_with_extension_bytes": 501,
@@ -132,10 +132,10 @@
       "protocol": "ap2"
     },
     {
-      "binding_ms_median": 0.0137,
+      "binding_ms_median": 0.0135,
       "certificate_bytes": 1516,
       "form": "hash+url",
-      "gate_ms_median": 0.2808,
+      "gate_ms_median": 0.3703,
       "hops": 2,
       "object_bytes": 330,
       "object_with_extension_bytes": 499,
@@ -143,10 +143,10 @@
       "protocol": "x402"
     },
     {
-      "binding_ms_median": 0.0132,
+      "binding_ms_median": 0.0135,
       "certificate_bytes": 1516,
       "form": "hash+url",
-      "gate_ms_median": 0.2774,
+      "gate_ms_median": 0.268,
       "hops": 2,
       "object_bytes": 484,
       "object_with_extension_bytes": 744,
@@ -154,10 +154,10 @@
       "protocol": "acp"
     },
     {
-      "binding_ms_median": 0.0202,
+      "binding_ms_median": 0.0204,
       "certificate_bytes": 2332,
       "form": "embedded",
-      "gate_ms_median": 0.3597,
+      "gate_ms_median": 0.3572,
       "hops": 4,
       "object_bytes": 353,
       "object_with_extension_bytes": 2848,
@@ -165,10 +165,10 @@
       "protocol": "ap2"
     },
     {
-      "binding_ms_median": 0.0203,
+      "binding_ms_median": 0.0206,
       "certificate_bytes": 2332,
       "form": "embedded",
-      "gate_ms_median": 0.3575,
+      "gate_ms_median": 0.3569,
       "hops": 4,
       "object_bytes": 330,
       "object_with_extension_bytes": 2846,
@@ -176,10 +176,10 @@
       "protocol": "x402"
     },
     {
-      "binding_ms_median": 0.0201,
+      "binding_ms_median": 0.0199,
       "certificate_bytes": 2332,
       "form": "embedded",
-      "gate_ms_median": 0.3432,
+      "gate_ms_median": 0.3549,
       "hops": 4,
       "object_bytes": 484,
       "object_with_extension_bytes": 3091,
@@ -187,10 +187,10 @@
       "protocol": "acp"
     },
     {
-      "binding_ms_median": 0.0208,
+      "binding_ms_median": 0.0203,
       "certificate_bytes": 2332,
       "form": "hash+url",
-      "gate_ms_median": 0.4139,
+      "gate_ms_median": 0.353,
       "hops": 4,
       "object_bytes": 353,
       "object_with_extension_bytes": 501,
@@ -198,10 +198,10 @@
       "protocol": "ap2"
     },
     {
-      "binding_ms_median": 0.0197,
+      "binding_ms_median": 0.021,
       "certificate_bytes": 2332,
       "form": "hash+url",
-      "gate_ms_median": 0.3509,
+      "gate_ms_median": 0.374,
       "hops": 4,
       "object_bytes": 330,
       "object_with_extension_bytes": 499,
@@ -209,10 +209,10 @@
       "protocol": "x402"
     },
     {
-      "binding_ms_median": 0.0198,
+      "binding_ms_median": 0.0207,
       "certificate_bytes": 2332,
       "form": "hash+url",
-      "gate_ms_median": 0.3526,
+      "gate_ms_median": 0.4497,
       "hops": 4,
       "object_bytes": 484,
       "object_with_extension_bytes": 744,
@@ -387,17 +387,17 @@
   "timings_reproducible": false,
   "tools": [
     {
-      "in_process_ms_median": 87.706,
+      "in_process_ms_median": 87.7701,
       "mcp_stdio_ms_median": "mcp: not available",
       "tool": "plan_reversibility"
     },
     {
-      "in_process_ms_median": 1.5614,
+      "in_process_ms_median": 1.5609,
       "mcp_stdio_ms_median": "mcp: not available",
       "tool": "verify_certificate"
     },
     {
-      "in_process_ms_median": 0.1329,
+      "in_process_ms_median": 0.1279,
       "mcp_stdio_ms_median": "mcp: not available",
       "tool": "undo_status"
     },

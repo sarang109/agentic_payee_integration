@@ -1,6 +1,6 @@
 # MERIDIAN Paper 2 results (After Authorization, ACM TOPS)
 
-- Commit: `38d6da7446b7019dbc6772e6a6aa7bb00a11f46b`
+- Commit: `bb23ae525c2baa9f6cbabbfe80ea2facf0bd35ae`
 - Seed: 20261012; quick mode: False
 - Registration (preregistration/paper2.yaml): locked, unchanged
 
@@ -14,13 +14,14 @@
 | er6_adversary | ok | {"rows": 5} |
 | er7_certificate | ok | {"rows": 12} |
 | e6_rails_v2 | ok | {"rows": 44, "main_rows": 44} |
-| er8_closed_loop | ok | {"H14": true, "H15": true, "H18": true, "thresholds": "thresholds from Amendment 2"} |
+| er8_closed_loop | ok | {"H14": true, "H15": true, "H18": true, "thresholds": "thresholds from Amendment 2", "confidence_H14": true, "confidence_H15": false, "confidence_H18": true} |
 | er9_card_observers | ok | {"t_s": 1.0, "t_source": "amendment 2", "n": 500, "observers": ["events", "objects"], "H16": "rejected", "observed": 0.394, "independence": 0.392496} |
 | er10_escrow | skipped | missing measured input: results/paper2/raw/escrow_closed_loop.csv |
 | er11_anytime | ok | {"h17_margin": 1, "h17_window": 2000, "h17_revoke_within": 636, "max_cs_miscoverage": 0.0255, "h17_confirmed": false} |
 | er12_atlas | ok | {"atlas_version": "2026.12.0", "cells": {"measured": 10, "documented": 9, "assumed": 7, "unknown": 6}, "finality_from_derived": ["cells.card.refund.scenarios.refund_async_ok", "cells.card.refund.scenarios.refund_async_fail", "cells.psp_token.refund.scenarios.refund_async_ok", "cells.psp_token.refund |
 | er13_integration | ok | {"rows": 18, "mcp": "not available"} |
 | er14_policy_comparison | ok | {"n": 299, "digests": {"first_half": "7cd19c0c71e0a5ca", "all": "ca2fd65308c5123e"}, "unsupported_claims": 16, "refuted_claims": 12} |
+| er15_adversarial_matrix | ok | {"seeds": 200, "full_violations": 0, "ablation_violations": {"no_finality_tracking": 400, "no_fallback": 0, "one_observer": 0, "no_compat_checks": 0}, "drift_uncovered_without_check": 2000, "drift_uncovered_with_check": 0, "processor_observed": "absent"} |
 
 Inputs and provenance per field: `results/paper2/derived/profiles_used.json`.
 
@@ -171,37 +172,37 @@ Cell: unilateral (yes, no, cond.), window, p50 latency, successes/n, provenance.
 
 |   hops |   certificate_bytes |   issue_ms_median |   verify_ms_median |
 |-------:|--------------------:|------------------:|-------------------:|
-|      1 |                1130 |            0.1192 |             0.2195 |
-|      2 |                1537 |            0.1583 |             0.2467 |
-|      4 |                2353 |            0.2321 |             0.3254 |
+|      1 |                1130 |            0.1209 |             0.3148 |
+|      2 |                1537 |            0.1607 |             0.3498 |
+|      4 |                2353 |            0.2343 |             0.4237 |
 
-Median of 30 runs; Ed25519; the gate recomputes every per-hop bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
+Median of 30 runs; Ed25519; the gate recomputes each per-hop statistical bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
 
 
 ### E-R13: building and checking the extension
 
 | protocol   |   hops | form     |   binding_ms_median |   gate_ms_median |
 |:-----------|-------:|:---------|--------------------:|-----------------:|
-| ap2        |      1 | embedded |              0.0102 |           0.239  |
-| x402       |      1 | embedded |              0.0098 |           0.2345 |
-| acp        |      1 | embedded |              0.0103 |           0.2409 |
-| ap2        |      1 | hash+url |              0.0118 |           0.2297 |
-| x402       |      1 | hash+url |              0.01   |           0.2269 |
-| acp        |      1 | hash+url |              0.0098 |           0.2584 |
-| ap2        |      2 | embedded |              0.0132 |           0.2716 |
-| x402       |      2 | embedded |              0.0133 |           0.2796 |
-| acp        |      2 | embedded |              0.0135 |           0.279  |
-| ap2        |      2 | hash+url |              0.0131 |           0.2728 |
-| x402       |      2 | hash+url |              0.0137 |           0.2808 |
-| acp        |      2 | hash+url |              0.0132 |           0.2774 |
-| ap2        |      4 | embedded |              0.0202 |           0.3597 |
-| x402       |      4 | embedded |              0.0203 |           0.3575 |
-| acp        |      4 | embedded |              0.0201 |           0.3432 |
-| ap2        |      4 | hash+url |              0.0208 |           0.4139 |
-| x402       |      4 | hash+url |              0.0197 |           0.3509 |
-| acp        |      4 | hash+url |              0.0198 |           0.3526 |
+| ap2        |      1 | embedded |              0.0098 |           0.2393 |
+| x402       |      1 | embedded |              0.0098 |           0.2352 |
+| acp        |      1 | embedded |              0.0102 |           0.2341 |
+| ap2        |      1 | hash+url |              0.0098 |           0.2272 |
+| x402       |      1 | hash+url |              0.0098 |           0.2315 |
+| acp        |      1 | hash+url |              0.0098 |           0.3262 |
+| ap2        |      2 | embedded |              0.0135 |           0.3702 |
+| x402       |      2 | embedded |              0.0135 |           0.3683 |
+| acp        |      2 | embedded |              0.0134 |           0.2747 |
+| ap2        |      2 | hash+url |              0.0135 |           0.3621 |
+| x402       |      2 | hash+url |              0.0135 |           0.3703 |
+| acp        |      2 | hash+url |              0.0135 |           0.268  |
+| ap2        |      4 | embedded |              0.0204 |           0.3572 |
+| x402       |      4 | embedded |              0.0206 |           0.3569 |
+| acp        |      4 | embedded |              0.0199 |           0.3549 |
+| ap2        |      4 | hash+url |              0.0203 |           0.353  |
+| x402       |      4 | hash+url |              0.021  |           0.374  |
+| acp        |      4 | hash+url |              0.0207 |           0.4497 |
 
-Median of 30 runs; Ed25519; the gate recomputes every per-hop bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
+Median of 30 runs; Ed25519; the gate recomputes each per-hop statistical bound and checks a status snapshot. Timings are machine-dependent; sizes are deterministic. hash+url: the receiver's fetch is an in-memory lookup, so network time is not included.
 
 
 ### E-R13: certificate size inside AP2, x402 and ACP objects
@@ -234,9 +235,9 @@ Bytes of canonical JSON. embedded: the certificate is in the object; hash+url: h
 
 | tool                         | in_process_ms_median   | mcp_stdio_ms_median   |
 |:-----------------------------|:-----------------------|:----------------------|
-| plan_reversibility           | 87.706                 | mcp: not available    |
-| verify_certificate           | 1.5614                 | mcp: not available    |
-| undo_status                  | 0.1329                 | mcp: not available    |
+| plan_reversibility           | 87.7701                | mcp: not available    |
+| verify_certificate           | 1.5609                 | mcp: not available    |
+| undo_status                  | 0.1279                 | mcp: not available    |
 | serve-mcp start + initialize | -                      | mcp: not available    |
 
 mcp: not available in this environment, so the stdio round trip was not measured. Median of 30 calls. Machine-dependent.
@@ -305,6 +306,90 @@ Exploratory: not a registered result; see the module notes for the data used. Ta
 | all trials  |     299 | meridian-r | ca2fd65308c5123e |        7.47113 |         7.47113 |          7.47113 |                  |
 
 Exploratory: not a registered result; see the module notes for the data used. The digest covers the development data and every policy parameter; the registered comparison pins it in Amendment 3. hold_s_<amount> is the policy's hold for a payment of that size; a blank hold with a refusal is a route the policy declines.
+
+
+### E-R15: payout mode drift, with and without the compatibility check (simulated)
+
+| config               |   runs |   blocked_at_release |   executed_uncovered |   lost_runs |   lost_value |
+|:---------------------|-------:|---------------------:|---------------------:|------------:|-------------:|
+| full                 |   1800 |                 1800 |                    0 |           0 |            0 |
+| no_finality_tracking |   1800 |                 1800 |                    0 |           0 |            0 |
+| no_fallback          |   1800 |                 1800 |                    0 |           0 |            0 |
+| one_observer         |   1800 |                 1800 |                    0 |           0 |            0 |
+| no_compat_checks     |   1800 |                    0 |                 1800 |        1800 |            1 |
+
+Exploratory and simulated: not a registered result; failures are injected on a scripted processor. Every scenario but the benign one, the rail paying out automatically when the payment is released; 200 seeds per scenario.
+
+
+### E-R15: ten adversarial execution scenarios under the full loop and four ablations (simulated)
+
+| scenario               | config               |   n |   undone |   partial |   not_undone |   no_action |   acted_mean |   requests_mean |   returned_value |   loss_runs |   loss_value |   unnecessary |   violations |
+|:-----------------------|:---------------------|----:|---------:|----------:|-------------:|------------:|-------------:|----------------:|-----------------:|------------:|-------------:|--------------:|-------------:|
+| suppress_fastest       | full                 | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| suppress_fastest       | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| suppress_fastest       | no_fallback          | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| suppress_fastest       | one_observer         | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| suppress_fastest       | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| both_unavailable       | full                 | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| both_unavailable       | no_finality_tracking | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| both_unavailable       | no_fallback          | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| both_unavailable       | one_observer         | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| both_unavailable       | no_compat_checks     | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |         200 |        1     |             0 |            0 |
+| duplicate_out_of_order | full                 | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| duplicate_out_of_order | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| duplicate_out_of_order | no_fallback          | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| duplicate_out_of_order | one_observer         | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| duplicate_out_of_order | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| timeout_after_effect   | full                 | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| timeout_after_effect   | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| timeout_after_effect   | no_fallback          | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| timeout_after_effect   | one_observer         | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| timeout_after_effect   | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| restart_after_request  | full                 | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| restart_after_request  | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| restart_after_request  | no_fallback          | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| restart_after_request  | one_observer         | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| restart_after_request  | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            1     |           0 |        0     |             0 |            0 |
+| partial_reversal       | full                 | 200 |        0 |       200 |            0 |           0 |        1     |           1     |            0.503 |         200 |        0.497 |             0 |            0 |
+| partial_reversal       | no_finality_tracking | 200 |        0 |       200 |            0 |           0 |        1     |           1     |            0.503 |         200 |        0.497 |             0 |            0 |
+| partial_reversal       | no_fallback          | 200 |        0 |       200 |            0 |           0 |        1     |           1     |            0.503 |         200 |        0.497 |             0 |            0 |
+| partial_reversal       | one_observer         | 200 |        0 |       200 |            0 |           0 |        1     |           1     |            0.503 |         200 |        0.497 |             0 |            0 |
+| partial_reversal       | no_compat_checks     | 200 |        0 |       200 |            0 |           0 |        1     |           1     |            0.503 |         200 |        0.497 |             0 |            0 |
+| first_action_fails     | full                 | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| first_action_fails     | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| first_action_fails     | no_fallback          | 200 |        0 |         0 |          200 |           0 |        1     |           1     |            0     |         200 |        1     |             0 |            0 |
+| first_action_fails     | one_observer         | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| first_action_fails     | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| provisional_fails      | full                 | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| provisional_fails      | no_finality_tracking | 200 |      200 |         0 |            0 |           0 |        1     |           1     |            0     |         200 |        1     |             0 |          400 |
+| provisional_fails      | no_fallback          | 200 |        0 |         0 |          200 |           0 |        1     |           1     |            0     |         200 |        1     |             0 |            0 |
+| provisional_fails      | one_observer         | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| provisional_fails      | no_compat_checks     | 200 |      200 |         0 |            0 |           0 |        2     |           2     |            1     |           0 |        0     |             0 |            0 |
+| hold_boundary          | full                 | 200 |      170 |         0 |           30 |           0 |        0.85  |           1.15  |            0.85  |          30 |        0.15  |             0 |            0 |
+| hold_boundary          | no_finality_tracking | 200 |      170 |         0 |           30 |           0 |        0.85  |           1.15  |            0.85  |          30 |        0.15  |             0 |            0 |
+| hold_boundary          | no_fallback          | 200 |      170 |         0 |           30 |           0 |        0.85  |           1     |            0.85  |          30 |        0.15  |             0 |            0 |
+| hold_boundary          | one_observer         | 200 |      169 |         0 |           31 |           0 |        0.845 |           1.155 |            0.845 |          31 |        0.155 |             0 |            0 |
+| hold_boundary          | no_compat_checks     | 200 |      170 |         0 |           30 |           0 |        0.85  |           1.15  |            0.85  |          30 |        0.15  |             0 |            0 |
+| benign_lookalike       | full                 | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |           0 |        0     |             0 |            0 |
+| benign_lookalike       | no_finality_tracking | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |           0 |        0     |             0 |            0 |
+| benign_lookalike       | no_fallback          | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |           0 |        0     |             0 |            0 |
+| benign_lookalike       | one_observer         | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |           0 |        0     |             0 |            0 |
+| benign_lookalike       | no_compat_checks     | 200 |        0 |         0 |            0 |         200 |        0     |           0     |            0     |           0 |        0     |             0 |            0 |
+
+Exploratory and simulated: not a registered result; failures are injected on a scripted processor. 200 seeded schedules per cell, amount 10000 minor units, hold 60 s. returned_value and loss_value are shares of the amount, over all runs of the cell; loss counts runs in which the payment was executed and funds did not come back (for both_unavailable that is by design: it is beyond the certificate's suppression budget, and the loop must not act on nothing).
+
+
+### E-R15: property violations per configuration (simulated)
+
+| config               |   runs |   no_fabricated_detection |   no_duplicate_reversal |   outcome_matches_funds |   residual_reported |   outcome_verifies |
+|:---------------------|-------:|--------------------------:|------------------------:|------------------------:|--------------------:|-------------------:|
+| full                 |   2000 |                         0 |                       0 |                       0 |                   0 |                  0 |
+| no_finality_tracking |   2000 |                         0 |                       0 |                     200 |                 200 |                  0 |
+| no_fallback          |   2000 |                         0 |                       0 |                       0 |                   0 |                  0 |
+| one_observer         |   2000 |                         0 |                       0 |                       0 |                   0 |                  0 |
+| no_compat_checks     |   2000 |                         0 |                       0 |                       0 |                   0 |                  0 |
+
+Exploratory and simulated: not a registered result; failures are injected on a scripted processor. Count of runs that violated each property; the full configuration must be all zeros. Removing finality tracking makes the loop claim undone for refunds that fail later.
 
 
 ### E-R1: post-authorization actions in Stripe test mode
@@ -622,20 +707,20 @@ P_obl is the minimum over fixed suppressed sets; T1 guarantees L_f <= P_obl <= u
 
 | evidence      |   hops |   issue_ms_median |   verify_ms_median |   size_bytes |
 |:--------------|-------:|------------------:|-------------------:|-------------:|
-| cp_end_to_end |      1 |         0.0715    |           0.117146 |          956 |
-| cp_end_to_end |      2 |         0.0993545 |           0.145708 |         1300 |
-| cp_end_to_end |      3 |         0.129084  |           0.176271 |         1688 |
-| cp_end_to_end |      4 |         0.157729  |           0.203792 |         1990 |
-| lp_box_N3     |      1 |         1.26533   |           1.32342  |         1035 |
-| lp_box_N3     |      2 |         2.48606   |           2.54015  |         1458 |
-| lp_box_N3     |      3 |         3.68992   |           3.73929  |         1925 |
-| lp_box_N3     |      4 |         4.9141    |           4.96015  |         2306 |
-| lp_box_N4     |      1 |         1.56567   |           1.58575  |         1099 |
-| lp_box_N4     |      2 |         3.04156   |           3.10354  |         1586 |
-| lp_box_N4     |      3 |         4.70804   |           4.71429  |         2117 |
-| lp_box_N4     |      4 |         6.12321   |           6.15     |         2562 |
+| cp_end_to_end |      1 |          0.075896 |           0.123917 |          956 |
+| cp_end_to_end |      2 |          0.100229 |           0.148333 |         1300 |
+| cp_end_to_end |      3 |          0.132938 |           0.17927  |         1688 |
+| cp_end_to_end |      4 |          0.161104 |           0.207396 |         1990 |
+| lp_box_N3     |      1 |          1.29935  |           1.33967  |         1035 |
+| lp_box_N3     |      2 |          2.49098  |           2.52879  |         1458 |
+| lp_box_N3     |      3 |          3.73606  |           3.77575  |         1925 |
+| lp_box_N3     |      4 |          4.94337  |           5.00823  |         2306 |
+| lp_box_N4     |      1 |          1.57496  |           1.61104  |         1099 |
+| lp_box_N4     |      2 |          3.102    |           3.14075  |         1586 |
+| lp_box_N4     |      3 |          4.6699   |           4.74654  |         2117 |
+| lp_box_N4     |      4 |          6.1436   |           6.22583  |         2562 |
 
-Median of 30 runs; Ed25519; verification recomputes every per-hop bound. Timings are machine-dependent; sizes are deterministic.
+Median of 30 runs; Ed25519; verification recomputes each per-hop statistical bound. Timings are machine-dependent; sizes are deterministic.
 
 
 ### E-R8: closed-loop diversion and undo (Stripe test mode, injected diversions)
@@ -647,6 +732,17 @@ Median of 30 runs; Ed25519; verification recomputes every per-hop bound. Timings
 | benign   | 299 |                      |        |               |                        |            0 |               0.00996915 |               0 |          0 |
 
 Undone at finality: the loop's outcome is undone and the transfer is fully reversed with no payout of it out (Lemma F counts the final state). cp_lower_95: one-sided Clopper-Pearson (T5). cs_lower_95_alpha100: anytime-valid (T6, Beta(alpha, 1) mixture), for comparison; alpha = 100. Zero-failure trials needed for 0.99: 299 (CP), 472 (anytime). Excluded: trials that failed before any transfer, and no_hold trials whose payout was refused. Thresholds: thresholds from Amendment 2.
+
+
+### E-R8: the registered verdicts and the confidence criterion side by side
+
+| hypothesis   | criterion             | registered_supported   | confidence_supported   |   cp_bound |   threshold |
+|:-------------|:----------------------|:-----------------------|:-----------------------|-----------:|------------:|
+| H14          | cp_lower >= threshold | True                   | True                   |   0.99     |        0.99 |
+| H15          | cp_upper <= threshold | True                   | False                  |   0.05816  |        0.05 |
+| H18          | cp_upper <= threshold | True                   | True                   |   0.009969 |        0.01 |
+
+registered_supported is the registered test (H15: the rate is at most the threshold); confidence_supported requires the one-sided Clopper-Pearson bound to meet the threshold. For H15, 0 of 50 gives a bound of 0.0582; a zero-failure sample needs 59 trials. Both are reported; neither replaces the other.
 
 
 ### E-R8: hypotheses H14, H15, H18
@@ -734,6 +830,6 @@ exploratory (Amendment 2). Pearson correlation of log-delays over payments both 
 Joint silence (no observer on time): 39.4000% of 500 payments. t is amendment 2. Limits: 2 observers (events, objects) on host(s) laptop, vm, so k = 2 (two pollers, no webhook); one Stripe account in test mode, so the observers share Stripe as their source and this measures their joint timing, not the independence of unrelated systems. Delays are measured from the producer's request time (an upper bound by up to one API round trip) after correcting each host's clock with its SNTP offset (worst-case residual 0.0393 s), and each is quantised by the poll interval (up to 0.5 s).
 
 
-Supplement tables (`results/paper2/tables/supplement/`, not reproduced here): `e6_rails_v2_grid`, `er14_delay_curve`, `er4_models_grid`, `er5_escrow_documented_phi`, `er9_clock`, `er9_h16_clock_sensitivity`, `er9_threshold_sweep`
+Supplement tables (`results/paper2/tables/supplement/`, not reproduced here): `e6_rails_v2_grid`, `er14_delay_curve`, `er4_models_grid`, `er5_escrow_documented_phi`, `er8_groups`, `er9_clock`, `er9_h16_clock_sensitivity`, `er9_threshold_sweep`
 
 Figures: `results/paper2/figures/er3_log_delay_corr.png`, `results/paper2/figures/er5_escrow_window.png`

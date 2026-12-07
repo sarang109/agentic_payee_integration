@@ -63,7 +63,8 @@ def run() -> dict:
                          "verify_ms_median": 1e3 * float(np.median(t_verify)), "size_bytes": cert.size()})
     t = pd.DataFrame(rows)
     write_table("er7_certificate", t, "E-R7: reversibility certificate cost",
-                note=f"Median of {reps} runs; Ed25519; verification recomputes every per-hop bound. Timings are "
+                note=f"Median of {reps} runs; Ed25519; verification recomputes each per-hop statistical bound. "
+                     f"Timings are "
                      "machine-dependent; sizes are deterministic.")
     write_json("er7_certificate", {"rows": rows, "timings_reproducible": False})
     return {"rows": len(rows)}

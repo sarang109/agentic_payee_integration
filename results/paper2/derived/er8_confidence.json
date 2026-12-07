@@ -1,0 +1,83 @@
+{
+  "confidence": {
+    "H14": {
+      "confidence_supported": true,
+      "cp_lower": 0.9900308532071007,
+      "criterion": "cp_lower >= threshold",
+      "registered_supported": true
+    },
+    "H15": {
+      "confidence_supported": false,
+      "cp_upper": 0.05815507911697226,
+      "criterion": "cp_upper <= threshold",
+      "delta": 0.05,
+      "n": 50,
+      "registered_supported": true,
+      "required_trials_for_confidence": 59,
+      "threshold": 0.05,
+      "undone": 0
+    },
+    "H18": {
+      "confidence_supported": true,
+      "cp_upper": 0.009969146792899269,
+      "criterion": "cp_upper <= threshold",
+      "registered_supported": true
+    }
+  },
+  "groups": {
+    "benign": {
+      "delta": 0.05,
+      "delta_each": 0.05,
+      "groups": {
+        "(unlabelled) / (unlabelled)": {
+          "lower": 0.0,
+          "n": 299,
+          "successes": 0,
+          "upper": 0.009969146792899269
+        }
+      },
+      "heterogeneity_p": null,
+      "heterogeneity_test": null,
+      "max_upper": 0.009969146792899269,
+      "min_lower": 0.0
+    },
+    "meridian": {
+      "delta": 0.05,
+      "delta_each": 0.05,
+      "groups": {
+        "(unlabelled) / (unlabelled)": {
+          "lower": 0.9900308532071007,
+          "n": 299,
+          "successes": 299,
+          "upper": 1.0
+        }
+      },
+      "heterogeneity_p": null,
+      "heterogeneity_test": null,
+      "max_upper": 1.0,
+      "min_lower": 0.9900308532071007
+    },
+    "no_hold": {
+      "delta": 0.05,
+      "delta_each": 0.05,
+      "groups": {
+        "(unlabelled) / (unlabelled)": {
+          "lower": 0.0,
+          "n": 50,
+          "successes": 0,
+          "upper": 0.05815507911697226
+        }
+      },
+      "heterogeneity_p": null,
+      "heterogeneity_test": null,
+      "max_upper": 0.05815507911697226,
+      "min_lower": 0.0
+    }
+  },
+  "pooling_assumptions": [
+    "identical-probability: every pooled source has the same per-trial undo probability for the context the certificate names, so the pooled count is a sample from one Bernoulli(p) and the bound is a statement about p",
+    "independence-given-context: trials are independent given that context (no state shared between trials, such as one account, one day or one rate-limit window, that moves the success probability together)",
+    "sampling-independent-of-outcomes: which trials were run, stopped, excluded or kept does not depend on what they returned",
+    "diagnostic-only: the homogeneity tests (Fisher exact, Freeman-Halton, Kolmogorov-Smirnov) can reject the first assumption; failing to reject does not establish it or the second, and their power at a few hundred trials per source is low"
+  ]
+}

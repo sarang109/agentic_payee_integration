@@ -1,0 +1,4 @@
+hypothesis,criterion,registered_supported,confidence_supported,cp_bound,threshold
+H14,cp_lower >= threshold,True,True,0.9900308532071007,0.99
+H15,cp_upper <= threshold,True,False,0.05815507911697226,0.05
+H18,cp_upper <= threshold,True,True,0.009969146792899269,0.01

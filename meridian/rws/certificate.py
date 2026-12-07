@@ -17,8 +17,11 @@ integer milliseconds.
 
 Verification checks the signature, that the route hash matches the
 commitment, the expiry, the dataset hashes when the data are supplied, and
-recomputes every per-hop value from its evidence (Clopper-Pearson counts or
-the confidence-box LP); a claimed value above the recomputed one fails.
+recomputes each per-hop statistical bound from its evidence (Clopper-Pearson
+counts or the confidence-box LP); a claimed value above the recomputed one
+fails. It does not check that the evidence is real, that the control the
+certificate declares (hold, payout schedule, observers) is available, or the
+operational assumptions the bound rests on: those are declared, not verified.
 
 Version 2 (``meridian-r/2``, specified in docs/spec/reversibility-certificate-v2.md)
 adds, per hop, the action and its fallback, the finality horizon, the hold and

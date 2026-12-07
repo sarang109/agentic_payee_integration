@@ -204,7 +204,7 @@ The `further clean outcomes` figure assumes none of them fails; each failure rai
 | `bad-signature`, `unknown-signer` | The certificate was altered, or its signer is not among the `--issuer` keys. |
 | `route-mismatch`, `commitment-mismatch` | The certificate is for another route manifest (or Paper 1 commitment). |
 | `expired` | Outside `iat` to `exp`. |
-| `value-overstated:i`, `route-value-overstated`, `confidence-overstated` | A claimed number is above what the recorded evidence supports; the verifier recomputes every one. |
+| `value-overstated:i`, `route-value-overstated`, `confidence-overstated` | A claimed bound is above what the recorded evidence supports; the verifier recomputes each statistical bound (it does not check that the evidence is real). |
 | `status-unchecked` | No status snapshot was supplied (allowed with `--allow-status-unchecked`, then a warning). |
 | `revoked`, `status-snapshot-stale`, `status-snapshot-untrusted`, ... | Revocation problems found in the snapshot. |
 | `dataset-hash:name`, `dataset-missing:name` | Evidence files do not match the hashes in the certificate (with `--evidence`). |
@@ -214,7 +214,7 @@ The `further clean outcomes` figure assumes none of them fails; each failure rai
 
 It states: under the recorded evidence, a lower confidence bound on the probability that the named action succeeds at
 finality on each deviable hop, the route value (the weakest hop), the hold and finality horizon the plan assumed, and
-the confidence level, as a signed statement that anyone can recompute. It records the environment the evidence came
+the confidence level, as a signed statement whose statistical bounds anyone can recompute from the evidence (the evidence itself and the declared control are taken as stated). It records the environment the evidence came
 from and the dataset hashes.
 
 It does not promise that a particular payment will be recovered. The bound is statistical, at the stated confidence,
