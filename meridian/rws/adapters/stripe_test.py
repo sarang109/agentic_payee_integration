@@ -460,6 +460,39 @@ class StripeUndoAdapter:
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         return any(self._stripe.funds_returned(a, tgt) for a, tgt in self._taken.get((payment_id, hop), []))
 
+    def lookup(self, payment_id: str, hop: int, action: str, idempotency_key: str) -> Optional[ActResult]:
+        """The action Stripe already holds for the hop, read from Stripe's own list: a reversal of the hop's transfer
+        or a refund of its payment. The loop is the only actor on these objects, so any such object is taken to be its
+        own earlier request (Stripe keeps no listing by idempotency key)."""
+        t = self._targets.get((payment_id, hop))
+        get = getattr(self._stripe, "get", None)
+        if t is None or get is None:
+            return None
+        if action == "transfer_reversal" and t.transfer:
+            rows = (get(f"/transfers/{t.transfer}/reversals", {"limit": 100}) or {}).get("data") or []
+            return ActResult(f"transfer_reversal:{rows[0]['id']}", "reversed", True) if rows else None
+        if action == "refund" and t.payment_intent:
+            rows = (get("/refunds", {"payment_intent": t.payment_intent, "limit": 100}) or {}).get("data") or []
+            return ActResult(f"refund:{rows[0]['id']}", rows[0]["status"], True) if rows else None
+        return None
+
+    def recovered(self, payment_id: str, hop: int) -> Optional[int]:
+        """Minor units back for the hop according to Stripe now: the larger of what the transfer has had reversed
+        and what the charge has had refunded (a reversal returns the money to the platform, a refund to the payer;
+        they are not added). None when nothing was tried or the backend cannot read."""
+        get = getattr(self._stripe, "get", None)
+        taken = self._taken.get((payment_id, hop), [])
+        if get is None or not taken:
+            return None
+        best = 0
+        for action, target in taken:
+            if action == "transfer_reversal":
+                best = max(best, int(get(f"/transfers/{target}")["amount_reversed"]))
+            elif action == "refund":
+                ch = get(f"/payment_intents/{target}", {"expand[]": "latest_charge"})["latest_charge"]
+                best = max(best, int(ch["amount_refunded"]))
+        return best
+
     def payout_mode(self, payment_id: str, hop: int) -> Optional[str]:
         """The payout schedule of the account that holds the hop's funds, read now: "manual" or "automatic". None when
         the target names no account or the backend cannot read it."""

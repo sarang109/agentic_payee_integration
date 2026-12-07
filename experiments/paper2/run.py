@@ -26,7 +26,8 @@ from .common import (DERIVED, FIGURES, P2, QUICK, SEED, SUPPLEMENT, TABLES, Skip
 
 STEPS = ("er1_actions", "er2_route", "er3_correlation", "er4_models", "er5_escrow", "er6_adversary",
          "er7_certificate", "e6_rails_v2", "er8_closed_loop", "er9_card_observers", "er10_escrow",
-         "er11_anytime", "er12_atlas", "er13_integration", "er14_policy_comparison")
+         "er11_anytime", "er12_atlas", "er13_integration", "er14_policy_comparison",
+         "er15_adversarial_matrix")
 
 
 def report(status: dict) -> str:

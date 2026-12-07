@@ -496,3 +496,10 @@ def test_stripe_adapter_reads_the_payout_schedule_of_the_account_that_holds_the_
     bare = {("p", 0): StripeTarget("pi_1", "tr_1", 100)}
     assert StripeUndoAdapter(Stripe("manual"), bare).payout_mode("p", 0) is None
     assert StripeUndoAdapter(Stripe("manual"), t).payout_mode("p", 9) is None
+
+
+@pytest.mark.parametrize("bad", [[1, "a"], [{"x": 1}, "a"], ["a", None], ["a", True], [["a"]], [1.5, "a"]])
+def test_a_context_list_of_the_wrong_types_is_a_value_error_not_a_crash(bad):
+    for field in ("observers", "currencies", "datasets"):
+        with pytest.raises(ValueError):
+            X.EvidenceContext.from_body({**ctx().body(), field: bad})

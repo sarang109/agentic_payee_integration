@@ -112,6 +112,15 @@ class EnforcingAdapter:
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         return self._inner.balance_ok(payment_id, hop)
 
+    def lookup(self, payment_id: str, hop: int, action: str, key: str) -> Optional[ActResult]:
+        """The inner adapter's own record of an action, if it keeps one (reading is never refused)."""
+        look = getattr(self._inner, "lookup", None)
+        return look(payment_id, hop, action, key) if look is not None else None
+
+    def recovered(self, payment_id: str, hop: int) -> Optional[int]:
+        read = getattr(self._inner, "recovered", None)
+        return read(payment_id, hop) if read is not None else None
+
     def payout_mode(self, payment_id: str, hop: int) -> Optional[str]:
         live = getattr(self._inner, "payout_mode", None)
         return live(payment_id, hop) if callable(live) else None

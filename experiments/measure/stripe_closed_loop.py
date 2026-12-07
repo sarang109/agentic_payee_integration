@@ -156,9 +156,10 @@ def hop_plan(reversal: Action, refund: Action, *, refund_fallback: bool = False,
 class ClosedLoopStripe(StripeTestMode):
     """``StripeTestMode`` plus the calls of this experiment (idempotent charge and transfer, payout, balance)."""
 
-    def fund(self, amount: int, metadata: Mapping[str, str], group: str, key: str) -> Dict[str, Any]:
-        """A captured payment whose funds are available at once, tagged with the payment."""
-        data: Dict[str, Any] = {"amount": amount, "currency": "usd", "payment_method": PM_FUNDS_AVAILABLE,
+    def fund(self, amount: int, metadata: Mapping[str, str], group: str, key: str,
+             payment_method: str = PM_FUNDS_AVAILABLE) -> Dict[str, Any]:
+        """A captured payment whose funds are available at once (by default), tagged with the payment."""
+        data: Dict[str, Any] = {"amount": amount, "currency": "usd", "payment_method": payment_method,
                                 "confirm": "true", "payment_method_types[]": "card", "transfer_group": group}
         data.update({f"metadata[{k}]": v for k, v in metadata.items()})
         pi, replayed, _ = self._call("POST", "/payment_intents", data, idempotency_key=key)

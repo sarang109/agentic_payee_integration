@@ -48,6 +48,19 @@ while you watch the outcomes.
   rotation accept both secrets for a bounded overlap.
 - **Clocks.** Delays are measured against clocks. Keep hosts on NTP, record their offsets (the E-R9 harness has a
   `clock` command) and refuse to compute delays when the offset is uncertain.
+- **Journal and restart.** Give the loop a `journal.Journal` (append-only, fsynced, hash-chained). The loop writes
+  its intent before it asks the processor to act and the result and signed outcome after, so a restarted loop does
+  not act on a finished hop, reconciles a request that has no result on record, and keeps counting the finality
+  horizon from the original request. A torn last line is dropped on open; a broken chain is refused. It is the record
+  of one process on one disk, not a replicated log.
+- **Errors after the processor acted.** A timeout can arrive after the processor did the work. The loop (with
+  `retries` above zero) first asks the adapter's optional `lookup` for the action the processor already holds, and
+  otherwise asks again with the same key; it never issues a second action under a new key. An adapter that cannot
+  look up must be idempotent on the key.
+- **Partial reversals.** Give the hop's `amount_minor` and implement the adapter's optional `recovered` read: an
+  outcome then records `recovered_minor` and `residual_minor`, and a reversal that returned less than the amount is
+  `partial`, not `undone`. The loop reports the residual and does not act on it; that decision is yours. Outcomes
+  without amounts are unchanged (`undo-outcome/1`); with amounts they are `undo-outcome/2`.
 - **Rate limits.** Poll at a modest fixed interval, back off on 429 and 5xx, and do not let several jobs share one
   key's budget without checking.
 - **Finding the diversion.** Do not rely on the diverting component to tag its transfers or to tell you where they
@@ -88,6 +101,11 @@ Suppress one observer; delay events; make the action fail; return a provisional 
 restart the loop between the action and the balance check; deliver duplicate and out-of-order events; skew a clock;
 return 429 and 5xx from the API; revoke a certificate while a payment is in flight. The test suite covers each of
 these against fakes; run them against your own sandbox.
+
+The ten scenarios of E-R15 are these cases, run on the real loop with the failures injected on a scripted
+processor (`experiments/measure/faults.py`, `experiments/paper2/er15_adversarial_matrix.py`: simulated), and a
+selection run against Stripe test mode (`experiments/measure/stripe_adversarial.py`: processor-observed, with the part
+done by the processor and the part injected at the client named in each row). Keep the two apart when you report them.
 
 ## 7. What this does not do
 

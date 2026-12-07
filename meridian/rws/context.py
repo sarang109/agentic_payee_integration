@@ -153,8 +153,8 @@ class EvidenceContext:
         if d["v"] != CONTEXT_VERSION:
             raise ValueError(f"context: version must be {CONTEXT_VERSION!r}")
         for k in ("observers", "currencies", "datasets"):
-            if not isinstance(d[k], list):
-                raise ValueError(f"context: {k} must be a list")
+            if not isinstance(d[k], list) or not all(isinstance(x, str) for x in d[k]):
+                raise ValueError(f"context: {k} must be a list of strings")
             if list(d[k]) != sorted(d[k]):
                 raise ValueError(f"context: {k} must be sorted")
         try:

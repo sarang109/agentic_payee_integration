@@ -1,0 +1,13 @@
+{
+  "ablation_violations": {
+    "no_compat_checks": 0,
+    "no_fallback": 0,
+    "no_finality_tracking": 400,
+    "one_observer": 0
+  },
+  "drift_uncovered_with_check": 0,
+  "drift_uncovered_without_check": 2000,
+  "full_violations": 0,
+  "processor_observed": "absent",
+  "seeds": 200
+}
