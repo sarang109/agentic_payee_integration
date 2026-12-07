@@ -426,6 +426,128 @@ class ObjectPoller:
             self._sleep(every_s)
 
 
+# ------------------------------------------------------------------ listing pollers (no tags, no events)
+
+TRANSFER_LISTED, BALANCE_OUTFLOW = "transfer.listed", "balance.outflow"
+
+
+def transfer_detail(obj: Mapping[str, Any]) -> Dict[str, Any]:
+    """What the processor records about a transfer object, as a report's detail. ``metadata`` is written by whoever
+    made the transfer: a hint, never evidence."""
+    dest, src = obj.get("destination"), obj.get("source_transaction")
+    return {"object_id": obj.get("id"), "destination": dest if isinstance(dest, str) else None,
+            "amount": obj.get("amount"), "currency": obj.get("currency"),
+            "source_transaction": src if isinstance(src, str) else None, "created": obj.get("created"),
+            "amount_reversed": obj.get("amount_reversed", 0), "metadata": dict(obj.get("metadata") or {})}
+
+
+class _ListPoller:
+    """Shared by the two listing observers: ask a Stripe list endpoint for everything created at or after ``since``
+    on every poll (no cursor, so a listing lag cannot hide an entry behind it), page back while ``has_more`` and
+    report each id once. The reports carry no payment id: which payment a movement belongs to is the verifier's
+    attribution (``discovery.Reconciler``), never the mover's tag."""
+
+    path = ""
+    kind = ""
+
+    def __init__(self, api: StripeReader, *, source: str, since: Optional[int] = None, limit: int = 100,
+                 clock: Clock = time.time, sleep: Sleep = time.sleep) -> None:
+        if not 1 <= limit <= 100:
+            raise ValueError("limit must be in [1, 100]")
+        self._api, self.source, self._clock, self._sleep = api, source, clock, sleep
+        self._since = int(clock()) if since is None else int(since)
+        self._limit = limit
+        self._seen = _Seen()
+
+    def _params(self) -> Dict[str, Any]:
+        return {"limit": self._limit, "created[gte]": self._since}
+
+    def _key(self, obj: Mapping[str, Any]) -> Optional[str]:
+        return obj.get("id")
+
+    def _detail(self, obj: Mapping[str, Any]) -> Dict[str, Any]:
+        raise NotImplementedError
+
+    def poll_once(self) -> List[Report]:
+        """Entries not reported before, oldest first."""
+        params = self._params()
+        newest_first: List[dict] = []
+        while True:
+            page = self._api.get(self.path, params)
+            data = page.get("data") or []
+            newest_first += data
+            if not page.get("has_more") or not data:
+                break
+            params["starting_after"] = data[-1]["id"]
+        now = self._clock()
+        out = []
+        for obj in reversed(newest_first):
+            key = self._key(obj)
+            if key and self._seen.add(key):
+                out.append(Report(now, self.source, "", self.kind, self._detail(obj)))
+        return out
+
+    def run(self, on_report: Callable[[Report], None], *, every_s: float = 1.0, timeout_s: float) -> int:
+        t0, n = self._clock(), 0
+        while self._clock() - t0 < timeout_s:
+            for r in self.poll_once():
+                on_report(r)
+                n += 1
+            self._sleep(every_s)
+        return n
+
+
+class TransferListPoller(_ListPoller):
+    """The platform's outbound transfers from ``GET /transfers``, independent of the Events API and of metadata. Each
+    report's detail holds what the processor itself records about the transfer: ``object_id``, ``destination``,
+    ``amount``, ``currency``, ``source_transaction`` (the charge that funded it, or None), ``created``,
+    ``amount_reversed``, and ``metadata`` (written by whoever made the transfer: a hint, never evidence)."""
+
+    path, kind = "/transfers", TRANSFER_LISTED
+
+    def __init__(self, api: StripeReader, *, source: str = "list-poll", **kw: Any) -> None:
+        super().__init__(api, source=source, **kw)
+
+    def _detail(self, obj: Mapping[str, Any]) -> Dict[str, Any]:
+        return transfer_detail(obj)
+
+
+class TransferEventPoller(_ListPoller):
+    """The Events API's ``transfer.created`` events as transfer reports (the same detail as ``TransferListPoller``),
+    for a verifier that reads transfers from the event stream and takes nothing from the event's metadata. Events
+    are asked for from ``since`` on every poll; the report time is the poll time, so a listing lag shows as lateness."""
+
+    path, kind = "/events", TRANSFER_LISTED
+
+    def __init__(self, api: StripeReader, *, source: str = "events-poll", **kw: Any) -> None:
+        super().__init__(api, source=source, **kw)
+
+    def _params(self) -> Dict[str, Any]:
+        return {**super()._params(), "types[]": ["transfer.created"]}
+
+    def _detail(self, obj: Mapping[str, Any]) -> Dict[str, Any]:
+        return {**transfer_detail((obj.get("data") or {}).get("object") or {}), "event_id": obj.get("id")}
+
+
+class BalancePoller(_ListPoller):
+    """The platform balance's transfer debits from ``GET /balance_transactions?type=transfer``: a second record of the
+    same outflows, kept by the processor's ledger rather than the transfer list or the event stream. Each report is
+    one debit: ``object_id`` is the transfer it belongs to, ``amount`` the positive amount that left the balance."""
+
+    path, kind = "/balance_transactions", BALANCE_OUTFLOW
+
+    def __init__(self, api: StripeReader, *, source: str = "balance-poll", **kw: Any) -> None:
+        super().__init__(api, source=source, **kw)
+
+    def _params(self) -> Dict[str, Any]:
+        return {**super()._params(), "type": "transfer"}
+
+    def _detail(self, obj: Mapping[str, Any]) -> Dict[str, Any]:
+        src = obj.get("source")
+        return {"object_id": src if isinstance(src, str) else None, "txn": obj.get("id"),
+                "amount": abs(obj.get("amount") or 0), "created": obj.get("created")}
+
+
 # ------------------------------------------------------------------ RPC poller
 
 @dataclass(frozen=True)

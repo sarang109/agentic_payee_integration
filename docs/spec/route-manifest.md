@@ -31,6 +31,7 @@ Each hop:
 | `control` | mapping or null | What the verifier can still do on this hop; see below. Null means no control. |
 | `observers` | list | Sources of evidence about this hop; may be empty. |
 | `f` | integer, optional | Number of observers an adversary may suppress (default 0). |
+| `visibility` | mapping, optional | What lets the verifier find a deviation of this hop without the deviating party's help; see below. Absent means the manifest makes no statement. |
 
 `control`:
 
@@ -49,6 +50,13 @@ Each observer:
 | `domain` | string or null | Its failure domain (hosting or operator group). Null means unknown; a planner must treat an unknown domain as its own. |
 | `kind` | string | `webhook`, `events_poll`, `object_poll`, `rpc`, `record` or `other`. |
 
+`visibility`:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `enumerable` | boolean | The verifier can list every outbound movement of the hop's source from its own records and read access to the processor, so a transfer is found whether or not it carries the payment's tags or names the payment. |
+| `contained` | boolean | Every account the hop can pay into is under the verifier's control (its payouts are held), so a discovered diversion can still be undone. |
+
 ## Hash
 
 `manifest_hash()` is the SHA-256 (hex) of the canonical body: `core.canon` encoding (sorted keys, no
@@ -63,6 +71,14 @@ A hop with a `control` is controlled; a deviable hop without one is outside the 
 Paper 2's T3(d) the route value is 0 for every policy. A manifest with such a hop is valid; the check is
 `RouteManifest.uncontrolled_deviable()`, which returns the indices of those hops. A custodial hop that pays
 out automatically is the usual case; the measured fix is a manual payout schedule (`payout_hold`).
+
+## Visibility
+
+A hop's `visibility` states the assumption discovery needs (`meridian/rws/discovery.py`, `VisibilityAssumption`).
+`scheduler2.plan_manifest` rejects a route whose deviable hop has `enumerable` or `contained` false with the reason
+`visibility-limited`: a diversion on that hop may go unfound, or be found where it cannot be undone, so no positive
+reversibility claim is made. A manifest with no `visibility` block is planned as before, and its `manifest_hash()` is
+unchanged; a block, when present, is part of the hashed body.
 
 ## Use with the existing planner
 

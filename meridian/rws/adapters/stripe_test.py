@@ -422,6 +422,10 @@ class StripeUndoAdapter:
         self._stripe, self._targets = stripe, dict(targets)
         self._taken: Dict[Tuple[str, int], List[Tuple[str, str]]] = {}
 
+    def register(self, payment_id: str, hop: int, target: StripeTarget) -> None:
+        """Add the target of a hop found after the adapter was built (a diversion the defender discovered)."""
+        self._targets[(payment_id, hop)] = target
+
     def act(self, action: str, payment_id: str, hop: int, idempotency_key: str) -> ActResult:
         t = self._targets.get((payment_id, hop))
         if t is None:

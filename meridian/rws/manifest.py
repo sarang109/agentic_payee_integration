@@ -16,7 +16,9 @@ sorted, observers sorted by name, holds as integer milliseconds, so the hash
 does not depend on key order, whitespace, file format or the order in which
 observers are listed. A hop is *controlled* when it has a control; a deviable
 hop without one is outside the verifier's control and T3(d) gives the route
-value 0 (``uncontrolled_deviable``).
+value 0 (``uncontrolled_deviable``). A hop may also carry a ``visibility`` block (``Visibility``): whether the verifier
+can enumerate the hop's outbound movements itself and whether every account the hop can pay into is under its control;
+the planner rejects a deviable hop that lacks either (``visibility-limited``). Without the block the hash is unchanged.
 
 Notation follows ``routeplan``: hop j has f_j, deviable set D, controlled set C.
 """
@@ -136,6 +138,27 @@ class Control:
 
 
 @dataclass(frozen=True)
+class Visibility:
+    """What lets the verifier find a deviation of a hop without the help of the party that makes it (Paper 2,
+    discovery). ``enumerable``: the verifier can list every outbound movement of the hop's source from its own
+    records and processor reads, so a transfer is found whether or not it carries the payment's tags.
+    ``contained``: every account the hop can pay into is under the verifier's control (its payouts are held), so a
+    discovered diversion can still be undone. A route whose deviable hop lacks either is rejected with
+    ``visibility-limited``: no positive reversibility claim is made for it. A manifest without a visibility block
+    keeps its earlier meaning and hash."""
+
+    enumerable: bool
+    contained: bool
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.enumerable, bool) or not isinstance(self.contained, bool):
+            _fail("visibility: enumerable and contained must be true or false")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {"enumerable": self.enumerable, "contained": self.contained}
+
+
+@dataclass(frozen=True)
 class ManifestHop:
     index: int
     src: str
@@ -145,6 +168,7 @@ class ManifestHop:
     control: Optional[Control]
     observers: Tuple[Observer, ...]
     f: int = 0
+    visibility: Optional[Visibility] = None
 
     def __post_init__(self) -> None:
         if not _is_int(self.index) or self.index < 0:
@@ -166,9 +190,12 @@ class ManifestHop:
         return self.control is not None
 
     def to_dict(self) -> Dict[str, Any]:
-        return {"index": self.index, "src": self.src, "dst": self.dst, "rail": self.rail,
-                "deviable": self.deviable, "control": None if self.control is None else self.control.to_dict(),
-                "observers": [o.to_dict() for o in self.observers], "f": self.f}
+        d = {"index": self.index, "src": self.src, "dst": self.dst, "rail": self.rail,
+             "deviable": self.deviable, "control": None if self.control is None else self.control.to_dict(),
+             "observers": [o.to_dict() for o in self.observers], "f": self.f}
+        if self.visibility is not None:       # absent block: the dict, and so the hash, is what it always was
+            d["visibility"] = self.visibility.to_dict()
+        return d
 
     def body(self) -> Dict[str, Any]:
         d = self.to_dict()
@@ -285,7 +312,7 @@ class RouteManifest:
 
 
 def _hop(h: Any) -> ManifestHop:
-    h = _mapping(h, "hop", ("index", "src", "dst", "rail", "deviable", "control", "observers", "f"),
+    h = _mapping(h, "hop", ("index", "src", "dst", "rail", "deviable", "control", "observers", "f", "visibility"),
                  ("index", "src", "dst", "rail", "deviable", "observers"))
     c = h.get("control")
     control = None
@@ -299,5 +326,10 @@ def _hop(h: Any) -> ManifestHop:
     for o in obs:
         o = _mapping(o, f"hop {h['index']} observer", ("name", "operator", "domain", "kind"), ("name", "kind"))
         observers.append(Observer(o["name"], o.get("operator"), o.get("domain"), o["kind"]))
+    vis = None
+    if h.get("visibility") is not None:
+        v = _mapping(h["visibility"], f"hop {h['index']} visibility", ("enumerable", "contained"),
+                     ("enumerable", "contained"))
+        vis = Visibility(v["enumerable"], v["contained"])
     return ManifestHop(h["index"], h["src"], h["dst"], h["rail"], h["deviable"], control, tuple(observers),
-                       h.get("f", 0))
+                       h.get("f", 0), vis)

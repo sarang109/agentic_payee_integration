@@ -50,6 +50,16 @@ while you watch the outcomes.
   `clock` command) and refuse to compute delays when the offset is uncertain.
 - **Rate limits.** Poll at a modest fixed interval, back off on 429 and 5xx, and do not let several jobs share one
   key's budget without checking.
+- **Finding the diversion.** Do not rely on the diverting component to tag its transfers or to tell you where they
+  went. `meridian.rws.discovery` builds the defender from your own ledger (each payment, its funding charge, its
+  committed destinations, the transfers you made yourself) and read access, and attributes a transfer from what the
+  processor recorded: the charge that funded it. Metadata is a hint and never decides. A transfer funded by a charge
+  you do not hold, or beyond the payment's amount, or one that several open payments could have funded, is reported
+  and never reversed. A transfer with no funding charge is attributed only when a single open payment can explain it,
+  so run payments one at a time or keep the funding link. The assumption this needs is stated by
+  `VisibilityAssumption` and, per hop, by the manifest's `visibility` block: you can list every outbound transfer
+  (and read the balance's transfer debits), and every account the hop can pay into has its payouts held. A route
+  where that does not hold is rejected as `visibility-limited`, not given a reversibility claim.
 - **The hold.** The measured result is that without a controlled hold on the onward hop the money is gone (0 of 50
   recovered) and with manual payouts it is recoverable (299 of 299 undone at finality). That result holds when the
   platform controls the payout schedule of the accounts it pays. If it does not, the route has a deviable hop outside

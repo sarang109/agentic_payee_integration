@@ -27,7 +27,9 @@ and s_b counted at finality. A hold shorter than detection + decision + d_a + h_
 provisional success and is rejected as unsafe (Lemma F iii). ``plan_manifest`` applies it to every deviable hop of a
 ``RouteManifest`` with certified success bounds (Clopper-Pearson or anytime-valid) and returns the T3 route value,
 or REJECT with a machine-readable reason: ``control-limited`` (no unilateral control on a deviable hop, T3(d), or a
-timing cap no hold removes) or ``evidence-limited`` (the control exists but its certified success bound is below the
+timing cap no hold removes), ``visibility-limited`` (the manifest declares that a deviable hop cannot be enumerated
+by the verifier or can pay into an account outside its control, so a diversion may not be found or undone) or
+``evidence-limited`` (the control exists but its certified success bound is below the
 target, so no hold reaches it; Proposition E gives the further clean outcomes needed).
 """
 
@@ -145,6 +147,8 @@ def schedule_route(hops: Sequence[HopInput], amount: float, prior: float, lam: f
 
 EVIDENCE_LIMITED = "evidence-limited"   # the certified success bound is below the target: no hold reaches it
 CONTROL_LIMITED = "control-limited"     # no unilateral control, or a timing cap that no hold removes
+VISIBILITY_LIMITED = "visibility-limited"   # a deviation could go unfound (not enumerable) or leave through an
+                                            # account outside the verifier's control
 UNSAFE_HOLD = "unsafe-hold"             # a declared hold would release funds before the first action is final
 HOLD_TOO_SHORT = "hold-too-short"       # a declared hold is safe but cannot reach the target; a longer one can
 _ZERO_FAILURES = "zero further failures assumed"
@@ -354,6 +358,13 @@ def _plan_hop(hop: ManifestHop, target: float, evidence: Evidence, catalogue: Ma
     ctl = hop.control
     if ctl is None:
         return _reject(hop, CONTROL_LIMITED, "deviable hop without a control: T3(d) gives route value 0")
+    v = hop.visibility
+    if v is not None and not (v.enumerable and v.contained):
+        why = ("the verifier cannot enumerate this hop's outbound movements, so a diversion that omits or forges "
+               "its tags may not be found" if not v.enumerable else
+               "the hop can pay into an account outside the verifier's control, so a diversion found there may not "
+               "be undone")
+        return _reject(hop, VISIBILITY_LIMITED, why, ctl.action)
     if len(hop.observers) < hop.f + 1:
         return _reject(hop, CONTROL_LIMITED, f"{len(hop.observers)} observers cannot report with f = {hop.f} "
                        "suppressed, so no evidence-triggered action is taken", ctl.action)
@@ -421,7 +432,8 @@ def plan_manifest(manifest: RouteManifest, evidence: Evidence, target: float, *,
     rv: RouteValue = route_value(manifest.to_hop_specs(lambda h: plans[h.index].value if h.index in plans else 1.0),
                                  ADAPTIVE_HOP)
     bad = [p for p in deviable if p.mode == REJECT]
-    reason = next((r for r in (CONTROL_LIMITED, EVIDENCE_LIMITED) if any(p.reason == r for p in bad)),
+    reason = next((r for r in (CONTROL_LIMITED, VISIBILITY_LIMITED, EVIDENCE_LIMITED)
+                   if any(p.reason == r for p in bad)),
                   bad[0].reason if bad else "")
     conf = max(0.0, 1.0 - sum(1.0 - p.confidence for p in deviable))
     return ManifestPlan(REJECT if bad else "PLAN", manifest.manifest_hash(), target, deviable, rv.upper, rv.lower,

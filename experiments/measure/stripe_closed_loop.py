@@ -13,19 +13,25 @@ intended destination. The platform then transfers the funds (hop 1). The arms:
   benign    the transfer goes to the committed account A: legitimate payments under MERIDIAN-R, to count false undo
             actions
 
-Detection is by the real observers of ``meridian.rws.observers``: an ``EventsPoller`` on ``transfer.created`` events
-and an ``ObjectPoller`` on the transfer (the transfer id is handed to it once the platform has made the transfer, as
-the platform's own transfer record would; it therefore reports at its first poll, and the Events API after its listing
-delay). Each report carries the payment through the transfer's metadata. The first
+Discovery has two modes, written to the ``discovery`` column. ``assisted`` (the default, and the mode of every
+registered E-R8 and E-R9 row) is a measurement of recovery once the transfer is known: detection is by the real
+observers of ``meridian.rws.observers``, an ``EventsPoller`` on ``transfer.created`` events and an ``ObjectPoller`` on
+the transfer, to which the harness hands the transfer id and whose reports it matches to the payment through the
+transfer's metadata. It does not test whether a diversion that hides its association is found. ``independent``
+(``--discovery independent --attack CASE``, ``stripe_discovery.py``) does: the defender gets only the platform ledger
+and read access, a separate attacker (``attacker.py``) tries six ways to avoid association, and the defender
+attributes transfers from what the processor recorded (``meridian.rws.discovery``).
+
+In assisted mode each report carries the payment through the transfer's metadata. The first
 report whose destination differs from the manifest's committed next hop for hop 1 is actionable; a report that matches
 the manifest is not. ``respond.UndoLoop`` then reverses the transfer through ``StripeUndoAdapter`` (idempotency key) and
 tracks the action to finality. With ``--refund-fallback`` a refund of the payment follows a failed reversal; a refund
 is followed for 145 s, because the measured asynchronous-failure settle time reaches 139.9 s.
 
-Assumption stated by the harness: the diverting component tags its transfer with the payment id and hop, as every
-transfer of the platform does (the verifier correlates through the platform's own tags and transfer group). An
-adversary that omits the tag is observer suppression, which ``--suppress`` models (the named observer's reports are
-dropped); it is not used in the registered runs.
+Assumption of the assisted mode: the diverting component tags its transfer with the payment id and hop, as every
+transfer of the platform does, and the observer is told which transfer to read. An adversary that omits the tag is
+observer suppression in this mode, which ``--suppress`` models (the named observer's reports are dropped); it is not
+used in the registered runs. The independent mode drops both assumptions.
 
 One CSV per arm under results/paper2/raw (or pilot with ``--pilot``): ``stripe_closed_loop_<arm>.csv``. Times are
 integer milliseconds since the start of the trial. Stripe ids are never written: payment and transfer appear as short
@@ -63,6 +69,7 @@ from meridian.core.keys import KeyPair
 from meridian.rws.actions import Action, load_catalogue
 from meridian.rws.adapters.stripe_test import (PM_FUNDS_AVAILABLE, StripeError, StripeTarget, StripeTestMode,
                                                StripeUndoAdapter)
+from meridian.rws.discovery import Ledger
 from meridian.rws.manifest import Control, ManifestHop, Observer, RouteManifest
 from meridian.rws.observers import HOP_KEY, PAYMENT_KEY, EventsPoller, HttpClient, ObjectPoller, Report
 from meridian.rws.respond import UNDONE, ActResult, HopPlan, UndoLoop, UndoOutcome
@@ -86,7 +93,11 @@ COLUMNS = (
     "provisional_state", "final_state", "finality_ms", "transitions", "status", "fallback_used", "fallback_action",
     "loop_balance_ok", "reversed_amount", "payout_final_state", "balance_ok", "undone_final", "false_action",
     "b_balance_before", "b_balance_after", "platform_balance_before", "platform_balance_after", "b_restored",
-    "error")
+    "error",
+    # independent discovery (--discovery independent); the registered, assisted runs leave most of these blank
+    "discovery", "attack", "account_config", "period", "controlled_dest", "list_report_ms", "balance_report_ms",
+    "real_transfers", "found", "missed", "decoys", "decoys_reversed", "reported", "attack_amount",
+    "recovered_amount", "residual_amount", "truth_seal", "event_delay_ms")
 
 _ID = re.compile(r"\b(acct|pi|ch|py|tr|trr|re|po|evt|txn|pm|ba|btok|ca|src|card)_[A-Za-z0-9]{5,}")
 
@@ -258,6 +269,13 @@ class Env:
     refund_fallback: bool = False
     suppress: Tuple[str, ...] = ()
     exclusive: threading.Lock = field(default_factory=threading.Lock)   # serialises no_hold trials (shared account B)
+    discovery: str = "assisted"      # "assisted": the harness hands the observers the transfer (registered runs);
+    attack: str = ""                 # "independent": the defender finds it from its ledger; attack case (attacker.py)
+    account_config: str = ""         # label of the account configuration and of the collection period, so results
+    period: str = ""                 # can be reported per group
+    ledger: Ledger = field(default_factory=Ledger)               # the defender's records, shared by all trials
+    attacker_client: Optional[Callable[[], Any]] = None          # makes the attacker's own Stripe client
+    evaluator_client: Optional[Callable[[], Any]] = None         # makes the evaluator's own client (scoring reads)
 
     def __post_init__(self) -> None:
         if self.account_a == self.account_b:
@@ -266,8 +284,13 @@ class Env:
                 and self.linger_s >= 0):
             raise ValueError("every_s and observe_timeout_s must be positive, decision_delay_s and linger_s "
                              "non-negative")
-        if set(self.suppress) - set(OBSERVERS):
-            raise ValueError(f"--suppress names observers from {', '.join(OBSERVERS)}")
+        if self.discovery not in ("assisted", "independent"):
+            raise ValueError("discovery must be 'assisted' or 'independent'")
+        names = OBSERVERS if self.discovery == "assisted" else ("events-poll", "list-poll", "balance-poll")
+        if set(self.suppress) - set(names):
+            raise ValueError(f"--suppress names observers from {', '.join(names)}")
+        if self.discovery == "independent" and self.refund_fallback:
+            raise ValueError("--refund-fallback is not supported with --discovery independent")
 
 
 def _blank(env: Env, arm: str, i: int, run_id: str) -> Dict[str, Any]:
@@ -275,7 +298,8 @@ def _blank(env: Env, arm: str, i: int, run_id: str) -> Dict[str, Any]:
     row.update(trial=i, arm=arm, run_id=run_id, time_utc=utc(), environment="test-mode", host=env.host,
                workers=env.workers, poll_s=env.every_s, decision_delay_ms=int(round(env.decision_delay_s * 1000)),
                amount=env.amount, injected=arm != "benign", suppressed=";".join(env.suppress),
-               diverted=False, retry=True)
+               diverted=False, retry=True, discovery=env.discovery, account_config=env.account_config,
+               period=env.period)
     return row
 
 
@@ -296,16 +320,22 @@ def run_trial(env: Env, stripe: ClosedLoopStripe, arm: str, i: int, run_id: str)
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {', '.join(ARMS)}")
     row = _blank(env, arm, i, run_id)
-    lock = env.exclusive if arm == "no_hold" else None
+    lock = env.exclusive if arm == "no_hold" or env.attack == "uncontrolled" else None
     if lock:
         lock.acquire()
     try:
-        _trial(env, stripe, arm, f"{arm}-{run_id}-{i:05d}", row)
+        if env.discovery == "independent":
+            from .stripe_discovery import trial as independent_trial
+            independent_trial(env, stripe, arm, f"{arm}-{run_id}-{i:05d}", row)
+        else:
+            _trial(env, stripe, arm, f"{arm}-{run_id}-{i:05d}", row)
     except Exception as e:  # noqa: BLE001 - recorded in the row
         row["error"] = redact(str(e) or type(e).__name__)[:300]
     finally:
         if lock:
             lock.release()
+    for k in [k for k in row if k.startswith("_")]:
+        del row[k]                      # scratch values of a trial that stopped part-way
     return row
 
 
@@ -500,6 +530,14 @@ def _plan_text(args: argparse.Namespace) -> str:
     m = build_manifest("<payment>", a)
     plan = hop_plan(reversal, refund, refund_fallback=args.refund_fallback, decision_delay_s=args.decision_delay_s)
     out_dir = P2_PILOT if args.pilot else P2_RAW
+    if args.discovery == "independent":
+        stem = f"stripe_independent_{args.arm}_{args.attack or 'plain'}.csv"
+        return "\n".join([
+            f"dry run: nothing is sent. independent discovery, arm {args.arm}, attack {args.attack or 'none'}, "
+            f"n {args.n}, workers {args.workers}",
+            "the defender is built from the platform ledger and read access; it receives no attack id or tag",
+            "observers events-poll, list-poll, balance-poll (transfer events, GET /transfers, balance debits)",
+            f"output  {os.path.join(out_dir, stem)} (pilot only)"])
     steps = {
         "meridian": ["charge", "transfer to B (diversion)", "observe", "reverse transfer", "check"],
         "no_hold": ["top up B if negative", "charge", "transfer to B (diversion)", "payout from B", "observe",
@@ -539,6 +577,12 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
          sleep: Callable[[float], None] = time.sleep) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--arm", choices=ARMS, required=True)
+    ap.add_argument("--discovery", choices=("assisted", "independent"), default="assisted",
+                    help="assisted: the harness hands the observers the transfer (registered runs); independent: "
+                         "the defender finds it from its own ledger and read access (pilot until Amendment 3)")
+    ap.add_argument("--attack", default="", help="independent discovery: attack case of experiments.measure.attacker")
+    ap.add_argument("--account-config", default="", help="label of the account configuration, written to every row")
+    ap.add_argument("--period", default="", help="label of the collection period, written to every row")
     ap.add_argument("--n", type=int, required=True, help="trials in the file (registered: 299 / 50 / 299)")
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
@@ -558,23 +602,40 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
     ap.add_argument("--dry-run", action="store_true", help="print the planned trial and do nothing")
     args = ap.parse_args(argv)
     args.suppress = tuple(args.suppress)
+    if args.discovery == "independent":
+        from .attacker import CASES
+        if args.arm == "no_hold":
+            ap.error("--discovery independent runs the arms meridian and benign (attack case 'uncontrolled' replaces "
+                     "no_hold)")
+        if args.arm == "meridian" and args.attack not in CASES:
+            ap.error(f"--attack must be one of {', '.join(CASES)}")
+        if args.arm == "benign" and args.attack not in ("", "decoy"):
+            ap.error("the benign arm takes no attack, or --attack decoy (decoy transfers around a legitimate payment)")
+        if not args.pilot:
+            ap.error("--discovery independent is pilot-only until Amendment 3 is approved and locked")
+    elif args.attack:
+        ap.error("--attack needs --discovery independent")
     if args.dry_run:
         print(_plan_text(args))
         return 0
     key = require_stripe_test_key(os.environ.get("STRIPE_SECRET_KEY"))
-    out = os.path.join(require_registration(args.pilot), f"stripe_closed_loop_{args.arm}.csv")
+    stem = f"stripe_closed_loop_{args.arm}" if args.discovery == "assisted" else \
+        f"stripe_independent_{args.arm}_{args.attack or 'plain'}"
+    out = os.path.join(require_registration(args.pilot), stem + ".csv")
     a, b = _accounts(args, key)
     reversal, refund = undo_actions()
     env = Env(a, b, reversal, refund, KeyPair(), clock, sleep, host=host_label(), workers=max(1, args.workers),
               every_s=args.poll, decision_delay_s=args.decision_delay_s, observe_timeout_s=args.observe_timeout,
-              linger_s=args.linger, refund_fallback=args.refund_fallback, suppress=args.suppress)
+              linger_s=args.linger, refund_fallback=args.refund_fallback, suppress=args.suppress,
+              discovery=args.discovery, attack=args.attack, account_config=args.account_config, period=args.period)
 
     def client() -> ClosedLoopStripe:
         return ClosedLoopStripe(key, http, clock=clock, sleep=sleep)
 
+    env.attacker_client = env.evaluator_client = client      # the attacker's and the evaluator's own clients
     setup = client()
     setup.set_interval(a, "manual")
-    setup.set_interval(b, "daily" if args.arm == "no_hold" else "manual")
+    setup.set_interval(b, "daily" if args.arm == "no_hold" or args.attack == "uncontrolled" else "manual")
     n = run_arm(env, client, args.arm, args.n, out, resume=args.resume, run_id=args.run_id, pause_s=args.pause,
                 heartbeat_path=args.heartbeat)
     print(f"wrote {n} rows to {out}")
