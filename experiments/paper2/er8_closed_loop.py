@@ -201,11 +201,16 @@ def group_rows(frames: Dict[str, pd.DataFrame], th: Dict[str, float]) -> Tuple[L
     rows: List[Dict[str, Any]] = []
     combined: Dict[str, Any] = {}
     for arm, df in frames.items():
-        cfg = df["account_config"].replace("", "(unlabelled)") if "account_config" in df else             pd.Series("(unlabelled)", index=df.index)
-        per = df["period"].replace("", "(unlabelled)") if "period" in df else pd.Series("(unlabelled)", index=df.index)
+        cfg = (df["account_config"].fillna("").astype(str).replace("", "(unlabelled)") if "account_config" in df
+               else pd.Series("(unlabelled)", index=df.index))
+        per = (df["period"].fillna("").astype(str).replace("", "(unlabelled)") if "period" in df
+               else pd.Series("(unlabelled)", index=df.index))
         key = cfg + " / " + per
-        flag = _true(df["false_action"]) if arm == "benign" and "false_action" in df else             _true(df["undone_final"]) if "undone_final" in df else pd.Series(False, index=df.index)
+        flag = (_true(df["false_action"]) if arm == "benign" and "false_action" in df else
+                _true(df["undone_final"]) if "undone_final" in df else pd.Series(False, index=df.index))
         counts = {k: (int(flag[key == k].sum()), int((key == k).sum())) for k in sorted(key.unique())}
+        if not counts:
+            continue                    # an arm with no trial that counts has no group to bound
         delta = th["H18.delta"] if arm == "benign" else th["H14.delta"]
         gb = group_bounds(counts, delta)
         combined[arm] = gb
@@ -273,9 +278,9 @@ def run() -> dict:
               "reported; neither replaces the other."), floatfmt=".4g")
     write_table("er8_groups", pd.DataFrame(grows), "E-R8: results per account configuration and period",
                 note=("Groups are reported separately; each is bounded at delta / (number of groups of the arm), and "
-                      "the combined statement is the weakest group (er8_confidence.json, key groups). The registered data "
-                      "carry no group labels, so they form one group. The heterogeneity test is a diagnostic and never merges "
-                      "groups. Pooling assumptions: " + " ".join(f"({i + 1}) {a.split(':')[0]}"
+                      "the combined statement is the weakest group (er8_confidence.json, key groups). The registered "
+                      "data carry no group labels, so they form one group. The heterogeneity test is a diagnostic and "
+                      "never merges groups. Pooling assumptions: " + " ".join(f"({i + 1}) {a.split(':')[0]}"
                                                                  for i, a in enumerate(POOLING_ASSUMPTIONS)) + "."),
                 floatfmt=".4g", supplement=True)
     write_json("er8_confidence", {"confidence": confidence, "groups": gcomb,

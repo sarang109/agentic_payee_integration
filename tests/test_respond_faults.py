@@ -199,3 +199,54 @@ def test_without_the_fallback_a_refused_action_is_not_undone():
         clock = Clock()
         loop, _ = make(R.SimulatedAdapter(clock, scripts), clock, PLAN, fallback_enabled=enabled)
         assert loop.on_report(report(1.0)).status == expect
+
+
+# ------------------------------------------------------------------ review regressions
+
+class DiesBeforeActing(R.SimulatedAdapter):
+    """The first request dies before the processor has done anything (the request never arrived)."""
+
+    def __init__(self, clock, scripts):
+        super().__init__(clock, scripts)
+        self.dead = True
+
+    def act(self, action, payment_id, hop, key):
+        if self.dead:
+            self.dead = False
+            raise Crash("died before the request left")
+        return super().act(action, payment_id, hop, key)
+
+
+def test_the_finality_horizon_restarts_when_the_processor_held_nothing_under_the_key(tmp_path):
+    refund_plan = R.HopPlan(1, REFUND, None, observers=("webhook",), amount_minor=1000)
+    scripts = {"refund": R.Script("pending", ((100.0, "failed"),), returned=("succeeded",), back_minor=1000)}
+    clock = Clock()
+    adapter = DiesBeforeActing(clock, scripts)
+    loop, j = make(adapter, clock, refund_plan, tmp_path)
+    with pytest.raises(Crash):
+        loop.on_report(report(1.0))
+    j.close()
+    clock.sleep(60.0)                                              # the restart: nothing is held under the key
+    loop2, _ = make(adapter, clock, refund_plan, tmp_path)
+    out = loop2.on_report(report(1.0))
+    assert len(adapter.acted) == 1 and out.actions[0].replayed is False
+    assert out.actions[0].issued_ms == 61_000                       # the horizon runs from the request that took effect
+    assert out.status == R.NOT_UNDONE                              # the refund that failed at +100 s is seen
+
+
+class Refuses(R.SimulatedAdapter):
+    def act(self, action, payment_id, hop, key):
+        from meridian.rws.enforce import ContextViolation
+        self.calls.append((action, payment_id, hop, key, self._clock()))
+        raise ContextViolation(payment_id, hop, ["context-incompatible:hold"])
+
+
+def test_a_context_refusal_is_not_retried_and_does_not_back_off(tmp_path):
+    from meridian.rws.enforce import ContextViolation
+    clock = Clock()
+    adapter = Refuses(clock, OK)
+    loop, _ = make(adapter, clock, PLAN, tmp_path, retries=3, backoff_s=5.0)
+    with pytest.raises(ContextViolation):
+        loop.on_report(report(1.0))
+    assert len(adapter.calls) == 1 and len(loop.errors) == 1
+    assert clock.t == 1.0                                           # the report time only: no backoff sleep

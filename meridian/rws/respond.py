@@ -324,8 +324,8 @@ class UndoLoop:
                 self.errors.append((plan.hop, action.name, kind))
                 if self._journal is not None:
                     self._journal.append("error", self.payment_id, plan.hop, action=action.name, key=key, error=kind)
-                if attempt >= self._retries:
-                    raise
+                if attempt >= self._retries or getattr(e, "retryable", True) is False:
+                    raise                               # a refusal that asking again cannot change is not retried
                 attempt += 1
                 self._sleep(self._backoff * attempt)
 
@@ -340,6 +340,8 @@ class UndoLoop:
             self._journal.append("intent", self.payment_id, plan.hop, action=action.name, key=key,
                                  issued_ms=_ms(issued))
         res = self._request(plan, action, key, prior is not None)
+        if prior is not None and not res.replayed:
+            issued = self._clock()      # the processor held nothing under the key: the request took effect only now
         deadline = issued + plan.horizon(action)
         status = res.status
         seen = [(_ms(self._clock()), status)]

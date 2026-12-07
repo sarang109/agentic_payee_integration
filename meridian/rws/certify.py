@@ -353,7 +353,8 @@ def confirm_selected(dev: Mapping[str, Tuple[int, int]], confirm: Mapping[str, T
                      selected: Optional[str] = None, plan: Optional[SamplingPlan] = None) -> Confirmed:
     """Choose a candidate on ``dev`` (or take ``selected``, which must have been fixed before ``confirm`` existed)
     and bound its success probability from ``confirm`` alone. Both datasets map candidate -> (successes, n); the
-    candidates must be the same. With a ``plan`` the plan's candidates, delta and dataset digests are checked."""
+    candidates must be the same. With a ``plan`` the plan's candidates and delta are checked (the dataset digests
+    are not an input here)."""
     if not 0 < delta < 1:
         raise ValueError("delta must be in (0, 1)")
     if set(dev) != set(confirm):
@@ -368,6 +369,8 @@ def confirm_selected(dev: Mapping[str, Tuple[int, int]], confirm: Mapping[str, T
         raise ValueError("confirmation counts must be integers with 0 <= successes <= n and n >= 1")
     m = len(dev)
     ds, dn = dev[pick]
+    if int(ds) != ds or int(dn) != dn or not 0 <= ds <= dn or dn < 1:
+        raise ValueError("development counts must be integers with 0 <= successes <= n and n >= 1")
     return Confirmed(pick, int(s), int(n), delta, cp_lower(s, n, delta), cp_upper(s, n, delta),
                      cp_lower(s, n, delta / m), m, ds / dn)
 

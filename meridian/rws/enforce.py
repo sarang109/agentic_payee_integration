@@ -35,6 +35,8 @@ from .respond import ActResult, Adapter
 class ContextViolation(RuntimeError):
     """An action that the evidence context does not cover; nothing was sent."""
 
+    retryable = False       # the undo loop does not retry a refusal on the spot: the configuration has to change
+
     def __init__(self, payment_id: str, hop: int, reasons: List[str]) -> None:
         super().__init__(f"payment {payment_id!r} hop {hop}: {', '.join(reasons)}")
         self.payment_id, self.hop, self.reasons = payment_id, hop, reasons

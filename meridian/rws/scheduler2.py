@@ -437,8 +437,15 @@ def plan_manifest(manifest: RouteManifest, evidence: Evidence, target: float, *,
              for h in manifest.hops if h.deviable}
     if context is not None:
         by_index = {h.index: h for h in manifest.hops}
-        plans = {i: (dataclasses.replace(p, context=hop_context(context, by_index[i], p))
-                     if p.mode != REJECT else p) for i, p in plans.items()}
+        def _with_context(i: int, p: ManifestHopPlan) -> ManifestHopPlan:
+            if p.mode == REJECT:
+                return p
+            try:
+                return dataclasses.replace(p, context=hop_context(context, by_index[i], p))
+            except ValueError as e:        # a configuration that cannot be described is refused, not raised
+                return _reject(by_index[i], CONTROL_LIMITED, f"evidence context cannot be formed: {e}", p.action)
+
+        plans = {i: _with_context(i, p) for i, p in plans.items()}
     deviable = tuple(plans.values())
     rv: RouteValue = route_value(manifest.to_hop_specs(lambda h: plans[h.index].value if h.index in plans else 1.0),
                                  ADAPTIVE_HOP)

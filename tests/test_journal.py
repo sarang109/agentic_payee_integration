@@ -79,3 +79,16 @@ def test_resume_state_separates_finished_hops_from_requests_with_no_result(tmp_p
     assert st0["outcome"] is None and list(st0["pending"]) == ["k2"] and list(st0["results"]) == ["k1"]
     assert st1["outcome"] == {"s": 1} and list(st1["pending"]) == ["k3"]
     assert st0["pending"]["k2"]["issued_ms"] == 9
+
+
+def test_an_unterminated_last_line_is_torn_even_when_it_parses(tmp_path):
+    p = tmp_path / "j.jsonl"
+    with Journal(str(p), fsync=False) as j:
+        j.append("intent", "p1", 0, action="refund", key="k0", issued_ms=0)
+        j.append("intent", "p1", 1, action="refund", key="k1", issued_ms=1)
+    data = p.read_bytes()
+    p.write_bytes(data[:-1])                    # the final newline never reached the disk: never acknowledged
+    with Journal(str(p), fsync=False) as j2:
+        assert [r["key"] for r in j2.records()] == ["k0"]
+        j2.append("intent", "p1", 2, action="refund", key="k2", issued_ms=2)
+    assert verify_chain(str(p)) == 2

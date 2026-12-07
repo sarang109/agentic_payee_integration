@@ -164,3 +164,20 @@ def test_the_issuing_path_for_pooled_evidence_is_unchanged():
     pooled = C.pool({"a": (368, 368), "b": (367, 367)})
     block = RC.homogeneity_block(pooled, 0.05)
     assert set(block) == {"test", "p", "alpha"}
+
+
+# ------------------------------------------------------------------ review regressions
+
+def test_group_rows_skips_an_arm_with_no_rows():
+    th = {"H14.delta": 0.05, "H18.delta": 0.05}
+    frames = {"no_hold": pd.DataFrame({"undone_final": [], "account_config": [], "period": []}),
+              "meridian": pd.DataFrame({"undone_final": ["False"] * 3, "account_config": ["a"] * 3,
+                                        "period": ["d1"] * 3})}
+    rows, combined = E8.group_rows(frames, th)
+    assert "no_hold" not in combined and {r["arm"] for r in rows} == {"meridian"}
+
+
+@pytest.mark.parametrize("dev", [{"a": (0, 0)}, {"a": (5, 3)}, {"a": (-1, 10)}, {"a": (1.5, 10)}])
+def test_confirm_selected_refuses_impossible_development_counts(dev):
+    with pytest.raises(ValueError, match="development counts"):
+        C.confirm_selected(dev, {"a": (10, 10)}, 0.05, selected="a")

@@ -147,8 +147,9 @@ class MeridianPlanned(Policy):
                  horizon_s: float = 0.0, prior: float = 0.002, phi: float = PHI, n_mc: int = 50_000,
                  seed: int = 0) -> None:
         names = sorted({n for e in dev for n, _ in e.reports})
-        samp = [empirical([dict(e.reports).get(n, INF) for e in dev if math.isfinite(dict(e.reports).get(n, INF))]
-                          or [INF]) for n in names]
+        # an observer that did not report in a diversion keeps its infinite delay: dropping those samples would model
+        # an observer that sometimes never reports as one that always does, and shorten the hold the plan needs
+        samp = [empirical([dict(e.reports).get(n, INF) for e in dev] or [INF]) for n in names]
         self.target, self.f, self.delta, self.horizon_s = target, f, delta, horizon_s
         self.prior, self.phi, self._dev_n = prior, phi, len(dev)
         self.k = sum(1 for e in dev if e.ok)
@@ -309,6 +310,9 @@ def evaluate(policy: Policy, events: Sequence[Observation], scenario: Scenario =
 def benign_cost(policy: Policy, amounts: Iterable[int], false_actions: int = 0, *, phi: float = PHI) -> Dict[str, Any]:
     """What the policy costs the payments that were never attacked: every one is held for the policy's hold, and
     ``false_actions`` of them were wrongly undone."""
+    if policy.reference:
+        raise ValueError(f"{policy.name} is a reference, not an executable policy: it has no hold without the "
+                         "diversion it knows about, so it has no cost on payments that were never attacked")
     amts = list(amounts)
     holds = [policy.hold_s(a) for a in amts]
     held = [(a, h) for a, h in zip(amts, holds) if h is not None]

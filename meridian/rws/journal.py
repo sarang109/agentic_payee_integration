@@ -66,6 +66,8 @@ class Journal:
                 valid += 1 if i < len(lines) - 1 else 0
                 continue
             last = all(not x for x in lines[i + 1:])
+            if last and i == len(lines) - 1:
+                break                              # no terminating newline: torn even if it parses (unacknowledged)
             try:
                 rec = json.loads(raw)
                 if not isinstance(rec, dict) or rec.get("prev") != prev or rec.get("kind") not in KINDS:

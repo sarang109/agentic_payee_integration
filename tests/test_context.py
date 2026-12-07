@@ -503,3 +503,18 @@ def test_a_context_list_of_the_wrong_types_is_a_value_error_not_a_crash(bad):
     for field in ("observers", "currencies", "datasets"):
         with pytest.raises(ValueError):
             X.EvidenceContext.from_body({**ctx().body(), field: bad})
+
+
+def test_plan_manifest_rejects_a_hop_whose_context_cannot_be_formed_instead_of_raising():
+    from tests.test_planner_manifest import REVERSAL, SEED, N_MC
+
+    bad = X.ContextSpec("test-mode", "stripe-test/2026-12", "card:platform->connected", "plan-1", (DS_A,), 200, 100,
+                        ("USD",))                       # amount_min above amount_max
+    obs = (Observer("platform_transfer_record", "platform", None, "record"),
+           Observer("psp_transfer_webhook", "stripe", "stripe-us", "webhook"))
+    man = RouteManifest("pay-1", 10_000, "USD", (ManifestHop(0, "marketplace", "seller", "card", True,
+                                                               Control("payout_hold", "refund", None), obs, 1),))
+    evidence = {"payout_hold": S.ActionEvidence(785, 785), "refund": S.ActionEvidence(300, 300, latency_s=2.0)}
+    plan = S.plan_manifest(man, evidence, 0.99, timing=lambda h: S.rail_timing(h, REVERSAL, n=N_MC, seed=SEED + h.f),
+                           context=bad, catalogue=load_catalogue())
+    assert plan.mode == "REJECT" and plan.hops[0].mode == "REJECT" and "context cannot be formed" in plan.hops[0].detail

@@ -136,3 +136,19 @@ def test_freeze_validates_its_inputs():
         P.freeze([], TARGET)
     with pytest.raises(ValueError):
         P.freeze(obs(10), 1.0)
+
+
+def test_a_sometimes_silent_observer_does_not_shorten_the_meridian_hold():
+    always = obs(735)
+    # "list" is missing from every other diversion
+    silent = [P.Observation(e.amount, e.reports if i % 2 else e.reports[:1], e.decision_s, e.action_s, e.horizon_s,
+                            e.ok) for i, e in enumerate(always)]
+    full = P.freeze(always, TARGET, n_mc=20000).by_name("meridian-r")
+    gap = P.freeze(silent, TARGET, n_mc=20000).by_name("meridian-r")
+    h_full, h_gap = full.hold_s(10_000), gap.hold_s(10_000)
+    assert h_full is not None and (h_gap is None or h_gap > h_full)
+
+
+def test_a_reference_policy_has_no_benign_cost():
+    with pytest.raises(ValueError, match="reference"):
+        P.benign_cost(P.OracleReplay(), [1000])
