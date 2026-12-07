@@ -335,10 +335,10 @@ def test_snapshot_wire_form_round_trips_and_rejects_garbage():
 # ------------------------------------------------------------------ fail closed
 
 def test_unknown_version_is_rejected_after_the_signature_check():
-    assert check(resign(make(), lambda b: b.update(v="meridian-r/3"))).reasons == ["version"]
+    assert check(resign(make(), lambda b: b.update(v="meridian-r/9"))).reasons == ["version"]
     assert check(resign(make(), lambda b: b.update(v=2))).reasons == ["version"]
     cert = make()
-    cert.body["v"] = "meridian-r/3"
+    cert.body["v"] = "meridian-r/9"
     assert check(cert).reasons == ["bad-signature"]
 
 

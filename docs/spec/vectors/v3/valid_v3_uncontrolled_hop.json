@@ -1,0 +1,92 @@
+{
+  "description": "A hop the platform does not control carries no context and no evidence; the route value is zero.",
+  "expected": {
+    "ok": true,
+    "reasons": [],
+    "warnings": [
+      "environment:test-mode"
+    ]
+  },
+  "id": "valid_v3_uncontrolled_hop",
+  "input": {
+    "certificate": {
+      "body": {
+        "adversary": "hop-fixed/adaptive-suppression",
+        "atlas_version": "2026.12.0",
+        "checkout": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "confidence": "1.000000",
+        "correlation": "robust",
+        "datasets": {
+          "trials": "151b44444d79607d6766d2109e8e8de1cb4a0e0ed9552a195c1eb9b4c6df84a7"
+        },
+        "environment": "test-mode",
+        "exp": 1800003600,
+        "hold_ms": 120000,
+        "hops": [
+          {
+            "action": "none",
+            "context": null,
+            "controlled": false,
+            "dst": "proc:pspone/acct_1",
+            "evidence": {},
+            "f": 0,
+            "fallback": null,
+            "finality_horizon_ms": null,
+            "hold_ms": null,
+            "i": 0,
+            "observers": [],
+            "src": "payer",
+            "value": "0.000000",
+            "window_ms": null
+          }
+        ],
+        "iat": 1800000000,
+        "mode": "PLAN",
+        "pid": "pay_vector_3",
+        "route": {
+          "manifest_hash": "abababababababababababababababababababababababababababababababab"
+        },
+        "route_value": "0.000000",
+        "sampling_plan": "plan-vectors-1",
+        "signer": "k_4898570a2581873baa43",
+        "status": {
+          "idx": 0,
+          "list": "https://status.example/lists/vectors-1"
+        },
+        "v": "meridian-r/3"
+      },
+      "sig": "v6dbuALGcqv2Y8tvrX0rqR2gZ0t5GEFmaNwgsFP8ZhfpQVg7WSsMLoXPx_QGg7Enb5qla0D9uLiNXtbm2HW-Ag"
+    },
+    "execution": {},
+    "issuers": {
+      "k_43522ad58bf14dd3583f": {
+        "alg": "Ed25519",
+        "x": "KgTDxAJUMEcJBItTjilarI_z_wSkaE0Tpxrgv10FtZs"
+      },
+      "k_4898570a2581873baa43": {
+        "alg": "Ed25519",
+        "x": "Z51WXgiclOvtGb2MlNJ-DV6bMmBpTsJ8hTfDU7kzbXg"
+      }
+    },
+    "now": 1800000500,
+    "options": {
+      "allow_status_unchecked": false,
+      "environments": null,
+      "max_snapshot_age_s": 3600
+    },
+    "route_hash": "abababababababababababababababababababababababababababababababab",
+    "snapshot": {
+      "bits": "eJxjYBgFIxkAAAIAAAE",
+      "iat": 1800000400,
+      "iss": "k_43522ad58bf14dd3583f",
+      "list": "https://status.example/lists/vectors-1",
+      "sig": "ROQ7Wxl1U6nYw8He6-oT6_THfiSg5MFK6JrAhcYnGXq1BxqF67kQWxofHyDY7mzjl4WdpL_EaNUr_5JxMZItCw"
+    }
+  },
+  "keys": {
+    "issuer_seed_label": "meridian-r2-vectors/issuer",
+    "status_seed_label": "meridian-r2-vectors/status"
+  },
+  "schema_valid": true,
+  "spec": "meridian-r/3"
+}

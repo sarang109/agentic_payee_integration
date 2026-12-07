@@ -1,0 +1,136 @@
+{
+  "description": "An execution policy is demanded but names no policy for a controlled hop.",
+  "expected": {
+    "ok": false,
+    "reasons": [
+      "execution-unspecified:0"
+    ],
+    "warnings": [
+      "environment:test-mode"
+    ]
+  },
+  "id": "execution_unspecified",
+  "input": {
+    "certificate": {
+      "body": {
+        "adversary": "hop-fixed/adaptive-suppression",
+        "atlas_version": "2026.12.0",
+        "checkout": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef",
+        "confidence": "0.950000",
+        "correlation": "robust",
+        "datasets": {
+          "trials": "151b44444d79607d6766d2109e8e8de1cb4a0e0ed9552a195c1eb9b4c6df84a7"
+        },
+        "environment": "test-mode",
+        "exp": 1800003600,
+        "hold_ms": 120000,
+        "hops": [
+          {
+            "action": "transfer_reversal",
+            "context": {
+              "action": "transfer_reversal",
+              "adapter": "stripe-test/2026-12",
+              "amount_max": 100000,
+              "amount_min": 100,
+              "currencies": [
+                "USD"
+              ],
+              "datasets": [
+                "151b44444d79607d6766d2109e8e8de1cb4a0e0ed9552a195c1eb9b4c6df84a7"
+              ],
+              "environment": "test-mode",
+              "fallback": "refund",
+              "finality_horizon_ms": 150000,
+              "hold_ms": 120000,
+              "observers": [
+                "platform_transfer_record",
+                "psp_transfer_webhook"
+              ],
+              "payout_mode": "manual",
+              "rail": "card",
+              "route_config": "card:platform->connected",
+              "sampling_plan": "plan-vectors-1",
+              "suppression_budget": 1,
+              "v": "meridian-r/context/1"
+            },
+            "controlled": true,
+            "dst": "proc:pspone/acct_1",
+            "evidence": {
+              "alpha": "100.0",
+              "context_hash": "e13b770f9d8250339836e6c1ec51e827fed13b83caf904a4c80936e1b505b142",
+              "dataset": "151b44444d79607d6766d2109e8e8de1cb4a0e0ed9552a195c1eb9b4c6df84a7",
+              "delta": "0.05",
+              "method": "cs_anytime",
+              "n": 735,
+              "successes": 735
+            },
+            "f": 1,
+            "fallback": "refund",
+            "finality_horizon_ms": 150000,
+            "hold_ms": 120000,
+            "i": 0,
+            "observers": [
+              {
+                "domain": "platform",
+                "name": "platform_transfer_record"
+              },
+              {
+                "domain": "psp",
+                "name": "psp_transfer_webhook"
+              }
+            ],
+            "src": "payer",
+            "value": "0.993060",
+            "window_ms": 7200000
+          }
+        ],
+        "iat": 1800000000,
+        "mode": "PLAN",
+        "pid": "pay_vector_3",
+        "route": {
+          "manifest_hash": "abababababababababababababababababababababababababababababababab"
+        },
+        "route_value": "0.993060",
+        "sampling_plan": "plan-vectors-1",
+        "signer": "k_4898570a2581873baa43",
+        "status": {
+          "idx": 0,
+          "list": "https://status.example/lists/vectors-1"
+        },
+        "v": "meridian-r/3"
+      },
+      "sig": "9ud3J3yxr-AoorO93gq1Rh5aredP1xQ-CQy9ANgY8XM-Sfx1yXp_43Bx3Pc5rmnVgt6768Nd-7mcWv6bFWSiDg"
+    },
+    "execution": {},
+    "issuers": {
+      "k_43522ad58bf14dd3583f": {
+        "alg": "Ed25519",
+        "x": "KgTDxAJUMEcJBItTjilarI_z_wSkaE0Tpxrgv10FtZs"
+      },
+      "k_4898570a2581873baa43": {
+        "alg": "Ed25519",
+        "x": "Z51WXgiclOvtGb2MlNJ-DV6bMmBpTsJ8hTfDU7kzbXg"
+      }
+    },
+    "now": 1800000500,
+    "options": {
+      "allow_status_unchecked": false,
+      "environments": null,
+      "max_snapshot_age_s": 3600
+    },
+    "route_hash": "abababababababababababababababababababababababababababababababab",
+    "snapshot": {
+      "bits": "eJxjYBgFIxkAAAIAAAE",
+      "iat": 1800000400,
+      "iss": "k_43522ad58bf14dd3583f",
+      "list": "https://status.example/lists/vectors-1",
+      "sig": "ROQ7Wxl1U6nYw8He6-oT6_THfiSg5MFK6JrAhcYnGXq1BxqF67kQWxofHyDY7mzjl4WdpL_EaNUr_5JxMZItCw"
+    }
+  },
+  "keys": {
+    "issuer_seed_label": "meridian-r2-vectors/issuer",
+    "status_seed_label": "meridian-r2-vectors/status"
+  },
+  "schema_valid": true,
+  "spec": "meridian-r/3"
+}

@@ -35,12 +35,14 @@ target, so no hold reaches it; Proposition E gives the further clean outcomes ne
 
 from __future__ import annotations
 
+import dataclasses
 import itertools
 from dataclasses import asdict, dataclass, field
 from typing import Callable, Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 from .actions import Action, load_catalogue
 from .certify import budget, cp_lower, cs_lower, cs_trials_needed, with_fallback
+from .context import ContextSpec, EvidenceContext, hop_context
 from .escrow import Catch, delayed_catch, hold_for_target, mc_catch, optimal_window
 from .manifest import ManifestHop, RouteManifest
 from .rails import load_profiles
@@ -304,6 +306,7 @@ class ManifestHopPlan:
     reason: str = ""
     detail: str = ""
     more_outcomes: Optional[int] = None   # evidence-limited: further clean outcomes of ``action`` needed
+    context: Optional[EvidenceContext] = None   # the configuration the plan was made under (see ``context``)
 
 
 @dataclass(frozen=True)
@@ -324,7 +327,7 @@ class ManifestPlan:
         return {"mode": self.mode, "manifest_hash": self.manifest_hash, "target": self.target, "reason": self.reason,
                 "route_value": self.route_value, "route_value_adaptive_lower": self.route_value_adaptive_lower,
                 "weakest": self.weakest, "confidence": self.confidence, "assumption": self.assumption,
-                "hops": [asdict(h) for h in self.hops]}
+                "hops": [{k: v for k, v in asdict(h).items() if k != "context" or v is not None} for h in self.hops]}
 
 
 def rail_timing(hop: ManifestHop, action_latency: Sampler, n: int = 50_000, seed: int = 0) -> Catch:
@@ -408,7 +411,7 @@ def _plan_hop(hop: ManifestHop, target: float, evidence: Evidence, catalogue: Ma
 def plan_manifest(manifest: RouteManifest, evidence: Evidence, target: float, *,
                   timing: Callable[[ManifestHop], Catch], catalogue: Optional[Mapping[Tuple[str, str], Action]] = None,
                   prior: float = 0.002, phi: float = 0.02 / 3600, minor_unit: float = _MINOR_UNIT,
-                  w_max: float = 7 * 86_400.0) -> ManifestPlan:
+                  w_max: float = 7 * 86_400.0, context: Optional[ContextSpec] = None) -> ManifestPlan:
     """Plan every deviable hop of ``manifest`` for a certified route value >= ``target``.
 
     ``evidence`` maps an action name, or a (rail, action) pair (checked first), to its ``ActionEvidence``: the
@@ -421,13 +424,21 @@ def plan_manifest(manifest: RouteManifest, evidence: Evidence, target: float, *,
     over the hops' certified values: the minimum for a hop fixed in advance (T3b) and the union-bound lower end for a
     hop chosen after the delays are seen (T3c). The plan is REJECT if any hop is, with the reason of the worst
     hop: control-limited, else evidence-limited (the further clean outcomes needed assume zero further failures),
-    else unsafe-hold or hold-too-short. ``amount`` for the T4 cost term is the manifest amount times ``minor_unit``."""
+    else unsafe-hold or hold-too-short. ``amount`` for the T4 cost term is the manifest amount times ``minor_unit``.
+
+    With ``context`` (a ``context.ContextSpec``: environment, adapter, route configuration, sampling plan, datasets,
+    amount and currency conditions) every planned hop also carries the ``EvidenceContext`` it was planned under, so the
+    certificate that is issued and the execution policy that is enforced read one source."""
     if not 0.0 < target < 1.0:
         raise ValueError("target must be in (0, 1)")
     cat = load_catalogue() if catalogue is None else catalogue
     amount = manifest.amount * minor_unit
     plans = {h.index: _plan_hop(h, target, evidence, cat, timing, amount, prior, phi, w_max)
              for h in manifest.hops if h.deviable}
+    if context is not None:
+        by_index = {h.index: h for h in manifest.hops}
+        plans = {i: (dataclasses.replace(p, context=hop_context(context, by_index[i], p))
+                     if p.mode != REJECT else p) for i, p in plans.items()}
     deviable = tuple(plans.values())
     rv: RouteValue = route_value(manifest.to_hop_specs(lambda h: plans[h.index].value if h.index in plans else 1.0),
                                  ADAPTIVE_HOP)

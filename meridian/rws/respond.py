@@ -61,6 +61,10 @@ class Adapter(Protocol):
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         """Whether the funds are back under the verifier's control, checked on the rail itself."""
 
+    # An adapter may also offer ``payout_mode(payment_id, hop) -> Optional[str]`` ("manual", "automatic", "none";
+    # None when it cannot tell): the payout mode the rail is in right now. ``enforce.EnforcingAdapter`` reads it to
+    # check the configuration a certificate was issued for. It is optional, so existing adapters need not change.
+
 
 def idempotency_key(payment_id: str, hop: int, action: str) -> str:
     """Deterministic key for one action on one hop of one payment (the same on every report and every restart)."""
@@ -286,6 +290,7 @@ class SimulatedAdapter:
         self._by_key: Dict[str, ActResult] = {}
         self._issued: Dict[str, Tuple[float, str]] = {}      # ref -> (issue time, action)
         self._taken: Dict[Tuple[str, int], List[str]] = {}
+        self.mode = "manual"                                      # what ``payout_mode`` reports; tests may change it
         self.calls: List[Tuple[str, str, int, str, float]] = []   # (action, payment, hop, key, time)
         self.acted: List[Tuple[str, str, int, float]] = []        # (action, payment, hop, time)
 
@@ -310,3 +315,6 @@ class SimulatedAdapter:
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         return any(self.state(r) in self._scripts[self._issued[r][1]].returned
                    for r in self._taken.get((payment_id, hop), []))
+
+    def payout_mode(self, payment_id: str, hop: int) -> Optional[str]:
+        return self.mode

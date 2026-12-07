@@ -33,6 +33,14 @@ explicit ``status-unchecked`` outcome, a reason unless the caller allows it
 
 ``binding`` and ``check_binding`` carry a v2 certificate inside AP2, x402 and
 ACP objects (docs/spec/bindings.md).
+
+Version 3 (``meridian-r/3``, proposed: docs/spec/reversibility-certificate-v3-proposed.md) binds each hop's evidence to
+the configuration it was collected under. A hop carries its ``context`` (``context.EvidenceContext``: environment,
+rail and adapter version, action and fallback, payout mode, hold and finality horizon, observers and suppression
+budget, amount and currency conditions, sampling plan, dataset hashes) and the evidence carries the context's hash.
+``verify`` recomputes the hash, refuses a hop whose fields disagree with its context, and, when the caller gives the
+execution policy of a payment, refuses one the context does not cover (``context.check_execution``). v1 and v2
+verify as before.
 """
 
 from __future__ import annotations
@@ -50,10 +58,12 @@ from ..core.edges import StatusRef
 from ..core.keys import KeyPair, PublicKey
 from ..core.status import StatusSnapshot, snapshot_age_ok
 from . import certify
+from . import context as ctxmod
 from .routeplan import ADAPTIVE_HOP, ADAPTIVE_WITHIN_HOP
 
 VERSION = "meridian-r/1"
 VERSION_V2 = "meridian-r/2"
+VERSION_V3 = "meridian-r/3"
 CORRELATION_MODELS = ("independent", "domain", "copula", "robust")
 ENVIRONMENTS = ("test-mode", "testnet", "production")
 RECOMPUTABLE = ("cp_end_to_end", "cp_two_factor", "lp_box")
@@ -216,12 +226,16 @@ def verify(cert: ReversibilityCertificate, issuers: Mapping[str, PublicKey], rou
            data: Optional[Mapping[str, bytes]] = None, *, commitment_hash: Optional[str] = None,
            snapshot: Optional[StatusSnapshot] = None, allow_status_unchecked: bool = False,
            max_snapshot_age_s: Optional[int] = 3600,
-           environments: Optional[Sequence[str]] = None) -> Verification:
-    """Verify a v1 or v2 certificate; ``route_hash`` is the route commitment hash (v1) or the route
+           environments: Optional[Sequence[str]] = None,
+           execution: Optional[Mapping[int, ctxmod.ExecutionPolicy]] = None) -> Verification:
+    """Verify a v1, v2 or v3 certificate; ``route_hash`` is the route commitment hash (v1) or the route
     manifest hash (v2) the verifier expects. The keyword arguments apply to v2 only: ``commitment_hash``
     (Paper 1) is checked when given, ``snapshot`` is a signed status snapshot (its issuer must be in
     ``issuers``), ``max_snapshot_age_s`` bounds its age (None disables the check), ``environments``
-    restricts the accepted measurement environments."""
+    restricts the accepted measurement environments. ``execution`` (v3) maps a hop index to the
+    ``ExecutionPolicy`` the payment will run under; a hop whose context does not cover it is a reason
+    (``context-incompatible:<i>:<why>``). A v1 or v2 certificate carries no context, so with ``execution``
+    given it fails closed (``context-missing``)."""
     b = cert.body
     if not isinstance(b, dict) or not isinstance(cert.sig, str):
         return Verification(False, ["malformed"])
@@ -239,11 +253,15 @@ def verify(cert: ReversibilityCertificate, issuers: Mapping[str, PublicKey], rou
         return Verification(False, ["bad-signature"])
     version = b.get("v")
     if version == VERSION:
-        return _verify_v1(b, route_hash, now, data)
-    if version == VERSION_V2:
-        return _verify_v2(b, issuers, route_hash, now, data, commitment_hash, snapshot, allow_status_unchecked,
-                          max_snapshot_age_s, environments)
-    return Verification(False, ["version"])
+        v = _verify_v1(b, route_hash, now, data)
+    elif version in (VERSION_V2, VERSION_V3):
+        v = _verify_v2(b, issuers, route_hash, now, data, commitment_hash, snapshot, allow_status_unchecked,
+                       max_snapshot_age_s, environments, version, execution)
+    else:
+        return Verification(False, ["version"])
+    if execution is not None and version != VERSION_V3:
+        return Verification(False, v.reasons + ["context-missing"], v.warnings)
+    return v
 
 
 def _verify_v1(b: Mapping, route_hash: str, now: int, data: Optional[Mapping[str, bytes]]) -> Verification:
@@ -296,6 +314,8 @@ _BODY_V2 = ("v", "pid", "checkout", "route", "hops", "route_value", "adversary",
             "environment", "atlas_version", "datasets", "mode", "hold_ms", "iat", "exp", "signer", "status")
 _HOP_V2 = ("i", "src", "dst", "action", "fallback", "window_ms", "finality_horizon_ms", "hold_ms", "observers", "f",
            "controlled", "value", "evidence")
+_BODY_V3 = _BODY_V2 + ("sampling_plan",)
+_HOP_V3 = _HOP_V2 + ("context",)
 _EVIDENCE_COMMON = ("dataset", "pooled_from", "homogeneity", "pooled")
 _EVIDENCE_V2 = {   # method -> (required, optional) besides "method" and the common fields
     "cp_end_to_end": (("n", "failures", "delta"), ()),
@@ -386,7 +406,7 @@ def _effective(hop: Mapping) -> bool:
     return bool(hop["controlled"]) and len(hop["observers"]) >= hop["f"] + 1
 
 
-def _check_evidence(ev, hop: Mapping, path: str) -> None:
+def _check_evidence(ev, hop: Mapping, path: str, v3: bool = False) -> None:
     i = hop["i"]
     if ev == {} and not _effective(hop):
         return
@@ -398,7 +418,9 @@ def _check_evidence(ev, hop: Mapping, path: str) -> None:
     if method not in METHODS_V2:
         _reject("unknown-method", str(i))
     required, optional = _EVIDENCE_V2[method]
-    _fields(ev, ("method",) + required, optional + _EVIDENCE_COMMON, path)
+    _fields(ev, ("method",) + required, optional + _EVIDENCE_COMMON + (("context_hash",) if v3 else ()), path)
+    if v3:
+        _hex(ev.get("context_hash"), f"{path}.context_hash")     # a v3 hop with evidence is always bound
     n = _int(ev["n"], f"{path}.n", 1, MAX_COUNT)
     if method == "cp_end_to_end":
         _int(ev["failures"], f"{path}.failures", 0, n)
@@ -463,9 +485,16 @@ def _check_structure_v2(b: Mapping) -> None:
     """Raise ``_Reject`` for anything the v2 schema does not allow. Unknown fields are rejected, not
     ignored: a field the verifier does not know could change what a value means. Extensions go under
     ``ext``, which a verifier ignores."""
-    _fields(b, _BODY_V2, ("ext",), "")
-    if b["v"] != VERSION_V2:
+    _check_structure(b, VERSION_V2)
+
+
+def _check_structure(b: Mapping, version: str) -> None:
+    v3 = version == VERSION_V3
+    _fields(b, _BODY_V3 if v3 else _BODY_V2, ("ext",), "")
+    if b["v"] != version:
         _reject("malformed", "v")
+    if v3:
+        _text(b["sampling_plan"], "sampling_plan")
     for k in ("pid", "checkout", "atlas_version", "signer", "mode"):
         _text(b[k], k)
     route = b["route"]
@@ -500,7 +529,7 @@ def _check_structure_v2(b: Mapping) -> None:
         _reject("malformed", "hops")
     for pos, hop in enumerate(b["hops"]):
         path = f"hops.{pos}"
-        _fields(hop, _HOP_V2, (), path)
+        _fields(hop, _HOP_V3 if v3 else _HOP_V2, (), path)
         if hop["i"] != pos or not _is_int(hop["i"]):
             _reject("malformed", f"{path}.i")
         for k in ("src", "dst", "action"):
@@ -520,7 +549,16 @@ def _check_structure_v2(b: Mapping) -> None:
             _fields(o, ("name", "domain"), (), f"{path}.observers.{j}")
             _text(o["name"], f"{path}.observers.{j}.name")
             _text(o["domain"], f"{path}.observers.{j}.domain")
-        _check_evidence(hop["evidence"], hop, f"{path}.evidence")
+        _check_evidence(hop["evidence"], hop, f"{path}.evidence", v3)
+        if v3:
+            if not _effective(hop):
+                if hop["context"] is not None:
+                    _reject("malformed", f"{path}.context")
+            else:
+                try:
+                    ctxmod.EvidenceContext.from_body(hop["context"])
+                except ValueError:
+                    _reject("malformed", f"{path}.context")
 
 
 def _pooling_reason(i: int, ev: Mapping, dataset_hashes: Sequence[str]) -> Optional[str]:
@@ -609,6 +647,106 @@ def issue_v2(key: KeyPair, *, payment_id: str, checkout_digest: str, manifest_ha
     return ReversibilityCertificate(body, b64u(key.sign(canonical(body))))
 
 
+@dataclass
+class HopClaimV3(HopClaimV2):
+    """A v2 hop claim bound to the context its evidence was collected under (None for a hop with no effective
+    control, which has no evidence to bind)."""
+
+    context: Optional[ctxmod.EvidenceContext] = None
+
+    def body(self, value: float) -> Dict:
+        out = super().body(value)
+        if self.context is not None:
+            out["context"] = self.context.body()
+            out["evidence"] = {**self.evidence, "context_hash": self.context.hash()}
+        else:
+            out["context"] = None
+        return out
+
+
+def issue_v3(key: KeyPair, *, payment_id: str, checkout_digest: str, manifest_hash: str,
+             hops: Sequence[HopClaimV3], adversary: str, correlation_model: str, environment: str,
+             atlas_version: str, datasets: Mapping[str, str], mode: str, hold_s: Optional[float],
+             issued_at: int, status: StatusRef, sampling_plan: str, commitment_hash: Optional[str] = None,
+             ttl_s: int = 3600, ext: Optional[Mapping] = None) -> ReversibilityCertificate:
+    """Sign a ``meridian-r/3`` certificate: ``issue_v2`` with each hop's evidence bound to its context and the
+    sampling plan named. Refuses what ``verify`` would reject for a structural, pooling or context reason, so a
+    certificate whose hop disagrees with its context is never signed."""
+    if not all(isinstance(h, HopClaimV3) for h in hops):
+        raise ValueError("hops must be HopClaimV3")
+    try:
+        vals = [hop_value(h) for h in hops]
+        route_value = _route_value([v for v, _ in vals], adversary)
+    except (KeyError, TypeError, ValueError, ArithmeticError) as e:
+        raise ValueError(f"evidence cannot be recomputed: {e!r}") from e
+    route = {"manifest_hash": manifest_hash}
+    if commitment_hash is not None:
+        route["commitment_hash"] = commitment_hash
+    body = {
+        "v": VERSION_V3,
+        "pid": payment_id,
+        "checkout": checkout_digest,
+        "route": route,
+        "hops": [h.body(v) for h, (v, _) in zip(hops, vals)],
+        "route_value": prob_str(route_value),
+        "adversary": adversary,
+        "correlation": correlation_model,
+        "confidence": prob_str(1.0 - sum(d for _, d in vals)),
+        "environment": environment,
+        "atlas_version": atlas_version,
+        "datasets": dict(sorted(datasets.items())),
+        "mode": mode,
+        "hold_ms": ms(hold_s),
+        "iat": issued_at,
+        "exp": issued_at + ttl_s,
+        "signer": key.kid,
+        "status": status.to_json(),
+        "sampling_plan": sampling_plan,
+    }
+    if ext is not None:
+        body["ext"] = dict(ext)
+    try:
+        _check_structure(body, VERSION_V3)
+    except _Reject as e:
+        raise ValueError(f"certificate body not valid: {e}") from e
+    for hop in body["hops"]:
+        why = _pooling_reason(hop["i"], hop["evidence"], list(body["datasets"].values()))
+        if why:
+            raise ValueError(f"certificate body not valid: {why}")
+    bad = _context_reasons(body)
+    if bad:
+        raise ValueError(f"certificate body not valid: {bad[0]}")
+    return ReversibilityCertificate(body, b64u(key.sign(canonical(body))))
+
+
+def _context_reasons(b: Mapping) -> List[str]:
+    """Reasons a v3 body's hops are not bound to their contexts: the recomputed hash differs from the evidence's, or a
+    hop field disagrees with its context."""
+    out: List[str] = []
+    for hop in b["hops"]:
+        if hop["context"] is None:
+            continue
+        ctx = ctxmod.EvidenceContext.from_body(hop["context"])
+        if hop["evidence"].get("context_hash") != ctx.hash():
+            out.append(f"context-hash-mismatch:{hop['i']}")
+        out += [f"context-field-conflict:{hop['i']}:{k}" for k in ctxmod.conflicts(ctx, hop, b)]
+    return out
+
+
+def _execution_reasons(b: Mapping, execution: Mapping[int, ctxmod.ExecutionPolicy]) -> List[str]:
+    out: List[str] = []
+    for hop in b["hops"]:
+        if hop["context"] is None:
+            continue
+        pol = execution.get(hop["i"])
+        if pol is None:
+            out.append(f"execution-unspecified:{hop['i']}")
+            continue
+        ctx = ctxmod.EvidenceContext.from_body(hop["context"])
+        out += [f"context-incompatible:{hop['i']}:{r}" for r in ctxmod.check_execution(ctx, pol)]
+    return out
+
+
 def _check_status(status: Mapping, snapshot: Optional[StatusSnapshot], issuers: Mapping[str, PublicKey], now: int,
                   allow_unchecked: bool, max_age_s: Optional[int], reasons: List[str], warnings: List[str]) -> None:
     if snapshot is None:
@@ -635,9 +773,10 @@ def _check_status(status: Mapping, snapshot: Optional[StatusSnapshot], issuers: 
 def _verify_v2(b: Mapping, issuers: Mapping[str, PublicKey], route_hash: str, now: int,
                data: Optional[Mapping[str, bytes]], commitment_hash: Optional[str],
                snapshot: Optional[StatusSnapshot], allow_status_unchecked: bool, max_snapshot_age_s: Optional[int],
-               environments: Optional[Sequence[str]]) -> Verification:
+               environments: Optional[Sequence[str]], version: str = VERSION_V2,
+               execution: Optional[Mapping[int, ctxmod.ExecutionPolicy]] = None) -> Verification:
     try:
-        _check_structure_v2(b)
+        _check_structure(b, version)
     except _Reject as e:
         return Verification(False, [str(e)])
     reasons: List[str] = []
@@ -689,6 +828,10 @@ def _verify_v2(b: Mapping, issuers: Mapping[str, PublicKey], route_hash: str, no
         reasons.append("adversary")
     if Decimal(b["confidence"]) > Decimal(prob_str(1.0 - sum(deltas))):
         reasons.append("confidence-overstated")
+    if version == VERSION_V3:
+        reasons += _context_reasons(b)
+        if execution is not None:
+            reasons += _execution_reasons(b, execution)
     _check_status(b["status"], snapshot, issuers, now, allow_status_unchecked, max_snapshot_age_s, reasons, warnings)
     return Verification(not reasons, reasons, warnings)
 

@@ -1,4 +1,4 @@
-"""Regenerate the certificate v2 test vectors in docs/spec/vectors/.
+"""Regenerate the certificate test vectors in docs/spec/vectors/ (v2) and docs/spec/vectors/v3/ (proposed v3).
 
     python scripts/gen_spec_vectors.py [--out DIR]
 
@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import base64
 import copy
+import dataclasses
 import json
 import sys
 from pathlib import Path
@@ -27,6 +28,7 @@ from meridian.core.keys import KeyPair  # noqa: E402
 from meridian.core.status import StatusList  # noqa: E402
 from meridian.rws import certificate as RC  # noqa: E402
 from meridian.rws import certify as C  # noqa: E402
+from meridian.rws import context as X  # noqa: E402
 from meridian.rws.routeplan import ADAPTIVE_WITHIN_HOP  # noqa: E402
 
 OUT = ROOT / "docs" / "spec" / "vectors"
@@ -181,7 +183,7 @@ def build_vectors() -> Dict[str, Dict]:
         vector("pooled_heterogeneous", "Pooled evidence whose recorded homogeneity p-value is below its alpha.",
                het_cert, False, ["pooled-heterogeneous:0"], warn),
         vector("unknown_version", "Validly signed, but the version is not known.",
-               resign(cp, lambda b: b.update(v="meridian-r/3")), False, ["version"], [], schema_valid=False),
+               resign(cp, lambda b: b.update(v="meridian-r/9")), False, ["version"], [], schema_valid=False),
         vector("unknown_method", "Validly signed, but the evidence method is not known.",
                resign(cp, lambda b: b["hops"][0]["evidence"].update(method="bayes_magic")), False,
                ["unknown-method:0"], [], schema_valid=False),
@@ -193,6 +195,123 @@ def build_vectors() -> Dict[str, Dict]:
     ]
     out = {v["id"]: v for v in vs}
     assert len(out) == len(vs)
+    return out
+
+
+# ------------------------------------------------------------------ proposed meridian-r/3 (evidence context)
+
+V3_SPEC = "meridian-r/3"
+SAMPLING_PLAN = "plan-vectors-1"
+
+
+def v3_context(dataset: str, **kw) -> X.EvidenceContext:
+    a = dict(environment="test-mode", rail="card", adapter="stripe-test/2026-12",
+             route_config="card:platform->connected",
+             action="transfer_reversal", fallback="refund", payout_mode="manual", hold_ms=120_000,
+             finality_horizon_ms=150_000, observers=("platform_transfer_record", "psp_transfer_webhook"),
+             suppression_budget=1, amount_min=100, amount_max=100_000, currencies=("USD",), sampling_plan=SAMPLING_PLAN,
+             datasets=(dataset,))
+    a.update(kw)
+    return X.EvidenceContext(**a)
+
+
+def v3_policy(**kw) -> X.ExecutionPolicy:
+    a = dict(environment="test-mode", rail="card", adapter="stripe-test/2026-12",
+             route_config="card:platform->connected",
+             action="transfer_reversal", fallback="refund", payout_mode="manual", hold_ms=120_000, horizon_ms=150_000,
+             observers=("platform_transfer_record", "psp_transfer_webhook"), suppression_budget=1, amount=1_000,
+             currency="USD", sampling_plan=SAMPLING_PLAN)
+    a.update(kw)
+    return X.ExecutionPolicy(**a)
+
+
+def policy_json(pol: X.ExecutionPolicy) -> Dict:
+    d = dataclasses.asdict(pol)
+    d["observers"] = list(pol.observers)
+    return d
+
+
+def v3_hop(ctx: Optional[X.EvidenceContext], evidence: Dict, **kw) -> RC.HopClaimV3:
+    args = dict(index=0, src="payer", dst="proc:pspone/acct_1", action="transfer_reversal", window_s=7200.0,
+                observers=[("platform_transfer_record", "platform"), ("psp_transfer_webhook", "psp")], f=1,
+                controlled=True, evidence=evidence, fallback="refund", finality_horizon_s=150.0, hold_s=120.0,
+                context=ctx)
+    args.update(kw)
+    return RC.HopClaimV3(**args)
+
+
+def issue_v3(hop_: RC.HopClaimV3, datasets: Dict[str, str]) -> RC.ReversibilityCertificate:
+    return RC.issue_v3(
+        ISSUER, payment_id="pay_vector_3", checkout_digest="ef" * 32, manifest_hash=MANIFEST, hops=[hop_],
+        adversary=ADAPTIVE_WITHIN_HOP, correlation_model="robust", environment="test-mode", atlas_version="2026.12.0",
+        datasets=datasets, mode="PLAN", hold_s=120.0, issued_at=ISSUED, status=status_list().allocate(),
+        sampling_plan=SAMPLING_PLAN)
+
+
+def vector_v3(vid: str, description: str, cert: RC.ReversibilityCertificate, ok: bool, reasons: List[str],
+              warnings: List[str], *, execution: Optional[Dict[int, X.ExecutionPolicy]] = None,
+              schema_valid: bool = True) -> Dict:
+    vec = vector(vid, description, cert, ok, reasons, warnings, schema_valid=schema_valid, spec=V3_SPEC)
+    if execution is not None:
+        vec["input"]["execution"] = {str(i): policy_json(p) for i, p in sorted(execution.items())}
+    return vec
+
+
+def build_vectors_v3() -> Dict[str, Dict]:
+    ds = RC.dataset_hash(TRIALS)
+    ev = RC.evidence_block(RC.anytime_certified(735, 735, 0.05, 100.0), dataset=ds)
+    ctx = v3_context(ds)
+    good = issue_v3(v3_hop(ctx, ev), {"trials": ds})
+    warn = ["environment:test-mode"]
+    cover = {0: v3_policy()}
+    plain = issue_v3(v3_hop(ctx, ev), {"trials": ds})
+    forged = resign(good, lambda b: b["hops"][0]["evidence"].update(context_hash="00" * 32))
+    longer = v3_context(ds, hold_ms=200_000)
+    swapped = resign(good, lambda b: b["hops"][0].update(context=longer.body()))
+    stray = resign(good, lambda b: b["hops"][0]["context"].update(rebate="0.5"))
+    unc = issue_v3(v3_hop(None, {}, action="none", window_s=None, observers=[], f=0, controlled=False, fallback=None,
+                          finality_horizon_s=None, hold_s=None), {"trials": ds})
+    v2 = issue(ev, {"trials": ds})
+    vs = [
+        vector_v3("valid_v3_covered", "Evidence bound to its context; the payment runs under exactly that "
+                  "configuration.", good, True, [], warn, execution=cover),
+        vector_v3("valid_v3_stronger_execution", "The payment runs under a longer hold, a longer horizon, an extra "
+                  "observer and a smaller suppression budget than the evidence was collected under.", good, True, [],
+                  warn, execution={0: v3_policy(hold_ms=600_000, horizon_ms=900_000, suppression_budget=0,
+                                                 observers=("platform_transfer_record", "psp_transfer_webhook",
+                                                            "third_observer"))}),
+        vector_v3("valid_v3_no_execution", "No execution policy is supplied; the context is verified for integrity "
+                  "only.", plain, True, [], warn),
+        vector_v3("valid_v3_uncontrolled_hop", "A hop the platform does not control carries no context and no "
+                  "evidence; the route value is zero.", unc, True, [], warn, execution={}),
+        vector_v3("context_hash_mismatch", "The hash in the evidence block is not the hash of the hop's context.",
+                  forged, False, ["context-hash-mismatch:0"], warn),
+        vector_v3("context_field_conflict", "The hop's context is swapped for one with a longer hold; the hash no "
+                  "longer matches and the hop's own hold is below the context's.", swapped, False,
+                  ["context-hash-mismatch:0", "context-field-conflict:0:hold"], warn),
+        vector_v3("context_unknown_field", "Validly signed, but the context has a field outside the specification.",
+                  stray, False, ["malformed:hops.0.context"], [], schema_valid=False),
+        vector_v3("execution_payout_mode_mismatch", "Evidence collected with manual payouts; the account pays out "
+                  "automatically.", good, False, ["context-incompatible:0:payout-mode-mismatch"], warn,
+                  execution={0: v3_policy(payout_mode="automatic")}),
+        vector_v3("execution_hold_shorter", "The payment is held for less time than the evidence covers.", good, False,
+                  ["context-incompatible:0:hold-shorter-than-evidence"], warn,
+                  execution={0: v3_policy(hold_ms=60_000)}),
+        vector_v3("execution_observer_missing", "The payment is watched by fewer observers than the evidence counted.",
+                  good, False, ["context-incompatible:0:observer-missing"], warn,
+                  execution={0: v3_policy(observers=("platform_transfer_record",))}),
+        vector_v3("execution_amount_out_of_range", "The payment is larger than any the evidence was collected for.",
+                  good, False, ["context-incompatible:0:amount-out-of-range"], warn,
+                  execution={0: v3_policy(amount=100_001)}),
+        vector_v3("execution_unspecified", "An execution policy is demanded but names no policy for a controlled "
+                  "hop.", good, False, ["execution-unspecified:0"], warn, execution={}),
+        vector_v3("execution_on_v2_certificate", "A v2 certificate carries no context, so a demanded execution policy "
+                  "fails closed.", v2, False, ["context-missing"], warn, execution=cover, schema_valid=False),
+    ]
+    out = {v["id"]: v for v in vs}
+    assert len(out) == len(vs)
+    for v in vs:
+        v["spec"] = V3_SPEC if v["id"] != "execution_on_v2_certificate" else "meridian-r/2"
     return out
 
 
@@ -212,18 +331,28 @@ def build() -> Dict[str, str]:
     return files
 
 
+def build_v3() -> Dict[str, str]:
+    """File name -> exact file text for docs/spec/vectors/v3/."""
+    return {f"{vid}.json": render(v) for vid, v in build_vectors_v3().items()}
+
+
+def write(dest: Path, files: Dict[str, str]) -> None:
+    dest.mkdir(parents=True, exist_ok=True)
+    for stale in dest.glob("*.json"):
+        if stale.name not in files:
+            stale.unlink()
+    for name, text in files.items():
+        (dest / name).write_text(text, encoding="utf-8")
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args(argv)
-    args.out.mkdir(parents=True, exist_ok=True)
-    files = build()
-    for stale in args.out.glob("*.json"):
-        if stale.name not in files:
-            stale.unlink()
-    for name, text in files.items():
-        (args.out / name).write_text(text, encoding="utf-8")
-    print(f"wrote {len(files)} files to {args.out}")
+    files, files3 = build(), build_v3()
+    write(args.out, files)
+    write(args.out / "v3", files3)
+    print(f"wrote {len(files)} files to {args.out} and {len(files3)} to {args.out / 'v3'}")
     return 0
 
 

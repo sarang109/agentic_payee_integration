@@ -403,6 +403,7 @@ class StripeTarget:
     payment_intent: Optional[str] = None
     transfer: Optional[str] = None
     amount: Optional[int] = None
+    account: Optional[str] = None       # the connected account that holds the funds: its payout schedule is read
 
 
 _REFUSED = {"refund": "failed", "transfer_reversal": "refused", "void": "cancel-refused"}
@@ -458,3 +459,16 @@ class StripeUndoAdapter:
 
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         return any(self._stripe.funds_returned(a, tgt) for a, tgt in self._taken.get((payment_id, hop), []))
+
+    def payout_mode(self, payment_id: str, hop: int) -> Optional[str]:
+        """The payout schedule of the account that holds the hop's funds, read now: "manual" or "automatic". None when
+        the target names no account or the backend cannot read it."""
+        t = self._targets.get((payment_id, hop))
+        get = getattr(self._stripe, "get", None)
+        if t is None or t.account is None or get is None:
+            return None
+        interval = (((get(f"/accounts/{t.account}") or {}).get("settings") or {}).get("payouts") or {}).get(
+            "schedule", {}).get("interval")
+        if not isinstance(interval, str):
+            return None
+        return "manual" if interval == "manual" else "automatic"

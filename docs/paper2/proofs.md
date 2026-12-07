@@ -738,3 +738,92 @@ value at ℓ_n by numerical integration, monotonicity, coverage under optional
 stopping against re-issued Clopper–Pearson);
 `experiments/paper2/er11_anytime.py`, `tests/test_er11.py`;
 `docs/paper2/t6_numbers.md`.
+
+---
+
+# Addition for revision 3 (proposed `meridian-r/3`): Proposition C
+
+Status: written for external proof review; not yet reviewed. This is an elementary dominance statement. It is
+deliberately narrow: it says what binding the evidence to a context licenses, and lists what it does not.
+
+## Proposition C (configuration consistency)
+
+**Setting.** A *configuration* is a tuple γ = (rail, adapter, route configuration, action a, fallback b ∈ {none} ∪
+actions, payout mode, hold W ∈ [0, ∞) ∪ {none}, finality horizon T, observer set O, suppression budget f < |O|). For a
+payment of amount x in currency u, let U(γ; x, u) be the probability that the hop is undone at finality when the
+platform runs γ against the adversary of the certificate (an adaptive adversary that silences at most f observers
+and diverts at a time of its choice within the hold), the probability being over the observer delays and the action
+outcomes. The *evidence context* c is a configuration together with an amount range [x₋, x₊], a currency set K and a
+sampling plan; the *execution policy* π is a configuration together with the amount x and the currency u of the
+payment to be executed. `check_execution(c, π)` (`meridian/rws/context.py`) returns no reason exactly when
+
+ (i) rail, adapter, route configuration, action, payout mode and environment of π equal those of c;
+ (ii) b_π = b_c, or b_c = none;
+ (iii) W_π ≥ W_c (W_c = none: no condition; W_π = none while W_c ≠ none: refused);
+ (iv) T_π ≥ T_c;
+ (v) O_π ⊇ O_c;
+ (vi) f_π ≤ f_c;
+ (vii) x ∈ [x₋, x₊], u ∈ K, and the sampling plan equals c's when π names one.
+
+**Assumptions.**
+
+* (A1) *Honest context.* The evidence behind the bound ℓ was collected under the configuration of c, on payments
+  with amounts in [x₋, x₊] and currencies in K, and ℓ is a valid lower bound for the undo probability of that
+  population: Pr[U(γ_c; x, u) ≥ ℓ] holds with the stated confidence, for the sampling plan named in c. (That ℓ is a
+  valid bound is the content of T5 and T6 and is not re-proved here; that the context is truthful is a trust
+  assumption on the signer, auditable through the dataset hashes.)
+* (A2) *Faithful execution.* The adapter runs π as written: it holds for W_π, tracks to T_π, runs the observers in
+  O_π, has the payout mode of π and has b_π available.
+* (A3) *Monotonicity.* (a) *Hold.* The probability of catching a diversion within the hold, Pr[{d_(f+1) ≤ t} ∩ S]
+  with t = W − d_d − d_v, is nondecreasing in W (this is T1, since {d_(f+1) ≤ t} grows with t). (b) *Horizon.* Tracking
+  to a later horizon only converts more provisional outcomes into final ones, and a later final failure of a
+  provisional success is counted either way, so the probability of a recorded final undo is nondecreasing in T. (c)
+  *Observers and suppression.* The delays of the observers of O_c are the same random variables whether or not further
+  observers run (adding an observer does not change the others' latencies). (d) *Fallback.* If the first action fails
+  the fallback is then tried, so the success probability is at least s_a + (1 − s_a) s_b ≥ s_a (`certify.with_fallback`). (e) *Population.* The undo probability is the same for every payment of the population of c
+  (amounts in range, currencies in K): there is no dependence on x or u inside the range.
+
+**Statement.** If `check_execution(c, π) = []` and (A1)–(A3) hold, then for a payment of the population of c,
+
+  U(γ_π; x, u) ≥ U(γ_c; x, u),
+
+so the certified lower bound ℓ of c is a lower bound on the undo probability under π with the same confidence.
+
+**Proof.** Move from γ_c to γ_π in four steps, each weakly increasing U, using the same sample space for the delays
+and the action outcomes (a coupling, so that each inequality holds pathwise).
+
+1. *Hold and horizon.* Raise W from W_c to W_π ≥ W_c and T from T_c to T_π ≥ T_c with everything else fixed. By (A3)(a)
+   the catch event {d_(f+1) ≤ t} can only grow; by (A3)(b) the set of outcomes recorded as final can only grow.
+2. *Observers.* Add the observers of O_π \ O_c. By (A3)(c) the delays of the observers already present are
+   unchanged; the (f+1)-th smallest of a larger multiset of values is at most the (f+1)-th smallest of a subset, so
+   d_(f+1) is pathwise no larger, and the catch event only grows.
+3. *Suppression.* Lower the budget from f_c to f_π ≤ f_c. The adversary can silence fewer observers; the quantity
+   d_(f+1) is nondecreasing in f (the (f+1)-th order statistic of a fixed set is nondecreasing in f), so d_(f_π+1) ≤
+   d_(f_c+1) and the catch event only grows.
+4. *Fallback.* If b_c = none and b_π ≠ none, the success probability changes from s_a to s_a + (1 − s_a) s_b ≥ s_a,
+   by (A3)(d). If b_c ≠ none, (ii) gives b_π = b_c, no change.
+
+By (i) and (A2) the remaining fields are those of c, and by (vii) with (A3)(e) the payment belongs to the population
+whose undo probability the evidence measured. Chaining the four steps, U(γ_π; x, u) ≥ U(γ_c; x, u). With (A1), ℓ lower-bounds the right-hand side with its
+stated confidence, hence the left-hand side. ∎
+
+**Remarks (what the proposition does not say).**
+
+1. It is a sufficient condition. A policy the table refuses may still be covered (for example a shorter hold whose
+   catch probability happens to be the same); the table has no way to know, and refuses.
+2. Each condition is necessary for the argument in the sense that dropping it admits a counterexample: with W_π < W_c
+   and a catch time between them, the diversion is not caught; with f_π > f_c an adversary silencing the fastest
+   observer delays the (f+1)-th report past the hold; with automatic payouts the funds leave before the hold is
+   relevant; with an amount outside the sampled range (A3)(e) is not supported by the evidence.
+3. It says nothing about the validity of ℓ (T5, T6), the truthfulness of the context (A1), or that the adapter
+   really runs π (A2). The enforcement points (`meridian/rws/enforce.py`) check the observable parts of (A2) before
+   release and before each intervention, namely the payout mode as read from the processor, the hold and the fallback
+   availability; they cannot check that observers are not silenced by an adversary beyond f_π, which is the threat model.
+4. (A3)(e) is an assumption about the population, tested only by the sampling plan's coverage of amounts and
+   currencies; the registered experiments sample three amounts and one currency, and a certificate claiming a wider
+   range is not supported by them.
+
+Code: `meridian/rws/context.py` (`EvidenceContext`, `ExecutionPolicy`, `check_execution`), `meridian/rws/certificate.py`
+(`issue_v3`, `verify`), `meridian/rws/enforce.py`; `tests/test_context.py` (the table row by row; acceptance equals the
+conditions (i)–(vii) as stated apart from the implementation, by `hypothesis`; the pathwise monotonicity of steps 2 and
+3 on sampled latencies; the fallback step), `tests/test_spec_vectors.py` (v3 vectors).
