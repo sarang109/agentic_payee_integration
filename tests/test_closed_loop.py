@@ -48,6 +48,7 @@ class FakeStripe:
         self.n, self.idem, self.made = 0, {}, {"charge": 0, "transfer": 0, "reversal": 0, "payout": 0, "refund": 0}
         self.pis, self.transfers, self.payouts, self.refunds, self.events, self.intervals = {}, {}, {}, {}, [], {}
         self.balance = {None: 0}
+        self.reversals = {}               # transfer id -> the reversals made on it
         self.reversal_error = None        # an error code every reversal answers with
         self.events_off = False           # the Events API never lists the transfer
         self.hook = None
@@ -108,6 +109,8 @@ class FakeStripe:
             return self._ok(tr)
         if parts[0] == "transfers" and len(parts) == 2:
             return self._ok(self.transfers[parts[1]])
+        if parts[0] == "transfers" and parts[2] == "reversals" and method == "GET":
+            return self._ok({"data": list(reversed(self.reversals.get(parts[1], []))), "has_more": False})
         if parts[0] == "transfers" and parts[2] == "reversals":
             tr = self.transfers[parts[1]]
             amt = int(d["amount"])
@@ -118,7 +121,9 @@ class FakeStripe:
             self.made["reversal"] += 1
             tr["amount_reversed"] += amt
             self.balance[tr["destination"]] -= amt
-            return self._ok({"id": self._id("trr"), "amount": amt})
+            rev = {"id": self._id("trr"), "amount": amt}
+            self.reversals.setdefault(parts[1], []).append(rev)
+            return self._ok(rev)
         if path == "/payouts" and method == "POST":
             amt = int(d["amount"])
             if self.balance.get(acct, 0) < amt:
@@ -133,6 +138,9 @@ class FakeStripe:
         if path == "/balance":
             return self._ok({"available": [{"currency": "usd", "amount": self.balance.get(acct, 0)}],
                              "pending": []})
+        if parts[0] == "accounts" and method == "GET":
+            return self._ok({"id": parts[1], "settings": {"payouts": {"schedule": {
+                "interval": self.intervals.get(parts[1], "manual")}}}})
         if parts[0] == "accounts":
             self.intervals[parts[1]] = d["settings[payouts][schedule][interval]"]
             return self._ok({"id": parts[1]})

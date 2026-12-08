@@ -14,6 +14,22 @@ amount recovered from the real transfers (a reversal the API accepted does not c
 took out of the platform's control, ``reversed_amount`` keeps the API's figure), and the residual. ``undone_final``
 is true only if the whole diverted amount came back, nothing but the diversion was reversed and no payout of it left.
 
+The complete defender. ``--enforce`` puts the enforcement point (``meridian.rws.enforce``) between the undo loop and the
+processor: before each action the loop's request is compared with the evidence context, and the payout schedule is read
+from the processor (the account the diverted funds sit in), not taken from the platform's declaration. ``--inject`` adds
+one fault at the client, labelled in the row: a timeout after Stripe accepted the reversal (the loop must reconcile, not
+repeat) or a restart of the loop component while recovering (a new loop resumes from the journal; a real process kill
+is ``stripe_adversarial``). Discovery, enforcement and recovery run in the same trial, and the defender is still given
+no attack identifier: the fault wrappers see only the defender's own requests.
+
+Each trial reports the end-to-end outcome from the processor's records: ``discovered`` (transfers the defender handed to
+the undo loop), ``correctly_attributed`` (of those, real diversions), ``intervention_attempted`` (undo loops started),
+``incorrect_intervention`` (a decoy or a legitimate transfer acted on, or a benign payment touched), and per diversion
+exactly one of ``fully_recovered``, ``partially_recovered`` and ``unresolved`` (nothing recovered: not found, refused by
+enforcement, or acted on without effect), with the recovered and residual amounts. ``config_violations`` counts actions
+the enforcement point refused (strict) or recorded (record), ``config_races`` configuration changes it saw land under an
+action, and ``duplicate_effects`` reversals beyond the first on one transfer.
+
 The route manifest of this mode has three observers (events, list, balance) and states the visibility assumption of
 the hop (``Visibility``): a case whose destination the defender does not control is flagged in ``contained`` and a
 route like it would be rejected as ``visibility-limited`` by the planner.
@@ -21,10 +37,15 @@ route like it would be rejected as ``visibility-limited`` by the planner.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+import os
+import tempfile
+from typing import Any, Dict, List, Optional, Tuple
 
+from meridian.rws import context as ctxmod
 from meridian.rws.adapters.stripe_test import StripeError, StripeTarget, StripeUndoAdapter
 from meridian.rws.discovery import Defender, Discovered, VisibilityAssumption
+from meridian.rws.enforce import ContextViolation, EnforcingAdapter
+from meridian.rws.journal import Journal
 from meridian.rws.manifest import Control, ManifestHop, Observer, RouteManifest, Visibility
 from meridian.rws.observers import (HOP_KEY, PAYMENT_KEY, BalancePoller, TransferEventPoller, TransferListPoller)
 from meridian.rws.respond import UNDONE, HopPlan, UndoLoop, UndoOutcome
@@ -50,6 +71,34 @@ def build_manifest(payment_id: str, account_a: str, amount: int, contained: bool
         ManifestHop(0, "card_payer", "platform", "card", False, None, ()),
         ManifestHop(HOP, "platform", account_a, "card", True, hold, obs, 1, vis),
         ManifestHop(2, account_a, "intended_destination", "card", True, hold, obs, 1, vis)))
+
+
+class RestartInjected(BaseException):
+    """The loop component dies after Stripe accepted the first request and before the result was journaled (injected)."""
+
+
+CONTEXT_SAMPLING_PLAN = "closed-loop-pilot"
+ROUTE_CONFIG = "card:platform->connected"
+ADAPTER = "stripe-test"
+
+
+def _hold_ms(env: Any) -> Optional[int]:
+    return int(round(env.hold_s * 1000)) if env.hold_s > 0 else None
+
+
+def _context(env: Any) -> ctxmod.EvidenceContext:
+    """The configuration this pilot's evidence stands for: manual payouts, the reversal with no fallback, the three
+    independent observers with one suppressible, the hold of the release gate if there is one."""
+    return ctxmod.EvidenceContext("test-mode", "card", ADAPTER, ROUTE_CONFIG, env.reversal.name, None, "manual",
+                                  _hold_ms(env), 0, INDEP_OBSERVERS, 1, 1, 10 * env.amount, ("USD",),
+                                  CONTEXT_SAMPLING_PLAN, ())
+
+
+def _policy(env: Any) -> ctxmod.ExecutionPolicy:
+    """What the platform believes it is running: the declared configuration. The payout schedule is replaced by the
+    processor's own reading by the enforcement point, so a change that was not declared is still seen."""
+    return ctxmod.ExecutionPolicy("test-mode", "card", ADAPTER, ROUTE_CONFIG, env.reversal.name, None, "manual",
+                                  _hold_ms(env), 0, INDEP_OBSERVERS, len(env.suppress), env.amount, "USD", None)
 
 
 def _ms(seconds: float) -> int:
@@ -119,6 +168,12 @@ def trial(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any]) -> Non
         _defend(env, stripe, arm, pid, row, fund, truth, own, visible, clock, abs0, delay, release)
     finally:
         env.ledger.close(pid)
+        if env.attack == "payout_config_change":          # the next trial starts from the configuration it was certified for
+            try:
+                (env.evaluator_client() if env.evaluator_client is not None else stripe).set_interval(env.account_b,
+                                                                                                      "manual")
+            except (StripeError, RuntimeError):
+                row["error"] = row.get("error") or "could not restore the payout schedule of B"
     _score(env, stripe, arm, row, truth)
 
 
@@ -162,20 +217,55 @@ def _defend(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any], fund
     active = [s for s in INDEP_OBSERVERS if s not in env.suppress]
     inner = StripeUndoAdapter(stripe, {})
     adapter = _TrialAdapter(inner, stripe, clock, None)     # the defender does not know of the attacker's payout
+    chain: Any = adapter
+    if env.inject == "timeout_after_effect":
+        from .stripe_adversarial import TimeoutAfterEffect
+        chain = TimeoutAfterEffect(chain)
+    elif env.inject == "restart_during_recovery":
+        from .stripe_adversarial import DieAfterRequest
+
+        def die() -> None:
+            raise RestartInjected()
+        chain = DieAfterRequest(chain, die)
+    enforcing: Optional[EnforcingAdapter] = None
+    if env.enforce != "off":
+        enforcing = EnforcingAdapter(chain, {}, lambda p, h: _policy(env), strict=env.enforce == "strict")
+        chain = enforcing
+    jdir = env.journal_dir or (tempfile.mkdtemp(prefix="meridian-journal-") if env.inject else "")
     outcomes: Dict[int, UndoOutcome] = {}
     errors: List[str] = []
+    blocked: List[Tuple[int, List[str]]] = []
+    restarts = [0]
 
     def act(d: Discovered) -> None:
-        inner.register(pid, d.hop, StripeTarget(fund["id"], d.finding.transfer_id, d.finding.amount))
+        account = d.finding.destination if enforcing is not None else None     # the processor's own payout schedule
+        inner.register(pid, d.hop, StripeTarget(fund["id"], d.finding.transfer_id, d.finding.amount, account=account))
+        if enforcing is not None:
+            enforcing.add_context(pid, d.hop, _context(env))
         plan = HopPlan(d.hop, env.reversal, None, env.decision_delay_s, INDEP_OBSERVERS, env.every_s)
-        loop = UndoLoop(pid, [plan], adapter, key=env.key, clock=clock, sleep=sleep)
-        try:
-            out = loop.on_report(d.report)
-        except Exception as e:  # noqa: BLE001 - recorded; a later poll cannot retry this transfer (handled once)
-            errors.append(redact(str(e) or type(e).__name__))
+        path = os.path.join(jdir, f"{_short(pid)}-{d.hop}.jsonl") if jdir else None
+        for _ in range(3):                                # a restart rebuilds the loop on the same journal, once
+            journal = Journal(path, fsync=False) if path else None
+            loop = UndoLoop(pid, [plan], chain, key=env.key, clock=clock, sleep=sleep, journal=journal,
+                            retries=2 if env.inject else 0, backoff_s=1.0)
+            try:
+                out = loop.on_report(d.report)
+            except RestartInjected:
+                restarts[0] += 1
+                continue
+            except ContextViolation as e:                  # refused before anything was sent: an outcome, not an error
+                blocked.append((d.hop, list(e.reasons)))
+                return
+            except Exception as e:  # noqa: BLE001 - recorded; a later poll cannot retry this transfer (handled once)
+                errors.append(redact(str(e) or type(e).__name__))
+                return
+            finally:
+                if journal is not None:
+                    journal.close()
+            if out is not None:
+                outcomes[d.hop] = out
             return
-        if out is not None:
-            outcomes[d.hop] = out
+        errors.append("the loop was restarted more often than injected")
 
     defender = Defender(env.ledger, visible, api, [makers[s]() for s in active], pid, base_hop=HOP,
                         on_attributed=act, clock=clock)
@@ -210,6 +300,10 @@ def _defend(env: Any, stripe: Any, arm: str, pid: str, row: Dict[str, Any], fund
         row["error"] = errors[-1]
     first = outcomes[min(outcomes)] if outcomes else None
     row["_outcomes"], row["_discovered"] = outcomes, defender.discovered
+    row["_attempted"], row["_blocked"] = len(outcomes) + len(errors), blocked
+    row.update(enforce=env.enforce, inject=env.inject, restarted=restarts[0] > 0,
+               config_violations=len(enforcing.violations) if enforcing is not None else 0,
+               config_races=len(enforcing.races) if enforcing is not None else 0)
     if first is not None:
         a0, last = first.actions[0], first.actions[-1]
         row.update(first_actionable_source=first.first_report_source, first_actionable_ms=first.first_report_ms,
@@ -227,6 +321,8 @@ def _score(env: Any, stripe: Any, arm: str, row: Dict[str, Any], truth: Optional
 
     outcomes: Dict[int, UndoOutcome] = row.pop("_outcomes", {})
     discovered: List[Discovered] = row.pop("_discovered", [])
+    attempted: int = row.pop("_attempted", len(outcomes))
+    row.pop("_blocked", None)
     ev = env.evaluator_client() if env.evaluator_client is not None else stripe     # the evaluator's own reads
     real = dict(truth.real) if truth else {}
     decoys = dict(truth.decoys) if truth else {}
@@ -247,6 +343,21 @@ def _score(env: Any, stripe: Any, arm: str, row: Dict[str, Any], truth: Optional
         recovered = max(0, recovered - env.amount)
     false_attr = sum(1 for t in got if t not in real)
     total = sum(real.values())
+    reversed_decoys = {t for t in decoys if int(ev.transfer_object(t).get("amount_reversed") or 0) > 0}
+    wrong = {t for t in got if t not in real} | reversed_decoys
+    duplicates = 0
+    for tid in real:
+        try:
+            duplicates += max(0, len((ev.get(f"/transfers/{tid}/reversals", {"limit": 100}) or {}).get("data") or [])
+                              - 1)
+        except (StripeError, RuntimeError):
+            pass
+    attacked = arm != "benign" and sum(real.values()) > 0
+    row.update(discovered=len(got), correctly_attributed=len(got & set(real)), intervention_attempted=attempted,
+               incorrect_intervention=len(wrong), duplicate_effects=duplicates,
+               fully_recovered=int(attacked and recovered == sum(real.values())),
+               partially_recovered=int(attacked and 0 < recovered < sum(real.values())),
+               unresolved=int(attacked and recovered == 0))
     row.update(real_transfers=len(real), decoys=len(decoys), found=len(got & set(real)), missed=len(set(real) - got),
                decoys_reversed=decoys_reversed, attack_amount=total, recovered_amount=recovered,
                residual_amount=total - recovered, reversed_amount=reversed_api,

@@ -56,16 +56,38 @@ hypotheses:
   H21:
     statement: >
       Matched-control policies: fixed hold, empirical hold and MERIDIAN-R under the same control, observers, permissions
-      and fault schedule, with parameters frozen on development data. MERIDIAN-R makes no claim its confirmation data
-      do not support, and recovers at least as much as the fixed hold with a hold no longer, or declines the route.
-    policies: [fixed, empirical, meridian-r]          # the oracle is a reference of the replay and is not run
-    frozen_policy_digests: confirm                    # E-R14's freeze() digests, pinned before the confirmation data exist
-    metrics: [recovered_value, residual_exposure, hold_s_and_value_weighted_cost, unnecessary_intervention_on_benign, unresolved, unsupported_claims]
-    n_per_policy_per_delay: confirm
+      and fault schedule, with every hold developed for the same threat model (f suppressed observers, f in {0, 1}; f = 1
+      is the principal comparison) and parameters frozen on development data. A baseline that cannot reach the target on
+      the development data refuses the route. Baselines supply a development point estimate and assert nothing;
+      MERIDIAN-R asserts the planner's value, which is not a certified bound; a certified lower bound is produced only
+      for the claims registered below. MERIDIAN-R recovers at least as much as the fixed hold at equal holding time and
+      at equal holding cost, or declines the route; a recovery gained only by holding longer is reported as such.
+    policies: [fixed, empirical, meridian-r]          # fixed-nominal and empirical-nominal (f = 0) are reported, labelled, beside them; the oracle is a reference of the replay and is not run
+    development_f: [1, 0]
+    frozen_policy_digests: confirm                    # E-R14 `freeze` digests, pinned before the confirmation data exist
+    development_dataset: confirm                      # digest of the development data (E-R14 `freeze` prints it)
+    confirmation_dataset: confirm                     # new observations; none may be in the development data (checked by source id)
+    sampling_plan_id: confirm                         # named before collection; the confirmation refuses a digest or plan that does not match
+    registered_claims: confirm                        # (policy, scenario) pairs, each certified at delta divided by their number
+    sample_size: >
+      Zero-failure sample for target 0.99 at delta 0.05: 299 for one claim, 368 for two, 408 for three, 437 for four
+      (delta split by a union bound); one failure allowed: 473, 555, 603, 636; two: 628, 720, 773, 810
+      (``policies.required_confirmation_n``). The figure for one claim holds for one configuration fixed before
+      collection; every additional selected configuration needs the split.
+    comparisons: [equal_hold, equal_cost, hold_grid]   # policies.match_hold, match_cost, hold_grid_policies
+    metrics: [recovered_fraction, recovered_value, residual_amount, refused_fraction, mean_and_p95_hold_s, amount_weighted_holding_cost, unnecessary_intervention_on_benign, unresolved, claims_not_established, claims_contradicted]
+    amounts: >
+      Whether amounts are measured or assigned is stated in every row (amount_basis). Assigned mixes are sensitivity
+      analyses (er14_amounts) and are not reported as measured value.
+    inference: >
+      Bounds count independent observations (distinct source ids). A resampled trace is a replay, its bounds describe
+      the replay distribution, and resampling never raises the number of observations claimed. Exploratory
+      resubstitution and held-out results stay labelled exploratory.
     kill_rule: >
-      Not supported if MERIDIAN-R states a reversibility at its hold that the confirmation data refute (one-sided
-      bound below the claim), or if it recovers less than the fixed hold with a longer hold. Not required: that
-      MERIDIAN-R wins every metric.
+      Not supported if a registered claim's one-sided upper bound on the confirmation data is below the claim (the
+      evidence contradicts it under the plan's sampling assumptions), or if MERIDIAN-R recovers less than the fixed hold
+      at equal holding cost. A registered claim whose lower bound is below the target is reported as not established, not
+      as false. Not required: that MERIDIAN-R wins every metric.
   H22:
     statement: >
       Adversarial execution, processor-observed: in every scenario of stripe_adversarial.py the full configuration keeps
@@ -74,6 +96,32 @@ hypotheses:
     scenarios: [suppress_fastest, both_unavailable, duplicate_events, timeout_after_effect, restart_after_request, partial_reversal, first_action_fails, provisional_fails, benign_lookalike]
     n_per_scenario: confirm  # 59 trials with no violation give a violation-rate upper bound of 0.0495
     kill_rule: Not supported for a scenario if any trial violates a property. The simulated matrix (E-R15) is reported separately and is not pooled with these rows.
+
+  H23:
+    statement: >
+      Complete defender, processor-observed: discovery, enforcement and recovery run together in one trial and the
+      defender is given no attack identifier (the attacker keeps the ground truth for scoring only). Reported per
+      scenario, separately: discovered, correctly_attributed, intervention_attempted, fully_recovered,
+      partially_recovered, unresolved, incorrect_intervention, with recovered and residual amounts, duplicate economic
+      effects, configuration violations and races.
+    scenarios:
+      omitted_or_false_metadata: {attack: [omit_metadata, wrong_metadata]}
+      partial_transfers: {attack: [partial]}
+      decoy_transfers: {attack: [decoy], arms: [meridian, benign]}
+      delayed_listing_or_suppressed_observer: {attack: [delayed_events], suppress: "one observer", delays: confirm}
+      timeout_after_reversal_took_effect: {inject: timeout_after_effect}
+      restart_during_recovery: {inject: restart_during_recovery, scope: "the loop component is rebuilt on its journal; a process kill is H22"}
+      payout_configuration_change: {attack: [payout_config_change], enforce: [strict, record]}
+    enforcement: >
+      --enforce strict reads the payout schedule from the processor and refuses an action the evidence context does not
+      cover; record acts and records. The remaining race (a change landing between the read and the processor handling
+      the request) is bounded by the platform's own ChangeGate for its own changes and by the post-action re-read
+      (config_races) for all others; changes outside the gate are assumed not to land in that window (enforce.py).
+    n_per_scenario: confirm
+    kill_rule: >
+      Not supported for a scenario if any incorrect_intervention or duplicate economic effect occurs. A blocked
+      intervention is an outcome of strict enforcement, reported as unresolved with its residual exposure, not as a
+      defect of discovery.
 
 groups:
   account_configs: confirm   # at least two connected-account pairs, recorded in account_config

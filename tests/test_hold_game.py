@@ -72,6 +72,9 @@ def test_the_command_line_guards_the_hold_game(capsys):
                  "--delays", "1,x", "--pilot", "--dry-run"])
     assert PC.main(["--policy", "fixed", "--hold-s", "3", "--attack", "omit_metadata", "--n", "1", "--pilot",
                     "--dry-run"]) == 0
+    assert "stripe_policy_fixed_meridian_omit_metadata_enf-strict.csv" in capsys.readouterr().out
+    assert PC.main(["--policy", "fixed", "--hold-s", "3", "--attack", "omit_metadata", "--n", "1", "--pilot",
+                    "--without-enforcement", "--dry-run"]) == 0
     assert "stripe_policy_fixed_meridian_omit_metadata.csv" in capsys.readouterr().out
 
 
@@ -83,12 +86,36 @@ def test_er14_is_deterministic_and_labels_what_it_is(monkeypatch):
     pd.testing.assert_frame_equal(a["comparison"], b["comparison"])
     assert a["digests"] == b["digests"] and set(a["comparison"]["eval_set"]) == {"held-out half", "resubstitution"}
     comp = a["comparison"]
+    assert set(comp["development_f"]) == {0, 1}
     half = comp[(comp.eval_set == "held-out half") & (comp.policy == "meridian-r")]
     assert (half["refused"] == a["n"] - a["n"] // 2).all()                 # 149 development trials: it refuses
-    res = comp[(comp.eval_set == "resubstitution") & (comp.scenario == "suppress-fastest")].set_index("policy")
-    assert res.loc["meridian-r", "recovered_value"] > res.loc["empirical", "recovered_value"]
-    assert res.loc["empirical", "claim_refuted"]
-    assert a["false_actions"] == 0 and set(a["holds"]) == {"fixed", "empirical", "meridian-r"}
+    res = comp[(comp.eval_set == "resubstitution") & (comp.scenario == "suppress-fastest")]
+    res = res[res.development_f == 1].set_index("policy")
+    assert res.loc["meridian-r", "recovered_value"] > res.loc["empirical-nominal", "recovered_value"]
+    assert res.loc["empirical-nominal", "target_contradicted"]            # the nominal baseline's 0.99 does not survive
+    assert not res.loc["empirical-nominal", "claim_made"] and not res.loc["empirical-nominal", "claim_not_established"]
+    assert res.loc["meridian-r", "claim_made"] and res.loc["meridian-r", "claimed_recovery"] >= 0.99
+    assert res.loc["empirical", "recovered_value"] > res.loc["empirical-nominal", "recovered_value"]
+    assert a["false_actions"] == 0
+    assert set(a["holds"]) == {"fixed", "empirical", "meridian-r", "fixed-nominal", "empirical-nominal"}
+    # a resubstitution row scores each trial once: its bound counts the trials, not resampled draws
+    assert (comp[comp.eval_set == "resubstitution"].n == a["n"]).all()
+    assert (comp[comp.eval_set == "resubstitution"].n_independent == a["n"]).all()
+    assert comp.certified_lower_bound.isna().all()                          # an exploratory replay certifies nothing
+    # developed for the same adversary, the baselines do not lose under suppression: the contrast that remains is
+    # what each policy claims and what it holds for, not that the baselines were built for a milder one
+    assert res.loc["empirical", "recovered_value"] >= 0.99 and res.loc["fixed", "recovered_value"] >= 0.99
+
+
+def test_er14_tradeoff_has_the_matched_baselines_on_the_same_grid(monkeypatch):
+    monkeypatch.setattr(E14, "QUICK", True)
+    a = E14.analyse()
+    t = a["tradeoff"]
+    sc = t[(t.scenario == "suppress-fastest") & (t.development_f == 1)].set_index("policy")
+    assert {"fixed@hold-of-meridian-r", "fixed@cost-of-meridian-r", "grid-1s", "grid-86400s", "oracle"} <= set(sc.index)
+    assert sc.loc["fixed@hold-of-meridian-r", "mean_hold_s"] == pytest.approx(sc.loc["meridian-r", "mean_hold_s"])
+    assert sc.loc["fixed@cost-of-meridian-r", "holding_cost"] == pytest.approx(sc.loc["meridian-r", "holding_cost"])
+    assert (a["amounts"].amount_mix.nunique() == len(E14.AMOUNT_MIXES)) and set(a["amounts"].amount_basis) == {"assigned"}
 
 
 def test_the_hold_runs_from_the_diversion_not_from_the_start_of_the_trial():
@@ -118,3 +145,27 @@ def test_a_release_that_fails_for_another_reason_is_not_read_as_a_recovery():
     fake._route = refusing
     row = CL.run_trial(env, st, "meridian", 0, "r1")
     assert row["release_state"].startswith("error:") and "account_closed" in row["error"]
+
+
+def test_er14_exporter_writes_tables_with_consistent_denominators_and_the_tradeoff_figure(monkeypatch, tmp_path):
+    from experiments.paper2 import common as P2C
+
+    for name, sub in (("DERIVED", "derived"), ("TABLES", "tables"), ("FIGURES", "figures")):
+        monkeypatch.setattr(P2C, name, str(tmp_path / sub))
+    monkeypatch.setattr(E14, "QUICK", True)
+    res = E14.run()
+    assert set(res) == {"n", "digests", "claims_not_established", "claims_contradicted"}
+    comp = pd.read_csv(tmp_path / "tables" / "er14_comparison.csv")
+    assert (comp.n_run + comp.refused == comp.n).all()
+    assert (comp.recovered + comp.late + comp.unresolved + comp.action_failed == comp.n_run).all()
+    ran = comp[comp.n_run > 0]
+    assert ((ran.recovered / ran.n_run - ran.recovered_fraction).abs() < 1e-9).all()
+    assert (comp.n_independent <= comp.n).all() and "certified_lower_bound" not in comp.columns
+    note = (tmp_path / "tables" / "er14_comparison.md").read_text()
+    assert "replay distribution" in note and "assigned" in note
+    trade = pd.read_csv(tmp_path / "tables" / "supplement" / "er14_tradeoff.csv")
+    assert {"policy", "equal-hold/cost", "grid"} <= set(trade.kind)
+    assert (tmp_path / "figures" / "er14_tradeoff.png").stat().st_size > 1000
+    doc = json.loads((tmp_path / "derived" / "er14_policies.json").read_text())
+    assert doc["principal_development_f"] == 1 and set(doc["holds_by_f"]) == {"f0", "f1"}
+    assert PC.hold_from_frozen(str(tmp_path / "derived" / "er14_policies.json"), "fixed", 1000) > 0

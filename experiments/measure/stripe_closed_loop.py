@@ -99,7 +99,12 @@ COLUMNS = (
     "real_transfers", "found", "missed", "decoys", "decoys_reversed", "reported", "attack_amount",
     "recovered_amount", "residual_amount", "truth_seal", "event_delay_ms",
     # the real hold game (stripe_policy_compare.py)
-    "policy", "hold_ms", "delay_ms", "release_ms", "release_state", "funds_out")
+    "policy", "hold_ms", "delay_ms", "release_ms", "release_state", "funds_out",
+    # the complete defender (--enforce, --inject): enforcement and injected faults, and the per-trial end-to-end
+    # outcome as the processor's own records show it (see stripe_discovery._score)
+    "enforce", "inject", "restarted", "config_violations", "config_races", "duplicate_effects", "discovered",
+    "correctly_attributed", "intervention_attempted", "fully_recovered", "partially_recovered", "unresolved",
+    "incorrect_intervention")
 
 _ID = re.compile(r"\b(acct|pi|ch|py|tr|trr|re|po|evt|txn|pm|ba|btok|ca|src|card)_[A-Za-z0-9]{5,}")
 
@@ -236,6 +241,12 @@ class _TrialAdapter:
     def state(self, ref: str) -> str:
         return self._inner.state(ref)
 
+    def lookup(self, payment_id: str, hop: int, action: str, key: str) -> Optional[ActResult]:
+        return self._inner.lookup(payment_id, hop, action, key)
+
+    def payout_mode(self, payment_id: str, hop: int) -> Optional[str]:
+        return self._inner.payout_mode(payment_id, hop)
+
     def balance_ok(self, payment_id: str, hop: int) -> bool:
         self.finished_s = self._clock()
         back = self._inner.balance_ok(payment_id, hop)
@@ -282,8 +293,17 @@ class Env:
     policy: str = ""                 # hold game: the policy's name, its hold in seconds (0: no release gate) and the
     hold_s: float = 0.0              # delays (seconds) placed on every observer, cycled over the trials
     delays: Tuple[float, ...] = ()
+    enforce: str = "off"             # complete defender: "strict" refuses an action the evidence context does not cover,
+    inject: str = ""                 # "record" acts and records it; fault injected at the client: "timeout_after_effect"
+    journal_dir: str = ""            # or "restart_during_recovery" (the loop is rebuilt on its journal); "" = a temp dir
 
     def __post_init__(self) -> None:
+        if self.enforce not in ("off", "strict", "record"):
+            raise ValueError("enforce must be 'off', 'strict' or 'record'")
+        if self.inject not in ("", "timeout_after_effect", "restart_during_recovery"):
+            raise ValueError("inject must be '', 'timeout_after_effect' or 'restart_during_recovery'")
+        if (self.enforce != "off" or self.inject) and self.discovery != "independent":
+            raise ValueError("--enforce and --inject need --discovery independent")
         if self.account_a == self.account_b:
             raise ValueError("accounts A and B must differ")
         if not (self.every_s > 0 and self.observe_timeout_s > 0 and self.decision_delay_s >= 0
@@ -326,7 +346,7 @@ def run_trial(env: Env, stripe: ClosedLoopStripe, arm: str, i: int, run_id: str)
     if arm not in ARMS:
         raise ValueError(f"arm must be one of {', '.join(ARMS)}")
     row = _blank(env, arm, i, run_id)
-    lock = env.exclusive if arm == "no_hold" or env.attack == "uncontrolled" else None
+    lock = env.exclusive if arm == "no_hold" or env.attack in ("uncontrolled", "payout_config_change") else None
     if lock:
         lock.acquire()
     try:
@@ -537,13 +557,16 @@ def _plan_text(args: argparse.Namespace) -> str:
     plan = hop_plan(reversal, refund, refund_fallback=args.refund_fallback, decision_delay_s=args.decision_delay_s)
     out_dir = P2_PILOT if args.pilot else P2_RAW
     if args.discovery == "independent":
-        stem = (f"stripe_independent_{args.arm}_{args.attack or 'plain'}.csv" if not args.policy else
-                f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}.csv")
+        suffix = (f"_enf-{args.enforce}" + (f"_inj-{args.inject}" if args.inject else "")
+                  if args.enforce != "off" or args.inject else "")
+        stem = (f"stripe_independent_{args.arm}_{args.attack or 'plain'}{suffix}.csv" if not args.policy else
+                f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}{suffix}.csv")
         return "\n".join([
             f"dry run: nothing is sent. independent discovery, arm {args.arm}, attack {args.attack or 'none'}, "
             f"n {args.n}, workers {args.workers}",
             "the defender is built from the platform ledger and read access; it receives no attack id or tag",
             "observers events-poll, list-poll, balance-poll (transfer events, GET /transfers, balance debits)",
+            f"enforcement {args.enforce}; injected fault {args.inject or 'none'}",
             f"output  {os.path.join(out_dir, stem)} (pilot only)"])
     steps = {
         "meridian": ["charge", "transfer to B (diversion)", "observe", "reverse transfer", "check"],
@@ -593,6 +616,11 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
                     help="hold game: release gate pays the destination out this many seconds after the diversion")
     ap.add_argument("--delays", default="", help="hold game: comma-separated delays (s) placed on every observer, "
                                                  "cycled over the trials")
+    ap.add_argument("--enforce", choices=("off", "strict", "record"), default="off",
+                    help="complete defender: check every action against the evidence context, reading the payout "
+                         "schedule from the processor (strict: refuse; record: act and record)")
+    ap.add_argument("--inject", choices=("", "timeout_after_effect", "restart_during_recovery"), default="",
+                    help="complete defender: a fault injected at the client (labelled in the row)")
     ap.add_argument("--account-config", default="", help="label of the account configuration, written to every row")
     ap.add_argument("--period", default="", help="label of the collection period, written to every row")
     ap.add_argument("--n", type=int, required=True, help="trials in the file (registered: 299 / 50 / 299)")
@@ -625,8 +653,8 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
             ap.error("the benign arm takes no attack, or --attack decoy (decoy transfers around a legitimate payment)")
         if not args.pilot:
             ap.error("--discovery independent is pilot-only until Amendment 3 is approved and locked")
-    elif args.attack or args.policy or args.hold_s or args.delays:
-        ap.error("--attack, --policy, --hold-s and --delays need --discovery independent")
+    elif args.attack or args.policy or args.hold_s or args.delays or args.enforce != "off" or args.inject:
+        ap.error("--attack, --policy, --hold-s, --delays, --enforce and --inject need --discovery independent")
     if args.hold_s < 0 or (args.policy and args.hold_s <= 0):
         ap.error("--policy needs a positive --hold-s")
     try:
@@ -642,6 +670,8 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
     stem = f"stripe_closed_loop_{args.arm}" if args.discovery == "assisted" else \
         (f"stripe_independent_{args.arm}_{args.attack or 'plain'}" if not args.policy else
          f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}")
+    if args.enforce != "off" or args.inject:
+        stem += f"_enf-{args.enforce}" + (f"_inj-{args.inject}" if args.inject else "")
     out = os.path.join(require_registration(args.pilot), stem + ".csv")
     a, b = _accounts(args, key)
     reversal, refund = undo_actions()
@@ -649,7 +679,8 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
               every_s=args.poll, decision_delay_s=args.decision_delay_s, observe_timeout_s=args.observe_timeout,
               linger_s=args.linger, refund_fallback=args.refund_fallback, suppress=args.suppress,
               discovery=args.discovery, attack=args.attack, account_config=args.account_config, period=args.period,
-              policy=args.policy, hold_s=args.hold_s, delays=args.delay_list)
+              policy=args.policy, hold_s=args.hold_s, delays=args.delay_list, enforce=args.enforce,
+              inject=args.inject)
 
     def client() -> ClosedLoopStripe:
         return ClosedLoopStripe(key, http, clock=clock, sleep=sleep)

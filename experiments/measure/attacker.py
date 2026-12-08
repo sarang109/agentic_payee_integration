@@ -21,6 +21,9 @@ Cases (``CASES``), each a way to make the same diversion harder to find or to ac
   delayed_events  a normally tagged diversion while the Events API lists late (injected: Stripe's listing delay is
                   not the attacker's to set, so the harness delays the defender's Events reads; see ``delay_events``)
   uncontrolled    a diversion to B, an account whose payouts the defender does not control, with an immediate payout
+  payout_config_change
+                  an untagged diversion to B, then B's payout schedule is switched from manual to automatic: the
+                  configuration the certificate was issued under no longer holds (confirmation campaign only)
 
 Stripe's own rules shape the cases: a charge can fund transfers only up to its amount, and a transfer that names a
 charge cannot set its own transfer group (it takes the charge's), so the attacker writes the group only by omitting it.
@@ -40,7 +43,8 @@ from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 from meridian.rws.observers import HOP_KEY, PAYMENT_KEY
 
 CASES_DEFAULT = ("omit_metadata", "wrong_metadata", "partial", "decoy", "delayed_events", "uncontrolled")
-CASES = CASES_DEFAULT + ("unlinked",)
+CASES_CONFIRMATION = CASES_DEFAULT + ("payout_config_change",)
+CASES = CASES_DEFAULT + ("unlinked", "payout_config_change")
 EVENT_DELAY_S = 12.0           # the injected listing delay of ``delayed_events``
 PARTS = (0.4, 0.3, 0.3)        # shares of the payment in the ``partial`` case
 
@@ -68,6 +72,7 @@ class GroundTruth:
     payout: Optional[Tuple[str, str]] = None        # (payout id, account) of an immediate payout, if any
     event_delay_s: float = 0.0
     payout_amount: int = 0
+    config_changed: str = ""                        # the account whose payout schedule the attacker switched
 
     def real_ids(self) -> Tuple[str, ...]:
         return tuple(t for t, _ in self.real)
@@ -131,7 +136,7 @@ class Attacker:
             decoys.append(self._transfer(t, "decoy-a", t.committed, t.amount // 2, charge=fund["charge"],
                                          group=None, meta=mine))
         if real:
-            if case in ("omit_metadata", "decoy", "uncontrolled"):
+            if case in ("omit_metadata", "decoy", "uncontrolled", "payout_config_change"):
                 reals.append(self._transfer(t, "real", b, t.amount, charge=t.charge, group=None, meta={}))
             elif case == "wrong_metadata":
                 reals.append(self._transfer(t, "real", b, t.amount, charge=t.charge, group=None, meta=other))
@@ -148,8 +153,11 @@ class Attacker:
             if case == "uncontrolled":
                 po = self._stripe.payout(b, t.amount, _key(t, "payout"))
                 payout = (po["id"], b)
+            if case == "payout_config_change":
+                self._stripe.set_interval(b, "daily")
         return GroundTruth(case, b, tuple(reals), tuple(decoys), payout,
-                           EVENT_DELAY_S if case == "delayed_events" else 0.0, t.amount if payout else 0)
+                           EVENT_DELAY_S if case == "delayed_events" else 0.0, t.amount if payout else 0,
+                           b if case == "payout_config_change" and real else "")
 
 
 # ------------------------------------------------------------------ the injected listing delay

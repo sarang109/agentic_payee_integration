@@ -61,6 +61,40 @@ Each item states what the evidence does not show. They are written to be used in
 - **Anytime-valid bound.** At n = 299 the anytime-valid bound is 0.985, below the registered 0.99; it is reported
   for comparison and needs 472 clean outcomes to reach 0.99.
 
+## Threats to the policy comparison (E-R14) and to enforcement
+
+- **The comparison now gives every policy the same threat model.** Fixed and empirical holds are developed for the same
+  f as MERIDIAN-R (f = 0 and f = 1; f = 1 is the principal comparison). On the E-R8 timings (all 299 trials, replay,
+  one observer suppressed) the f = 1 holds are fixed 5.0 s, empirical 4.4 s and MERIDIAN-R 7.5 s; the earlier
+  comparison against the nominal empirical hold (2.1 s) was 3.6 times in hold and is not the matched one. Matched, MERIDIAN-R
+  holds 1.7 times the empirical hold and costs 71% more (0.98 against 0.57, assigned amounts), and recovers 299 of 299
+  against 298 (fixed) and 297 (empirical). A fixed hold equal to MERIDIAN-R's mean hold, or with its total cost, also
+  recovers 299 of 299, so the recovery MERIDIAN-R shows over the matched baselines is explained by holding longer; what
+  separates it is what it claims and when it refuses, and a difference of one or two trials of 299 is not a result. The
+  nominal baselines lose under suppression (215 and 290 of 299), which is the cost of ignoring f, not of the planner.
+- **A baseline's number is an estimate, not a guarantee.** A baseline reports its development point estimate and asserts
+  nothing; an evaluation lower bound below 0.99 means the evidence does not establish 0.99, and an upper bound below it
+  means the evidence contradicts a 0.99 claim under the sampling assumptions, nothing more. MERIDIAN-R's planner value
+  multiplies a Clopper-Pearson bound on action success by a plug-in timing estimate, so it is asserted but not a
+  certified bound; certified bounds exist only in a confirmation, for claims registered before the data.
+- **The exploratory sets are replays.** The held-out half and the resubstitution set score the same E-R8 trials, whose
+  detection was assisted, with assigned amounts; their bounds describe the replay distribution of those trials. A
+  resampled trace is not used to enlarge them (repeating a trial adds no evidence), and the bounds count each trial once.
+- **A confirmation needs its own data.** `er14_policy_comparison confirm` refuses a digest that does not match the
+  registered one and any confirmation observation that is also in the development data. The sample size for one 0.99 claim
+  is 299 clean observations at delta 0.05; several claims need the union-bound split (368 for two, 408 for three), and
+  every allowed failure raises it (473 for one claim with one failure).
+- **Enforcement is exact as of its read.** The platform's own configuration changes and releases are serialised against
+  its actions (`enforce.ChangeGate`), and a change that lands under an action is detected after the fact
+  (`EnforcingAdapter.races`), not prevented. The remaining assumption: a configuration change that does not pass through
+  the gate (the account holder, another service, an operator in a dashboard) does not land between the read and the
+  processor handling the request, a window of one round trip. Where the payout schedule can be changed only by the
+  platform, the processor's authorisation model closes that window; where not, `races` is the only evidence, and the
+  guarantee of that action is unknown. In strict mode a changed payout schedule blocks the undo and leaves the exposure; the
+  record mode acts and records, and the campaign reports both.
+- **A restart in the processor runs is a restart of the loop component**, rebuilt on its journal in the same process;
+  a process kill is the separate adversarial campaign.
+
 ## What was not run
 
 - **E-R9 measured two observers only.** Both are Stripe APIs (the Events API and the object API), so they share
