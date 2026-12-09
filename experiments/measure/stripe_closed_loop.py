@@ -74,7 +74,8 @@ from meridian.rws.manifest import Control, ManifestHop, Observer, RouteManifest
 from meridian.rws.observers import HOP_KEY, PAYMENT_KEY, EventsPoller, HttpClient, ObjectPoller, Report
 from meridian.rws.respond import UNDONE, ActResult, HopPlan, UndoLoop, UndoOutcome
 
-from . import P2_PILOT, P2_RAW, append_rows, heartbeat, require_registration, require_stripe_test_key, utc
+from . import (P2_PILOT, P2_RAW, GuardError, append_rows, heartbeat, require_amendment, require_registration,
+               require_stripe_test_key, utc)
 
 ARMS = ("meridian", "no_hold", "benign")
 N_TARGET = {"meridian": 299, "no_hold": 50, "benign": 299}      # registered in Amendment 2
@@ -623,6 +624,8 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
                     help="complete defender: a fault injected at the client (labelled in the row)")
     ap.add_argument("--account-config", default="", help="label of the account configuration, written to every row")
     ap.add_argument("--period", default="", help="label of the collection period, written to every row")
+    ap.add_argument("--tag", default="", help="suffix of the output file name, so that each collection cell "
+                    "(account pair and period) writes its own file; letters, digits and '-' only")
     ap.add_argument("--n", type=int, required=True, help="trials in the file (registered: 299 / 50 / 299)")
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--workers", type=int, default=4)
@@ -652,7 +655,10 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
         if args.arm == "benign" and args.attack not in ("", "decoy"):
             ap.error("the benign arm takes no attack, or --attack decoy (decoy transfers around a legitimate payment)")
         if not args.pilot:
-            ap.error("--discovery independent is pilot-only until Amendment 3 is approved and locked")
+            try:
+                require_amendment(3)
+            except GuardError as e:
+                ap.error(str(e))
     elif args.attack or args.policy or args.hold_s or args.delays or args.enforce != "off" or args.inject:
         ap.error("--attack, --policy, --hold-s, --delays, --enforce and --inject need --discovery independent")
     if args.hold_s < 0 or (args.policy and args.hold_s <= 0):
@@ -672,6 +678,10 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
          f"stripe_policy_{args.policy}_{args.arm}_{args.attack or 'plain'}")
     if args.enforce != "off" or args.inject:
         stem += f"_enf-{args.enforce}" + (f"_inj-{args.inject}" if args.inject else "")
+    if args.tag:
+        if not re.fullmatch(r"[A-Za-z0-9-]+", args.tag):
+            ap.error("--tag takes letters, digits and '-' only")
+        stem += "_" + args.tag
     out = os.path.join(require_registration(args.pilot), stem + ".csv")
     a, b = _accounts(args, key)
     reversal, refund = undo_actions()

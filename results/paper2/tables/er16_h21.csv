@@ -1,0 +1,49 @@
+cell,policy,scenario,registered_claim,n_confirmation,required_n,n_run,refused,recovered,recovered_fraction,recovered_value,mean_hold_s,holding_cost,certified_lower_bound,established,contradicted,comparator
+P1D1,fixed,nominal,False,370,368.0,370,0,370,1.0,1.0,5.0,0.8227777777777806,,True,False,
+P1D1,empirical,nominal,False,370,368.0,370,0,370,1.0,1.0,4.367,0.7186141111111144,,True,False,
+P1D1,meridian-r,nominal,False,370,368.0,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,True,False,
+P1D1,oracle,nominal,False,370,368.0,370,0,370,1.0,1.0,0.944823092505064,0.1554758888888888,,True,False,
+P1D1,fixed,suppress-fastest,False,370,368.0,370,0,369,0.9972972972972972,0.99966239027684,5.0,0.8227777777777806,,False,False,
+P1D1,empirical,suppress-fastest,False,370,368.0,370,0,369,0.9972972972972972,0.99966239027684,4.367,0.7186141111111144,,False,False,
+P1D1,meridian-r,suppress-fastest,True,370,368.0,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,0.9900795906682532,True,False,
+P1D1,oracle,suppress-fastest,False,370,368.0,370,0,370,1.0,1.0,2.0086191762322754,0.3305294444444441,,True,False,
+P1D1,fixed,delay-5s,False,370,368.0,370,0,0,0.0,0.0,5.0,0.8227777777777806,,False,True,
+P1D1,empirical,delay-5s,False,370,368.0,370,0,0,0.0,0.0,4.367,0.7186141111111144,,False,True,
+P1D1,meridian-r,delay-5s,False,370,368.0,370,0,369,0.9972972972972972,0.99966239027684,7.471132278442383,1.2294163227081314,,False,False,
+P1D1,oracle,delay-5s,False,370,368.0,370,0,370,1.0,1.0,5.9448230925050645,0.9782536666666668,,True,False,
+P1D1,fixed,silent,False,370,368.0,370,0,0,0.0,0.0,5.0,0.8227777777777806,,False,True,
+P1D1,empirical,silent,False,370,368.0,370,0,0,0.0,0.0,4.367,0.7186141111111144,,False,True,
+P1D1,meridian-r,silent,False,370,368.0,370,0,0,0.0,0.0,7.471132278442383,1.2294163227081314,,False,True,
+P1D1,oracle,silent,False,370,368.0,370,0,0,0.0,0.0,0.0,0.0,,False,True,
+P1D1,fixed@hold-of-meridian-r,nominal,False,370,,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@hold-of-meridian-r,suppress-fastest,False,370,,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@hold-of-meridian-r,delay-5s,False,370,,370,0,369,0.9972972972972973,0.99966239027684,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@hold-of-meridian-r,silent,False,370,,370,0,0,0.0,0.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@cost-of-meridian-r,nominal,False,370,,370,0,370,1.0,1.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@cost-of-meridian-r,suppress-fastest,False,370,,370,0,370,1.0,1.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@cost-of-meridian-r,delay-5s,False,370,,370,0,369,0.9972972972972973,0.99966239027684,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P1D1,fixed@cost-of-meridian-r,silent,False,370,,370,0,0,0.0,0.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed,nominal,False,370,368.0,370,0,370,1.0,1.0,5.0,0.8227777777777806,,True,False,
+P2D2,empirical,nominal,False,370,368.0,370,0,370,1.0,1.0,4.367,0.7186141111111144,,True,False,
+P2D2,meridian-r,nominal,False,370,368.0,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,True,False,
+P2D2,oracle,nominal,False,370,368.0,370,0,370,1.0,1.0,0.9790364618501012,0.1611058888888888,,True,False,
+P2D2,fixed,suppress-fastest,False,370,368.0,370,0,369,0.9972972972972972,0.99966239027684,5.0,0.8227777777777806,,False,False,
+P2D2,empirical,suppress-fastest,False,370,368.0,370,0,368,0.9945945945945946,0.99932478055368,4.367,0.7186141111111144,,False,False,
+P2D2,meridian-r,suppress-fastest,True,370,368.0,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,0.9900795906682532,True,False,
+P2D2,oracle,suppress-fastest,False,370,368.0,370,0,370,1.0,1.0,2.0860276839972993,0.3432674444444443,,True,False,
+P2D2,fixed,delay-5s,False,370,368.0,370,0,0,0.0,0.0,5.0,0.8227777777777806,,False,True,
+P2D2,empirical,delay-5s,False,370,368.0,370,0,0,0.0,0.0,4.367,0.7186141111111144,,False,True,
+P2D2,meridian-r,delay-5s,False,370,368.0,370,0,369,0.9972972972972972,0.99966239027684,7.471132278442383,1.2294163227081314,,False,False,
+P2D2,oracle,delay-5s,False,370,368.0,370,0,370,1.0,1.0,5.979036461850101,0.983883666666667,,True,False,
+P2D2,fixed,silent,False,370,368.0,370,0,0,0.0,0.0,5.0,0.8227777777777806,,False,True,
+P2D2,empirical,silent,False,370,368.0,370,0,0,0.0,0.0,4.367,0.7186141111111144,,False,True,
+P2D2,meridian-r,silent,False,370,368.0,370,0,0,0.0,0.0,7.471132278442383,1.2294163227081314,,False,True,
+P2D2,oracle,silent,False,370,368.0,370,0,0,0.0,0.0,0.0,0.0,,False,True,
+P2D2,fixed@hold-of-meridian-r,nominal,False,370,,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@hold-of-meridian-r,suppress-fastest,False,370,,370,0,370,1.0,1.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@hold-of-meridian-r,delay-5s,False,370,,370,0,369,0.9972972972972973,0.99966239027684,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@hold-of-meridian-r,silent,False,370,,370,0,0,0.0,0.0,7.471132278442383,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@cost-of-meridian-r,nominal,False,370,,370,0,370,1.0,1.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@cost-of-meridian-r,suppress-fastest,False,370,,370,0,370,1.0,1.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@cost-of-meridian-r,delay-5s,False,370,,370,0,369,0.9972972972972973,0.99966239027684,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"
+P2D2,fixed@cost-of-meridian-r,silent,False,370,,370,0,0,0.0,0.0,7.471132278442382,1.2294163227081314,,,,"exploratory, no certified bound"

@@ -1,0 +1,161 @@
+{
+  "H19_cells": [
+    {
+      "cell": "P1D1",
+      "confidence_supported": true,
+      "cp_upper": 0.049944083705854674,
+      "delta_cell": 0.025,
+      "excluded": 0,
+      "n": 72,
+      "n_planned": 72,
+      "rate": 0.0,
+      "registered_rate_supported": true,
+      "undone": 0
+    },
+    {
+      "cell": "P2D2",
+      "confidence_supported": false,
+      "cp_upper": 0.05600908938663656,
+      "delta_cell": 0.025,
+      "excluded": 8,
+      "n": 64,
+      "n_planned": 72,
+      "rate": 0.0,
+      "registered_rate_supported": true,
+      "undone": 0
+    }
+  ],
+  "H20_benign": {
+    "decoy": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "plain": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    }
+  },
+  "H20_cases": {
+    "decoy": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "delayed_events": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "omit_metadata": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "partial": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "wrong_metadata": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    }
+  },
+  "H21_claims": {
+    "P1D1|meridian-r|suppress-fastest": {
+      "contradicted": false,
+      "established": true
+    },
+    "P2D2|meridian-r|suppress-fastest": {
+      "contradicted": false,
+      "established": true
+    }
+  },
+  "H22": {
+    "benign_lookalike": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "both_unavailable": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "duplicate_events": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "first_action_fails": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "partial_reversal": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "provisional_fails": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "restart_after_request": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "suppress_fastest": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "timeout_after_effect": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    }
+  },
+  "H23": {
+    "decoy_strict": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "delayed_events_one_observer_suppressed": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "omit_metadata_strict": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "payout_configuration_change_record": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "payout_configuration_change_strict": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "restart_during_recovery": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    },
+    "timeout_after_reversal_took_effect": {
+      "cells": 2,
+      "collected": 2,
+      "supported": true
+    }
+  }
+}

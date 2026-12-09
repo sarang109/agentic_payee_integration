@@ -173,9 +173,40 @@ def test_a_loop_that_claims_an_undo_the_processor_does_not_show_is_flagged(tmp_p
     assert row["returned_minor"] == 0 and row["loss_minor"] == env.amount and row["n_violations"] == 3
 
 
-def test_the_live_script_is_pilot_only_and_refuses_a_live_key(monkeypatch, capsys):
+def _status(monkeypatch, amendments):
+    from experiments import prereg
+    monkeypatch.setattr(prereg, "p2_status", lambda: {"ok": True, "reason": "", "amendments": [
+        {"k": k, "locked": True, "ok": True} for k in amendments]})
+
+
+def test_the_live_script_is_pilot_only_until_amendment_3_is_locked(monkeypatch):
+    _status(monkeypatch, ["1", "2"])
     with pytest.raises(SystemExit):
         SA.main(["--scenario", "suppress_fastest"])
+
+
+def test_the_live_script_refuses_a_live_key_pilot_or_registered(monkeypatch):
     monkeypatch.setenv("STRIPE_SECRET_KEY", "sk" + "_live_x")
     with pytest.raises(Exception):
         SA.main(["--pilot", "--scenario", "suppress_fastest", "--account-a", A, "--account-b", B])
+    _status(monkeypatch, ["1", "2", "3"])
+    with pytest.raises(Exception):
+        SA.main(["--scenario", "suppress_fastest", "--account-a", A, "--account-b", B])
+
+
+def test_labels_tag_and_resume_of_the_live_script(monkeypatch, tmp_path):
+    from experiments import measure as M
+    monkeypatch.setenv("STRIPE_SECRET_KEY", KEY)
+    monkeypatch.setattr(M, "P2_PILOT", str(tmp_path / "pilot"))
+    clock = Clock()
+    fake = Fake(clock)
+    args = ["--pilot", "--scenario", "duplicate_events", "--account-a", A, "--account-b", B, "--tag", "P1D1",
+            "--account-config", "P1", "--period", "D1", "--linger", "0"]
+    assert SA.main(args + ["--n", "2"], fake, clock, clock.sleep) == 0
+    path = tmp_path / "pilot" / "stripe_adversarial_P1D1.csv"
+    rows = list(csv.DictReader(open(path, newline="")))
+    assert len(rows) == 2 and {r["account_config"] for r in rows} == {"P1"} and {r["period"] for r in rows} == {"D1"}
+    with pytest.raises(SystemExit):                      # an existing file is never overwritten or appended to
+        SA.main(args + ["--n", "3"], fake, clock, clock.sleep)
+    assert SA.main(args + ["--n", "3", "--resume"], fake, clock, clock.sleep) == 0
+    assert len(list(csv.DictReader(open(path, newline="")))) == 3      # only the missing trial ran

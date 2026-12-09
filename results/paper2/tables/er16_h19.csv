@@ -1,0 +1,3 @@
+cell,n,undone,rate,delta_cell,cp_upper,registered_rate_supported,confidence_supported,n_planned,excluded
+P1D1,72,0,0.0,0.025,0.049944083705854674,True,True,72,0
+P2D2,64,0,0.0,0.025,0.05600908938663656,True,False,72,8

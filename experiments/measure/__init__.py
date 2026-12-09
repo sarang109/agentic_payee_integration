@@ -66,6 +66,19 @@ def require_registration(pilot: bool) -> str:
     return P2_RAW
 
 
+def require_amendment(k: int) -> None:
+    """Refuse unless Amendment ``k`` to the Paper 2 registration is present, locked and unchanged (and so is the
+    registration it amends). Campaigns that an amendment introduces run as registered data only after this holds."""
+    from ..prereg import p2_status
+
+    s = p2_status()
+    if not s["ok"]:
+        raise GuardError(f"Paper 2 registration not usable: {s['reason']}")
+    if not any(a["k"] == str(k) and a["locked"] and a["ok"] for a in s.get("amendments", [])):
+        raise GuardError(f"Amendment {k} to the Paper 2 registration is not present and locked: this campaign is "
+                         "pilot-only until it is (--pilot)")
+
+
 def append_rows(path: str, rows: Iterable[Dict]) -> int:
     rows = list(rows)
     if not rows:

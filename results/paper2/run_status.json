@@ -1,193 +1,167 @@
 {
-  "er1_actions": {
+  "er16_amendment3": {
     "state": "ok",
     "result": {
-      "actions": [
-        "void",
-        "refund",
-        "refund_async_ok",
-        "refund_async_fail",
-        "transfer_reversal",
-        "payout_cancel"
-      ]
-    },
-    "seconds": 0.6
-  },
-  "er2_route": {
-    "state": "ok",
-    "result": {
-      "H12_hold_rule": "HOLD (target 0.99)",
-      "H12_rule_settled": true,
-      "H12_max_residual_loss": 0.0039599999999999635,
-      "H12_supported": true,
-      "reversal_provenance": {
-        "provenance": "measured",
-        "n": 50,
-        "source": "results/paper2/raw/stripe_route.csv",
-        "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0e117bd105a464e9ff762",
-        "statistic": "empirical latency"
+      "H19_cells": [
+        {
+          "cell": "P1D1",
+          "n": 72,
+          "undone": 0,
+          "rate": 0.0,
+          "delta_cell": 0.025,
+          "cp_upper": 0.049944083705854674,
+          "registered_rate_supported": true,
+          "confidence_supported": true,
+          "n_planned": 72,
+          "excluded": 0
+        },
+        {
+          "cell": "P2D2",
+          "n": 64,
+          "undone": 0,
+          "rate": 0.0,
+          "delta_cell": 0.025,
+          "cp_upper": 0.05600908938663656,
+          "registered_rate_supported": true,
+          "confidence_supported": false,
+          "n_planned": 72,
+          "excluded": 8
+        }
+      ],
+      "H20_cases": {
+        "decoy": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "delayed_events": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "omit_metadata": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "partial": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "wrong_metadata": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        }
+      },
+      "H20_benign": {
+        "decoy": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "plain": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        }
+      },
+      "H22": {
+        "benign_lookalike": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "both_unavailable": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "duplicate_events": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "first_action_fails": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "partial_reversal": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "provisional_fails": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "restart_after_request": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "suppress_fastest": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "timeout_after_effect": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        }
+      },
+      "H23": {
+        "decoy_strict": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "delayed_events_one_observer_suppressed": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "omit_metadata_strict": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "payout_configuration_change_record": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "payout_configuration_change_strict": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "restart_during_recovery": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        },
+        "timeout_after_reversal_took_effect": {
+          "cells": 2,
+          "collected": 2,
+          "supported": true
+        }
+      },
+      "H21_claims": {
+        "P1D1|meridian-r|suppress-fastest": {
+          "established": true,
+          "contradicted": false
+        },
+        "P2D2|meridian-r|suppress-fastest": {
+          "established": true,
+          "contradicted": false
+        }
       }
     },
-    "seconds": 0.4
-  },
-  "er3_correlation": {
-    "state": "ok",
-    "result": {
-      "t_late_s": 1.0,
-      "t_late_settled": true,
-      "H10_rejected": true,
-      "pairs_excluding_0": 0,
-      "pairs": 6
-    },
-    "seconds": 3.1
-  },
-  "er4_models": {
-    "state": "ok",
-    "result": {
-      "rows": 12,
-      "main_rows": 12,
-      "scenarios": [
-        "measured (Base Sepolia RPCs)"
-      ]
-    },
-    "seconds": 6.8
-  },
-  "er5_escrow": {
-    "state": "ok",
-    "result": {
-      "H13_per_profile": {
-        "a2a_instant/f=0": true,
-        "stablecoin/f=0": true,
-        "stablecoin/f=1": true
-      },
-      "H13_supported": true,
-      "H13_catch_tolerance": 0.001,
-      "H13_tolerance_settled": true
-    },
-    "seconds": 0.8
-  },
-  "er6_adversary": {
-    "state": "ok",
-    "result": {
-      "rows": 5
-    },
-    "seconds": 0.1
-  },
-  "er7_certificate": {
-    "state": "ok",
-    "result": {
-      "rows": 12
-    },
-    "seconds": 1.8
-  },
-  "e6_rails_v2": {
-    "state": "ok",
-    "result": {
-      "rows": 44,
-      "main_rows": 44
-    },
-    "seconds": 5.7
-  },
-  "er8_closed_loop": {
-    "state": "ok",
-    "result": {
-      "H14": true,
-      "H15": true,
-      "H18": true,
-      "thresholds": "thresholds from Amendment 2",
-      "confidence_H14": true,
-      "confidence_H15": false,
-      "confidence_H18": true
-    },
-    "seconds": 0.0
-  },
-  "er9_card_observers": {
-    "state": "ok",
-    "result": {
-      "t_s": 1.0,
-      "t_source": "amendment 2",
-      "n": 500,
-      "observers": [
-        "events",
-        "objects"
-      ],
-      "H16": "rejected",
-      "observed": 0.394,
-      "independence": 0.392496
-    },
-    "seconds": 1.6
-  },
-  "er10_escrow": {
-    "state": "skipped",
-    "reason": "missing measured input: results/paper2/raw/escrow_closed_loop.csv",
-    "seconds": 0.0
-  },
-  "er11_anytime": {
-    "state": "ok",
-    "result": {
-      "h17_margin": 1,
-      "h17_window": 2000,
-      "h17_revoke_within": 636,
-      "max_cs_miscoverage": 0.0255,
-      "h17_confirmed": false
-    },
-    "seconds": 11.9
-  },
-  "er12_atlas": {
-    "state": "ok",
-    "result": {
-      "atlas_version": "2026.12.0",
-      "cells": {
-        "measured": 10,
-        "documented": 9,
-        "assumed": 7,
-        "unknown": 6
-      },
-      "finality_from_derived": [
-        "cells.card.refund.scenarios.refund_async_ok",
-        "cells.card.refund.scenarios.refund_async_fail",
-        "cells.psp_token.refund.scenarios.refund_async_ok",
-        "cells.psp_token.refund.scenarios.refund_async_fail"
-      ]
-    },
-    "seconds": 0.0
-  },
-  "er13_integration": {
-    "state": "ok",
-    "result": {
-      "rows": 18,
-      "mcp": "not available"
-    },
-    "seconds": 3.7
-  },
-  "er14_policy_comparison": {
-    "state": "ok",
-    "result": {
-      "n": 299,
-      "digests": {
-        "first_half": "7cd19c0c71e0a5ca",
-        "all": "ca2fd65308c5123e"
-      },
-      "unsupported_claims": 16,
-      "refuted_claims": 12
-    },
-    "seconds": 0.1
-  },
-  "er15_adversarial_matrix": {
-    "state": "ok",
-    "result": {
-      "seeds": 200,
-      "full_violations": 0,
-      "ablation_violations": {
-        "no_finality_tracking": 400,
-        "no_fallback": 0,
-        "one_observer": 0,
-        "no_compat_checks": 0
-      },
-      "drift_uncovered_without_check": 2000,
-      "drift_uncovered_with_check": 0,
-      "processor_observed": "absent"
-    },
-    "seconds": 4.6
+    "seconds": 0.9
   }
 }

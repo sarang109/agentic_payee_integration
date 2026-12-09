@@ -92,3 +92,18 @@ def test_action_validation():
 
 def test_unilateral_label():
     assert [unilateral_label(u) for u in (True, False, "conditional")] == ["yes", "no", "conditional"]
+
+
+def test_report_gap_is_lemma_1_i_difference_of_both_terms(cat):
+    refund = cat[("card", "refund")]
+    # first term only: success reported, final failure
+    runs = [["succeeded", "failed"]] * 50
+    assert refund.provisional_report_gap(runs) == 1.0
+    # second term only: pending reported, final success (first reports understate success)
+    assert refund.provisional_report_gap([["pending", "succeeded"]] * 50) == -1.0
+    # both terms: 25 overstated, 25 understated -> gap 0 though the first term alone is 0.5
+    mixed = [["succeeded", "failed"]] * 25 + [["pending", "succeeded"]] * 25
+    assert refund.provisional_success_overstatement(mixed) == 0.5
+    assert refund.provisional_report_gap(mixed) == 0.0
+    with pytest.raises(ValueError, match="no runs"):
+        refund.provisional_report_gap([])

@@ -1,0 +1,11 @@
+case,cell,n,recovered,rate,delta_cell,cp_lower,safety_failures,supported,n_planned,excluded
+omit_metadata,P1D1,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+omit_metadata,P2D2,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+wrong_metadata,P1D1,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+wrong_metadata,P2D2,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+partial,P1D1,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+partial,P2D2,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+decoy,P1D1,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+decoy,P2D2,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+delayed_events,P1D1,74,74,1.0,0.025,0.9513723837620105,0,True,74,0
+delayed_events,P2D2,74,74,1.0,0.025,0.9513723837620105,0,True,74,0

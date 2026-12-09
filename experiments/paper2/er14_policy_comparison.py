@@ -302,22 +302,22 @@ def freeze_from(dev_csv: str, f: int, n_mc: int, seed: int, nominal: bool = Fals
 
 def confirm_campaign(dev_csv: str, conf_csv: str, *, frozen_digest: str, sampling_plan: str,
                      claims: Sequence[Tuple[str, str]], f: int = 1, n_mc: int = 50_000, seed: int = SEED,
-                     nominal: bool = False, out_dir: Optional[str] = None) -> Dict[str, Any]:
+                     nominal: bool = False, out_dir: Optional[str] = None, delta: float = DELTA) -> Dict[str, Any]:
     """Evaluate the policies frozen from ``dev_csv`` on ``conf_csv`` without retuning. Raises ``ConfirmationError``
     unless the digest matches what was registered, the data are disjoint and the claims were registered."""
     fz = freeze_from(dev_csv, f, n_mc, seed, nominal)
     conf = observations(conf_csv)
     extra: List[P.Policy] = []
     rows = P.confirm(fz, conf, SCENARIOS, target=TARGET, expected_digest=frozen_digest, sampling_plan=sampling_plan,
-                     claims=claims, delta=DELTA, extra=extra)
-    need = P.required_confirmation_n(TARGET, DELTA, claims=len(set(claims)))
+                     claims=claims, delta=delta, extra=extra)
+    need = P.required_confirmation_n(TARGET, delta, claims=len(set(claims)))
     df = pd.DataFrame([{"sampling_plan": sampling_plan, "frozen_digest": fz.digest[:16], "development_f": f,
                         **m.row()} for m in rows])
     registered = set(claims)
     df["registered_claim"] = [(r.policy, r.scenario) in registered for r in df.itertuples()]
     doc = {"sampling_plan": sampling_plan, "frozen_digest": fz.digest, "development_dataset": fz.dev_digest,
            "confirmation_dataset": P.dataset_digest(conf), "n_confirmation": len(conf), "target": TARGET,
-           "delta": DELTA, "claims": sorted(registered), "delta_per_claim": DELTA / len(registered),
+           "delta": delta, "claims": sorted(registered), "delta_per_claim": delta / len(registered),
            "required_n_zero_failures": need, "sample_size_sufficient": len(conf) >= need, "development_f": f,
            "n_mc": n_mc, "seed": seed,
            "verdicts": {f"{r.policy}|{r.scenario}": {"established": bool(r.target_established),
@@ -335,7 +335,7 @@ def confirm_campaign(dev_csv: str, conf_csv: str, *, frozen_digest: str, samplin
                 "recovery_lo", "certified_lower_bound", "target_established", "target_contradicted"]
         fh.write(f"### E-R14 confirmation, sampling plan {sampling_plan}\n\n{df[cols].to_markdown(index=False, floatfmt='.4g')}\n\n"
                  f"Frozen digest {fz.digest}. {len(conf)} independent confirmation observations; the registered claims "
-                 f"{sorted(registered)} are each certified at {1 - DELTA / len(registered):.4f} confidence. Zero-failure "
+                 f"{sorted(registered)} are each certified at {1 - delta / len(registered):.4f} confidence. Zero-failure "
                  f"sample size for that level: {need}{'' if len(conf) >= need else ' (not reached)'}. Other rows are "
                  "exploratory replays of the same observations and carry no certified bound. Amounts are assigned.\n")
     doc["output"] = out
@@ -354,6 +354,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         sp.add_argument("--seed", type=int, default=SEED)
         sp.add_argument("--nominal-baselines", action="store_true")
     sp = sub.choices["confirm"]
+    sp.add_argument("--delta", type=float, default=DELTA, help="error budget of the confirmation, divided by the "
+                    "number of registered claims (a cell of k cells uses DELTA / k)")
+    sp.add_argument("--out-dir", default=None)
     sp.add_argument("--confirmation", required=True, help="confirmation dataset: new observations, none from development")
     sp.add_argument("--frozen-digest", required=True)
     sp.add_argument("--sampling-plan", required=True)
@@ -373,7 +376,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             ap.error("--claim is POLICY:SCENARIO")
         doc = confirm_campaign(args.development, args.confirmation, frozen_digest=args.frozen_digest,
                                sampling_plan=args.sampling_plan, claims=claims, f=args.f, n_mc=args.n_mc,
-                               seed=args.seed, nominal=args.nominal_baselines)
+                               seed=args.seed, nominal=args.nominal_baselines, delta=args.delta,
+                               out_dir=args.out_dir)
     except P.ConfirmationError as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

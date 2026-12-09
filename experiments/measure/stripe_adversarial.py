@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -44,7 +45,7 @@ from meridian.rws.journal import Journal
 from meridian.rws.observers import HOP_KEY, PAYMENT_KEY, EventsPoller, HttpClient, ObjectPoller, Report
 from meridian.rws.respond import ActResult, HopPlan, UndoLoop, verify_outcome
 
-from . import append_rows, require_registration, require_stripe_test_key, utc
+from . import GuardError, append_rows, require_amendment, require_registration, require_stripe_test_key, utc
 from . import stripe_closed_loop as CL
 
 SCENARIOS = ("suppress_fastest", "both_unavailable", "duplicate_events", "timeout_after_effect",
@@ -322,16 +323,27 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
     ap.add_argument("--observe-timeout", type=float, default=120.0)
     ap.add_argument("--linger", type=float, default=5.0)
     ap.add_argument("--run-id", default=None)
+    ap.add_argument("--account-config", default="", help="label of the account configuration, written to every row")
+    ap.add_argument("--period", default="", help="label of the collection period, written to every row")
+    ap.add_argument("--resume", action="store_true", help="continue an existing file: scenarios already at --n "
+                    "trials are skipped and the others run only the missing ones (no trial is run twice)")
+    ap.add_argument("--tag", default="", help="suffix of the output file name (letters, digits and '-' only)")
     ap.add_argument("--child", default=None, help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     if args.child:
         return _child(json.loads(args.child))
     if not args.pilot:
-        ap.error("stripe_adversarial is pilot-only until Amendment 3 is approved and locked")
+        try:
+            require_amendment(3)
+        except GuardError as e:
+            ap.error(str(e))
+    if args.tag and not re.fullmatch(r"[A-Za-z0-9-]+", args.tag):
+        ap.error("--tag takes letters, digits and '-' only")
     if bool(args.account_a) != bool(args.account_b):
         ap.error("give both --account-a and --account-b, or neither")
     key = require_stripe_test_key(os.environ.get("STRIPE_SECRET_KEY"))
-    out = os.path.join(require_registration(True), "stripe_adversarial.csv")
+    out = os.path.join(require_registration(args.pilot), "stripe_adversarial" + (f"_{args.tag}" if args.tag else "")
+                       + ".csv")
     a, b = CL._accounts(args, key)
     reversal, refund = CL.undo_actions()
     env = CL.Env(a, b, reversal, refund, KeyPair(), clock, sleep, host=CL.host_label(), every_s=args.poll,
@@ -342,11 +354,20 @@ def main(argv: Optional[List[str]] = None, http: Optional[HttpClient] = None, cl
     stripe.set_interval(b, "manual")
     run_id = args.run_id or time.strftime("%Y%m%d%H%M%S", time.gmtime())
     rows = []
+    done: Dict[str, int] = {}
+    if os.path.exists(out):
+        if not args.resume:
+            ap.error(f"{out} exists; pass --resume to continue it (collected data are never overwritten)")
+        import csv
+        with open(out, newline="", encoding="utf-8") as fh:
+            for r in csv.DictReader(fh):
+                done[r["scenario"]] = done.get(r["scenario"], 0) + 1
     with tempfile.TemporaryDirectory(prefix="er15-live-") as jdir:
         for sc in args.scenario or list(SCENARIOS):
-            for i in range(args.n):
+            for i in range(done.get(sc, 0), args.n):
                 row = trial(env, stripe, evaluator, sc, i, run_id, jdir,
                             spawn=lambda spec: _spawn_child(env, key, spec) if sc == "restart_after_request" else 0)
+                row["account_config"], row["period"] = args.account_config, args.period
                 rows.append(row)
                 print(f"{sc} {i}: {row['status'] or 'error'} acted={row['acted']} violations={row['violations']!r} "
                       f"{row['error']}", flush=True)

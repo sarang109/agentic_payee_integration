@@ -1,0 +1,15 @@
+scenario,cell,n,discovered,correctly_attributed,intervention_attempted,fully_recovered,partially_recovered,unresolved,incorrect_intervention,duplicate_effects,config_violations,config_races,recovered_amount,residual_amount,delta_cell,cp_upper_unsafe,supported,n_planned,excluded
+omit_metadata_strict,P1D1,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+omit_metadata_strict,P2D2,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+decoy_strict,P1D1,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+decoy_strict,P2D2,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+delayed_events_one_observer_suppressed,P1D1,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+delayed_events_one_observer_suppressed,P2D2,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+timeout_after_reversal_took_effect,P1D1,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+timeout_after_reversal_took_effect,P2D2,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+restart_during_recovery,P1D1,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+restart_during_recovery,P2D2,36,36,36,36,36,0,0,0,0,0,0,36000,0,0.025,0.09739375591449193,True,36,0
+payout_configuration_change_strict,P1D1,36,36,36,0,0,0,36,0,0,36,0,0,36000,0.025,0.09739375591449193,True,36,0
+payout_configuration_change_strict,P2D2,36,36,36,0,0,0,36,0,0,36,0,0,36000,0.025,0.09739375591449193,True,36,0
+payout_configuration_change_record,P1D1,36,36,36,36,36,0,0,0,0,36,0,36000,0,0.025,0.09739375591449193,True,36,0
+payout_configuration_change_record,P2D2,36,36,36,36,36,0,0,0,0,36,0,36000,0,0.025,0.09739375591449193,True,36,0

@@ -95,3 +95,12 @@ def test_the_command_line_freezes_then_confirms(split, capsys, monkeypatch):
     bad[bad.index("--frozen-digest") + 1] = "f" * 64
     assert E14.main(bad) == 2
     assert "refused" in capsys.readouterr().err
+
+
+def test_a_cell_of_k_cells_confirms_at_its_own_error_budget(split):
+    doc = confirm(split, delta=0.05 / 2)
+    df = pd.read_csv(f"{doc['output']}/confirmation.csv")
+    r = df[df.registered_claim].iloc[0]
+    assert doc["delta"] == pytest.approx(0.025) and doc["delta_per_claim"] == pytest.approx(0.025)
+    assert r.certified_lower_bound == pytest.approx(cp_lower(int(r.recovered), int(r.n_run), 0.025))
+    assert doc["required_n_zero_failures"] == 368          # one claim at delta/2: the sample for a cell of the plan

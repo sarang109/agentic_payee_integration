@@ -1,0 +1,28 @@
+{
+  "claims": [
+    [
+      "meridian-r",
+      "suppress-fastest"
+    ]
+  ],
+  "confirmation_dataset": "57b4a99d4636768bd8218a092d6a562422a4dcfee393378d2769a5b1251ce738",
+  "delta": 0.025,
+  "delta_per_claim": 0.025,
+  "development_dataset": "db50498f2d7d9b10ca2f9c74d6fcec033f5aec95a10f95f6c70222367d3da4ee",
+  "development_f": 1,
+  "frozen_digest": "1755d83c44677ed223dff8542828946e7c9167b8c415ed23c34328d61027a8a4",
+  "n_confirmation": 370,
+  "n_mc": 50000,
+  "required_n_zero_failures": 368,
+  "sample_size_sufficient": true,
+  "sampling_plan": "a3-h21-v1-P1D1",
+  "seed": 20261012,
+  "target": 0.99,
+  "verdicts": {
+    "meridian-r|suppress-fastest": {
+      "certified_lower_bound": 0.9900795906682531,
+      "contradicted": false,
+      "established": true
+    }
+  }
+}

@@ -518,3 +518,50 @@ def test_dry_run_prints_the_plan_and_does_nothing(monkeypatch, capsys, tmp_path)
 
 def test_registered_targets_are_299_50_and_299():
     assert CL.N_TARGET == {"meridian": 299, "no_hold": 50, "benign": 299}
+
+
+def _amendment_status(monkeypatch, *, ok=True, amendments=()):
+    monkeypatch.setattr(prereg, "p2_status", lambda: {"ok": ok, "reason": "registration changed", "amendments": [
+        {"k": k, "locked": locked, "ok": good} for k, locked, good in amendments]})
+
+
+def test_amendment_gate_needs_the_amendment_present_locked_and_unchanged(monkeypatch):
+    _amendment_status(monkeypatch, amendments=[("2", True, True)])
+    with pytest.raises(M.GuardError, match="Amendment 3"):
+        M.require_amendment(3)
+    _amendment_status(monkeypatch, amendments=[("2", True, True), ("3", False, False)])
+    with pytest.raises(M.GuardError, match="Amendment 3"):
+        M.require_amendment(3)
+    _amendment_status(monkeypatch, ok=False)
+    with pytest.raises(M.GuardError, match="registration not usable"):
+        M.require_amendment(3)
+    _amendment_status(monkeypatch, amendments=[("2", True, True), ("3", True, True)])
+    M.require_amendment(3)
+
+
+def test_independent_discovery_outside_a_pilot_is_refused_until_amendment_3_is_locked(monkeypatch):
+    monkeypatch.setenv("STRIPE_SECRET_KEY", KEY)
+    _amendment_status(monkeypatch, amendments=[("2", True, True)])
+    clock = Clock()
+    fake = FakeStripe(clock)
+    with pytest.raises(SystemExit):
+        CL.main(["--arm", "meridian", "--discovery", "independent", "--attack", "omit_metadata", "--n", "1",
+                 "--account-a", A, "--account-b", B], fake, clock, clock.sleep)
+    assert fake.calls == []
+
+
+def test_tag_gives_each_cell_its_own_file_and_is_validated(monkeypatch, tmp_path):
+    monkeypatch.setenv("STRIPE_SECRET_KEY", KEY)
+    monkeypatch.setattr(M, "P2_PILOT", str(tmp_path / "pilot"))
+    clock = Clock()
+    fake = FakeStripe(clock)
+    for tag in ("P1D1", "P2D2"):
+        assert CL.main(["--arm", "meridian", "--n", "1", "--pilot", "--workers", "1", "--pause", "0", "--tag", tag,
+                        "--account-config", tag[:2], "--period", tag[2:], "--account-a", A, "--account-b", B],
+                       fake, clock, clock.sleep) == 0
+    for tag in ("P1D1", "P2D2"):
+        rows = read(str(tmp_path / "pilot" / f"stripe_closed_loop_meridian_{tag}.csv"))
+        assert len(rows) == 1 and rows[0]["account_config"] == tag[:2] and rows[0]["period"] == tag[2:]
+    with pytest.raises(SystemExit):
+        CL.main(["--arm", "meridian", "--n", "1", "--pilot", "--tag", "../x", "--account-a", A, "--account-b", B],
+                fake, clock, clock.sleep)

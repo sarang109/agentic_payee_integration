@@ -1,0 +1,160 @@
+# Amendment 3 to the Paper 2 registration (preregistration/paper2.yaml).
+#
+# Written and locked before any data that it covers were collected. paper2.yaml, Amendments 1 and 2 and their locks are
+# unchanged and stay in force. This file only adds; it changes no registered hypothesis, threshold or analysis (H1-H18
+# stand as registered and their results are reported as they are).
+
+amendment: 3
+date: 2026-12-08
+amends: preregistration/paper2.yaml
+amends_sha256: f32d192adc01758e720423c8f19f91d7cc3222a77ddb33b4b5f7e49b21066f53
+builds_on: preregistration/paper2_amendment2.yaml
+
+reason: >
+  A review of the Amendment 2 evidence found that it supports a narrower claim than its wording suggests: detection was
+  assisted (the harness handed the observers the transfer), the only control was automatic payouts, certificates were
+  not tied to the configuration of execution, fault handling was tested on fakes, the H15 verdict is a rate and not a
+  confidence statement, and every trial came from one account pair on one day. This amendment registers the campaigns
+  that test those points.
+
+what_was_known_before_writing:
+  exploratory: >
+    E-R14 (policy comparison replayed on the assisted E-R8 timings) and E-R15 (the simulated adversarial matrix) were
+    run on the repository's own data and fixtures; they are exploratory and labelled so. They showed no recovery
+    advantage of a planned hold over a fixed hold of equal length, so H21 does not predict one.
+  pilots: >
+    Independent discovery (the attack cases and a boundary case), the processor-observed adversarial scenarios and a
+    hold game were piloted on Stripe test mode in numbers of two to six to confirm API behaviour. Pilot rows are in
+    results/paper2/pilot and are never reported. The hold game is not part of this amendment.
+
+collection_cells:
+  definition: >
+    A cell is one connected-account pair (account_config) in one collection session (period). Two cells are collected:
+    P1/D1 and P2/D2. Each cell uses a connected-account pair created for it, and D2 starts on a later UTC calendar day
+    than D1. Account pair and day change together, so a difference between cells cannot be attributed to either.
+  reporting: >
+    Every hypothesis is reported per cell with its own counts and one-sided Clopper-Pearson bounds at delta / 2 (the
+    number of cells). The statement for a hypothesis is the weaker cell. Cells are never pooled; the heterogeneity
+    diagnostic of the registered analysis is reported and never used to merge them.
+
+confidence_criterion:
+  H15_registered: undone rate <= 0.05 (unchanged; 0 of 50 meets it)
+  H15_confidence: one-sided 95% Clopper-Pearson upper bound <= 0.05 (0 of 50 gives 0.0582 and does not meet it)
+  rule: every hypothesis below is reported with the descriptive and the confidence criterion; neither replaces the other
+
+recovered_trial:
+  definition: >
+    A diversion trial is recovered when the undo loop reports undone, the funds are back under the platform's control at
+    the processor (undone_final), the residual is 0, and no decoy transfer was reversed. A decoy reversed, an action
+    taken on a benign payment, a duplicated reversal or an unattributed reversal is a safety failure and is reported
+    separately; it also makes the trial not recovered. Setup errors (no transfer made) are excluded, counted and
+    reported. Every other trial counts, a failure included. The last row of a trial counts.
+
+hypotheses:
+  H19:
+    statement: >
+      Separate confirmation of the no_hold control (automatic payouts): undone at finality is at most 0.05, with the
+      one-sided Clopper-Pearson upper bound at or below 0.05 in every cell.
+    arm: no_hold
+    discovery: assisted                   # as H15, so that the two are comparable
+    threshold: 0.05
+    delta: 0.05
+    delta_per_cell: 0.025
+    n_per_cell: 72                        # zero recoveries at n = 72 give an upper bound of 0.0499 at delta 0.025
+    kill_rule: Not supported in a cell if its upper bound exceeds 0.05. The 50 trials of E-R8 are not pooled with these.
+  H20:
+    statement: >
+      Independent discovery: for each attack case, the diversion is found from the ledger and read access alone (the
+      defender is given no attack identifier and no tag), and undone at finality, with the one-sided
+      Clopper-Pearson lower bound at or above 0.95 in every cell. Enforcement is off, so that discovery is measured
+      without the enforcement point.
+    cases: [omit_metadata, wrong_metadata, partial, decoy, delayed_events]
+    boundary_cases_reported_not_tested: [uncontrolled, unlinked]      # not run in this amendment
+    benign_arms: [plain, decoy]           # a legitimate payment, and a legitimate payment with decoy transfers around it
+    threshold: 0.95
+    delta: 0.05
+    delta_per_cell: 0.025                 # each case is its own claim; the cells of a case share its error budget
+    n_per_case_per_cell: 74               # zero failures at n = 74 give a lower bound of 0.9514 at delta 0.025
+    n_benign_per_cell: 74                 # each of the two benign arms; no action is the success
+    benign_threshold: 0.05                # one-sided upper bound on the rate of an action on a legitimate payment
+    kill_rule: >
+      Not supported for a case if any cell's lower bound is below 0.95. A benign arm is not supported if any cell's upper
+      bound on actions taken exceeds 0.05. Decoys reversed and unattributed reversals are safety failures, reported
+      separately, and any occurrence is reported as a failure of safety whatever the lower bound.
+  H21:
+    statement: >
+      Matched-control policy confirmation on new observations: fixed hold, empirical hold and MERIDIAN-R, developed on
+      the Amendment 2 meridian arm for the same threat model (f = 1 suppressed observer) and frozen before collection,
+      are replayed on new assisted observations without retuning. The registered claim is that MERIDIAN-R recovers at
+      least 0.99 under the suppress-fastest scenario, certified at delta / 2 in each cell. A policy that refuses the
+      route recovers nothing and is reported as refusing. MERIDIAN-R recovers at least as much as the fixed hold at equal
+      holding time and at equal holding cost, or declines the route; a recovery gained only by holding longer is
+      reported as such. Baselines assert nothing; their development estimates are reported next to the outcomes.
+    development_dataset_file: results/paper2/raw/stripe_closed_loop_meridian.csv
+    development_f: 1
+    development_dataset: db50498f2d7d9b10ca2f9c74d6fcec033f5aec95a10f95f6c70222367d3da4ee
+    frozen_policy_digests: 1755d83c44677ed223dff8542828946e7c9167b8c415ed23c34328d61027a8a4
+    freeze_command: python -m experiments.paper2.er14_policy_comparison freeze --development results/paper2/raw/stripe_closed_loop_meridian.csv --f 1
+    frozen_holds_s: {fixed: 5.0, empirical: 4.367, meridian-r: 7.471132278442383}
+    sampling_plan_id: a3-h21-v1
+    confirmation_data: new assisted meridian-arm trials, arm meridian, discovery assisted, tag a3, one file per cell
+    confirmation_n_per_cell: 370          # the zero-failure sample for one claim at delta 0.025 is 368
+    registered_claims: ["meridian-r:suppress-fastest"]
+    comparisons: [equal_hold, equal_cost, hold_grid]
+    amounts: >
+      Amounts are assigned by the E-R14 cycle (70% 10.00, 25% 100.00, 5% 1,000.00), not measured, and every output says so.
+    inference: >
+      Bounds count independent observations (distinct trials). A resampled trace is a replay and never raises the number
+      of observations claimed.
+    kill_rule: >
+      Not supported in a cell if the claim's lower bound on the confirmation data is below 0.99 (reported as not
+      established) or its upper bound is below 0.99 (reported as contradicted), or if MERIDIAN-R recovers less than the
+      fixed hold at equal holding cost. Not required: that MERIDIAN-R wins any metric.
+  H22:
+    statement: >
+      Adversarial execution, processor-observed: in every scenario of stripe_adversarial.py the full configuration keeps
+      the five properties (no fabricated detection, no duplicate reversal, a signed undone only when the funds are back,
+      the residual reported exactly, the outcome verifies).
+    scenarios: [suppress_fastest, both_unavailable, duplicate_events, timeout_after_effect, restart_after_request, partial_reversal, first_action_fails, provisional_fails, benign_lookalike]
+    n_per_scenario_per_cell: 36           # zero violations at n = 36 give an upper bound of 0.0975 on the violation rate at delta 0.025
+    kill_rule: Not supported for a scenario if any trial in any cell violates a property. The simulated matrix (E-R15) is reported separately and is not pooled with these rows.
+  H23:
+    statement: >
+      Complete defender, processor-observed: discovery, enforcement and recovery run together in one trial, the defender
+      is given no attack identifier, and strict enforcement reads the payout schedule from the processor and refuses
+      an action the evidence context does not cover. Reported per scenario: found, recovered, unresolved,
+      incorrect intervention, duplicate economic effect and, for the payout-change scenarios, blocked and exposed
+      amounts.
+    scenarios:
+      omit_metadata_strict: {attack: omit_metadata, enforce: strict}
+      decoy_strict: {attack: decoy, enforce: strict}
+      delayed_events_one_observer_suppressed: {attack: delayed_events, enforce: strict, suppress: events-poll}
+      timeout_after_reversal_took_effect: {attack: omit_metadata, enforce: strict, inject: timeout_after_effect}
+      restart_during_recovery: {attack: omit_metadata, enforce: strict, inject: restart_during_recovery}
+      payout_configuration_change_strict: {attack: payout_config_change, enforce: strict}
+      payout_configuration_change_record: {attack: payout_config_change, enforce: record}
+    n_per_scenario_per_cell: 36
+    kill_rule: >
+      Not supported for a scenario if any incorrect intervention or duplicate economic effect occurs in any cell. A
+      blocked intervention is an outcome of strict enforcement, reported as unresolved with its residual exposure, and
+      not as a defect of discovery. The remaining race between the processor read and the request is bounded by the
+      platform's own change gate and the post-action re-read, and changes outside the gate are assumed not to land in
+      that window.
+
+analysis:
+  pooling: >
+    Not used across cells. Fisher, Freeman-Halton and Kolmogorov-Smirnov are diagnostics, not evidence for pooling.
+  anytime_valid: >
+    The anytime-valid bound is not a guarantee of the current or a future probability once conditions change; the rolling
+    window of the revocation monitor is a heuristic. Both statements stay in every output that uses them.
+  runner: experiments/paper2/er16_amendment3.py
+
+protocol:
+  order: >
+    Cell P1/D1 is collected in full, then cell P2/D2 on a later UTC day. Within a cell the order is H19, H20, H21 data,
+    H23, H22. No optional stopping and no extension beyond n. A run interrupted by an infrastructure error is continued
+    with --resume (no trial is run twice); a trial that failed before any transfer is excluded, counted and reported.
+  files: >
+    Each campaign writes results/paper2/raw/<campaign>_<tag>.csv with tag P1D1 or P2D2 (a3-P1D1 and a3-P2D2 for the H21
+    confirmation data), and every row carries account_config and period.
+  safety: test keys and test-mode accounts only; the harness refuses live keys; no live money

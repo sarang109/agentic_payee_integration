@@ -94,11 +94,23 @@ class Action:
 
     def provisional_success_overstatement(self, runs: Sequence[Sequence[str]]) -> float:
         """Share of runs whose first report was a success but whose final outcome is not:
-        Pr[S_reported and not S_final] (Lemma F (i))."""
+        Pr[S_reported and not S_final], the first term of Lemma 1 (i) only. It equals the gap
+        Pr[S_reported] - Pr[S_final] exactly when no reported non-success is later turned into a success; use
+        ``provisional_report_gap`` for the gap itself."""
         if not runs:
             raise ValueError("no runs")
         bad = sum(1 for r in runs if r[0] in self.success_states and self.final_outcome(r) != SUCCEEDED)
         return bad / len(runs)
+
+    def provisional_report_gap(self, runs: Sequence[Sequence[str]]) -> float:
+        """Pr[S_reported] - Pr[S_final] over complete runs: the first term of Lemma 1 (i) minus the second,
+        Pr[not S_reported and S_final] (a pending report later turned into a success). Positive when first reports
+        overstate success; negative when they understate it."""
+        if not runs:
+            raise ValueError("no runs")
+        rep = sum(1 for r in runs if r[0] in self.success_states)
+        fin = sum(1 for r in runs if self.final_outcome(r) == SUCCEEDED)
+        return (rep - fin) / len(runs)
 
 
 def _horizon(cell: Mapping) -> Optional[float]:

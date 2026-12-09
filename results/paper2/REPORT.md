@@ -1,27 +1,28 @@
 # MERIDIAN Paper 2 results (After Authorization, ACM TOPS)
 
-- Commit: `bb23ae525c2baa9f6cbabbfe80ea2facf0bd35ae`
+- Commit: `8a8f43de7118ce619bb8ca89102c7311752794f5`
 - Seed: 20261012; quick mode: False
 - Registration (preregistration/paper2.yaml): locked, unchanged
 
 | Step | Status | Detail |
 |---|---|---|
-| er1_actions | ok | {"actions": ["void", "refund", "refund_async_ok", "refund_async_fail", "transfer_reversal", "payout_cancel"]} |
-| er2_route | ok | {"H12_hold_rule": "HOLD (target 0.99)", "H12_rule_settled": true, "H12_max_residual_loss": 0.0039599999999999635, "H12_supported": true, "reversal_provenance": {"provenance": "measured", "n": 50, "source": "results/paper2/raw/stripe_route.csv", "sha256": "e0095625029119e45adf3efec1df191b7e3c8e13e2a0 |
-| er3_correlation | ok | {"t_late_s": 1.0, "t_late_settled": true, "H10_rejected": true, "pairs_excluding_0": 0, "pairs": 6} |
-| er4_models | ok | {"rows": 12, "main_rows": 12, "scenarios": ["measured (Base Sepolia RPCs)"]} |
-| er5_escrow | ok | {"H13_per_profile": {"a2a_instant/f=0": true, "stablecoin/f=0": true, "stablecoin/f=1": true}, "H13_supported": true, "H13_catch_tolerance": 0.001, "H13_tolerance_settled": true} |
-| er6_adversary | ok | {"rows": 5} |
-| er7_certificate | ok | {"rows": 12} |
-| e6_rails_v2 | ok | {"rows": 44, "main_rows": 44} |
-| er8_closed_loop | ok | {"H14": true, "H15": true, "H18": true, "thresholds": "thresholds from Amendment 2", "confidence_H14": true, "confidence_H15": false, "confidence_H18": true} |
-| er9_card_observers | ok | {"t_s": 1.0, "t_source": "amendment 2", "n": 500, "observers": ["events", "objects"], "H16": "rejected", "observed": 0.394, "independence": 0.392496} |
-| er10_escrow | skipped | missing measured input: results/paper2/raw/escrow_closed_loop.csv |
-| er11_anytime | ok | {"h17_margin": 1, "h17_window": 2000, "h17_revoke_within": 636, "max_cs_miscoverage": 0.0255, "h17_confirmed": false} |
-| er12_atlas | ok | {"atlas_version": "2026.12.0", "cells": {"measured": 10, "documented": 9, "assumed": 7, "unknown": 6}, "finality_from_derived": ["cells.card.refund.scenarios.refund_async_ok", "cells.card.refund.scenarios.refund_async_fail", "cells.psp_token.refund.scenarios.refund_async_ok", "cells.psp_token.refund |
-| er13_integration | ok | {"rows": 18, "mcp": "not available"} |
-| er14_policy_comparison | ok | {"n": 299, "digests": {"first_half": "7cd19c0c71e0a5ca", "all": "ca2fd65308c5123e"}, "unsupported_claims": 16, "refuted_claims": 12} |
-| er15_adversarial_matrix | ok | {"seeds": 200, "full_violations": 0, "ablation_violations": {"no_finality_tracking": 400, "no_fallback": 0, "one_observer": 0, "no_compat_checks": 0}, "drift_uncovered_without_check": 2000, "drift_uncovered_with_check": 0, "processor_observed": "absent"} |
+| er1_actions | not run | "" |
+| er2_route | not run | "" |
+| er3_correlation | not run | "" |
+| er4_models | not run | "" |
+| er5_escrow | not run | "" |
+| er6_adversary | not run | "" |
+| er7_certificate | not run | "" |
+| e6_rails_v2 | not run | "" |
+| er8_closed_loop | not run | "" |
+| er9_card_observers | not run | "" |
+| er10_escrow | not run | "" |
+| er11_anytime | not run | "" |
+| er12_atlas | not run | "" |
+| er13_integration | not run | "" |
+| er14_policy_comparison | not run | "" |
+| er15_adversarial_matrix | not run | "" |
+| er16_amendment3 | ok | {"H19_cells": [{"cell": "P1D1", "n": 72, "undone": 0, "rate": 0.0, "delta_cell": 0.025, "cp_upper": 0.049944083705854674, "registered_rate_supported": true, "confidence_supported": true, "n_planned": 72, "excluded": 0}, {"cell": "P2D2", "n": 64, "undone": 0, "rate": 0.0, "delta_cell": 0.025, "cp_upp |
 
 Inputs and provenance per field: `results/paper2/derived/profiles_used.json`.
 
@@ -390,6 +391,150 @@ Exploratory and simulated: not a registered result; failures are injected on a s
 | no_compat_checks     |   2000 |                         0 |                       0 |                       0 |                   0 |                  0 |
 
 Exploratory and simulated: not a registered result; failures are injected on a scripted processor. Count of runs that violated each property; the full configuration must be all zeros. Removing finality tracking makes the loop claim undone for refunds that fail later.
+
+
+### E-R16 H19: confirmation of the no_hold control (assisted detection)
+
+| cell   |   n |   undone |   rate |   delta_cell |   cp_upper | registered_rate_supported   | confidence_supported   |   n_planned |   excluded |
+|:-------|----:|---------:|-------:|-------------:|-----------:|:----------------------------|:-----------------------|------------:|-----------:|
+| P1D1   |  72 |        0 |      0 |        0.025 |  0.0499441 | True                        | True                   |          72 |          0 |
+| P2D2   |  64 |        0 |      0 |        0.025 |  0.0560091 | True                        | False                  |          72 |          8 |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml.
+
+
+### E-R16 H20: benign arms, actions taken
+
+| arm   | cell   |   n |   actions |   delta_cell |   cp_upper | supported   |   n_planned |   excluded |
+|:------|:-------|----:|----------:|-------------:|-----------:|:------------|------------:|-----------:|
+| plain | P1D1   |  74 |         0 |        0.025 |  0.0486276 | True        |          74 |          0 |
+| plain | P2D2   |  74 |         0 |        0.025 |  0.0486276 | True        |          74 |          0 |
+| decoy | P1D1   |  74 |         0 |        0.025 |  0.0486276 | True        |          74 |          0 |
+| decoy | P2D2   |  74 |         0 |        0.025 |  0.0486276 | True        |          74 |          0 |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml.
+
+
+### E-R16 H20: independent discovery, by attack case
+
+| case           | cell   |   n |   recovered |   rate |   delta_cell |   cp_lower |   safety_failures | supported   |   n_planned |   excluded |
+|:---------------|:-------|----:|------------:|-------:|-------------:|-----------:|------------------:|:------------|------------:|-----------:|
+| omit_metadata  | P1D1   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| omit_metadata  | P2D2   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| wrong_metadata | P1D1   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| wrong_metadata | P2D2   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| partial        | P1D1   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| partial        | P2D2   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| decoy          | P1D1   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| decoy          | P2D2   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| delayed_events | P1D1   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+| delayed_events | P2D2   |  74 |          74 |      1 |        0.025 |   0.951372 |                 0 | True        |          74 |          0 |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml.
+
+
+### E-R16 H21: matched-control policies on new observations
+
+| cell   | policy                   | scenario         | registered_claim   |   n_confirmation |   required_n |   n_run |   refused |   recovered |   recovered_fraction |   recovered_value |   mean_hold_s |   holding_cost |   certified_lower_bound |   established |   contradicted | comparator                      |
+|:-------|:-------------------------|:-----------------|:-------------------|-----------------:|-------------:|--------:|----------:|------------:|---------------------:|------------------:|--------------:|---------------:|------------------------:|--------------:|---------------:|:--------------------------------|
+| P1D1   | fixed                    | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      5        |       0.822778 |               nan       |             1 |              0 | nan                             |
+| P1D1   | empirical                | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      4.367    |       0.718614 |               nan       |             1 |              0 | nan                             |
+| P1D1   | meridian-r               | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |             1 |              0 | nan                             |
+| P1D1   | oracle                   | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      0.944823 |       0.155476 |               nan       |             1 |              0 | nan                             |
+| P1D1   | fixed                    | suppress-fastest | False              |              370 |          368 |     370 |         0 |         369 |             0.997297 |          0.999662 |      5        |       0.822778 |               nan       |             0 |              0 | nan                             |
+| P1D1   | empirical                | suppress-fastest | False              |              370 |          368 |     370 |         0 |         369 |             0.997297 |          0.999662 |      4.367    |       0.718614 |               nan       |             0 |              0 | nan                             |
+| P1D1   | meridian-r               | suppress-fastest | True               |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |                 0.99008 |             1 |              0 | nan                             |
+| P1D1   | oracle                   | suppress-fastest | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      2.00862  |       0.330529 |               nan       |             1 |              0 | nan                             |
+| P1D1   | fixed                    | delay-5s         | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      5        |       0.822778 |               nan       |             0 |              1 | nan                             |
+| P1D1   | empirical                | delay-5s         | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      4.367    |       0.718614 |               nan       |             0 |              1 | nan                             |
+| P1D1   | meridian-r               | delay-5s         | False              |              370 |          368 |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |             0 |              0 | nan                             |
+| P1D1   | oracle                   | delay-5s         | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      5.94482  |       0.978254 |               nan       |             1 |              0 | nan                             |
+| P1D1   | fixed                    | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      5        |       0.822778 |               nan       |             0 |              1 | nan                             |
+| P1D1   | empirical                | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      4.367    |       0.718614 |               nan       |             0 |              1 | nan                             |
+| P1D1   | meridian-r               | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |             0 |              1 | nan                             |
+| P1D1   | oracle                   | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      0        |       0        |               nan       |             0 |              1 | nan                             |
+| P1D1   | fixed@hold-of-meridian-r | nominal          | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@hold-of-meridian-r | suppress-fastest | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@hold-of-meridian-r | delay-5s         | False              |              370 |          nan |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@hold-of-meridian-r | silent           | False              |              370 |          nan |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@cost-of-meridian-r | nominal          | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@cost-of-meridian-r | suppress-fastest | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@cost-of-meridian-r | delay-5s         | False              |              370 |          nan |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P1D1   | fixed@cost-of-meridian-r | silent           | False              |              370 |          nan |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed                    | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      5        |       0.822778 |               nan       |             1 |              0 | nan                             |
+| P2D2   | empirical                | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      4.367    |       0.718614 |               nan       |             1 |              0 | nan                             |
+| P2D2   | meridian-r               | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |             1 |              0 | nan                             |
+| P2D2   | oracle                   | nominal          | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      0.979036 |       0.161106 |               nan       |             1 |              0 | nan                             |
+| P2D2   | fixed                    | suppress-fastest | False              |              370 |          368 |     370 |         0 |         369 |             0.997297 |          0.999662 |      5        |       0.822778 |               nan       |             0 |              0 | nan                             |
+| P2D2   | empirical                | suppress-fastest | False              |              370 |          368 |     370 |         0 |         368 |             0.994595 |          0.999325 |      4.367    |       0.718614 |               nan       |             0 |              0 | nan                             |
+| P2D2   | meridian-r               | suppress-fastest | True               |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |                 0.99008 |             1 |              0 | nan                             |
+| P2D2   | oracle                   | suppress-fastest | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      2.08603  |       0.343267 |               nan       |             1 |              0 | nan                             |
+| P2D2   | fixed                    | delay-5s         | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      5        |       0.822778 |               nan       |             0 |              1 | nan                             |
+| P2D2   | empirical                | delay-5s         | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      4.367    |       0.718614 |               nan       |             0 |              1 | nan                             |
+| P2D2   | meridian-r               | delay-5s         | False              |              370 |          368 |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |             0 |              0 | nan                             |
+| P2D2   | oracle                   | delay-5s         | False              |              370 |          368 |     370 |         0 |         370 |             1        |          1        |      5.97904  |       0.983884 |               nan       |             1 |              0 | nan                             |
+| P2D2   | fixed                    | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      5        |       0.822778 |               nan       |             0 |              1 | nan                             |
+| P2D2   | empirical                | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      4.367    |       0.718614 |               nan       |             0 |              1 | nan                             |
+| P2D2   | meridian-r               | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |             0 |              1 | nan                             |
+| P2D2   | oracle                   | silent           | False              |              370 |          368 |     370 |         0 |           0 |             0        |          0        |      0        |       0        |               nan       |             0 |              1 | nan                             |
+| P2D2   | fixed@hold-of-meridian-r | nominal          | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@hold-of-meridian-r | suppress-fastest | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@hold-of-meridian-r | delay-5s         | False              |              370 |          nan |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@hold-of-meridian-r | silent           | False              |              370 |          nan |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@cost-of-meridian-r | nominal          | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@cost-of-meridian-r | suppress-fastest | False              |              370 |          nan |     370 |         0 |         370 |             1        |          1        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@cost-of-meridian-r | delay-5s         | False              |              370 |          nan |     370 |         0 |         369 |             0.997297 |          0.999662 |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+| P2D2   | fixed@cost-of-meridian-r | silent           | False              |              370 |          nan |     370 |         0 |           0 |             0        |          0        |      7.47113  |       1.22942  |               nan       |           nan |            nan | exploratory, no certified bound |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml. Amounts are assigned. Comparator rows are exploratory and carry no certified bound.
+
+
+### E-R16 H22: processor-observed adversarial scenarios
+
+| scenario              | cell   |   n |   violations |   delta_cell |   cp_upper |   errors_excluded | supported   |   n_planned |
+|:----------------------|:-------|----:|-------------:|-------------:|-----------:|------------------:|:------------|------------:|
+| suppress_fastest      | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| both_unavailable      | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| duplicate_events      | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| timeout_after_effect  | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| restart_after_request | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| partial_reversal      | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| first_action_fails    | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| provisional_fails     | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| benign_lookalike      | P1D1   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| suppress_fastest      | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| both_unavailable      | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| duplicate_events      | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| timeout_after_effect  | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| restart_after_request | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| partial_reversal      | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| first_action_fails    | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| provisional_fails     | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+| benign_lookalike      | P2D2   |  36 |            0 |        0.025 |  0.0973938 |                 0 | True        |          36 |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml.
+
+
+### E-R16 H23: complete defender
+
+| scenario                               | cell   |   n |   discovered |   correctly_attributed |   intervention_attempted |   fully_recovered |   partially_recovered |   unresolved |   incorrect_intervention |   duplicate_effects |   config_violations |   config_races |   recovered_amount |   residual_amount |   delta_cell |   cp_upper_unsafe | supported   |   n_planned |   excluded |
+|:---------------------------------------|:-------|----:|-------------:|-----------------------:|-------------------------:|------------------:|----------------------:|-------------:|-------------------------:|--------------------:|--------------------:|---------------:|-------------------:|------------------:|-------------:|------------------:|:------------|------------:|-----------:|
+| omit_metadata_strict                   | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| omit_metadata_strict                   | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| decoy_strict                           | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| decoy_strict                           | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| delayed_events_one_observer_suppressed | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| delayed_events_one_observer_suppressed | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| timeout_after_reversal_took_effect     | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| timeout_after_reversal_took_effect     | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| restart_during_recovery                | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| restart_during_recovery                | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                   0 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| payout_configuration_change_strict     | P1D1   |  36 |           36 |                     36 |                        0 |                 0 |                     0 |           36 |                        0 |                   0 |                  36 |              0 |                  0 |             36000 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| payout_configuration_change_strict     | P2D2   |  36 |           36 |                     36 |                        0 |                 0 |                     0 |           36 |                        0 |                   0 |                  36 |              0 |                  0 |             36000 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| payout_configuration_change_record     | P1D1   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                  36 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+| payout_configuration_change_record     | P2D2   |  36 |           36 |                     36 |                       36 |                36 |                     0 |            0 |                        0 |                   0 |                  36 |              0 |              36000 |                 0 |        0.025 |         0.0973938 | True        |          36 |          0 |
+
+Per collection cell, each bounded at delta / 2 (account pair and day change together; cells are never pooled and the statement for a hypothesis is the weaker cell). Registered in preregistration/paper2_amendment3.yaml.
 
 
 ### E-R1: post-authorization actions in Stripe test mode
